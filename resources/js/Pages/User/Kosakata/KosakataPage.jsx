@@ -127,7 +127,7 @@ function MaterialDetail({ item, onClose }) {
                                 />
                             </div>
                             <JapaneseSpeechButton
-                                text={item.word || item.reading}
+                                text={item.metadata?.audio_reading_override || item.reading || item.word}
                                 audioUrl={item.audio_url}
                                 title={`Dengarkan ${item.word || 'kata ini'}`}
                                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-action-secondary text-white shadow-sm transition hover:bg-action-secondary-hover active:scale-95"
@@ -151,7 +151,7 @@ function MaterialDetail({ item, onClose }) {
                             <div className="flex items-center justify-between gap-3">
                                 <p className="text-[10px] font-black uppercase tracking-[0.14em] text-gray-400">Contoh penggunaan</p>
                                 <JapaneseSpeechButton
-                                    text={item.example_sentence || item.example_reading}
+                                    text={item.example_reading || item.example_sentence}
                                     title="Dengarkan contoh kalimat"
                                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-brand-50 hover:text-brand-600 dark:text-gray-400 dark:hover:bg-brand-950/40 dark:hover:text-brand-400"
                                     iconClassName="text-[19px]"
@@ -420,7 +420,7 @@ export default function KosakataPage({
                                         </button>
 
                                         <JapaneseSpeechButton
-                                            text={item.word || item.reading}
+                                            text={item.metadata?.audio_reading_override || item.reading || item.word}
                                             audioUrl={item.audio_url}
                                             title={`Dengarkan ${item.word || 'kata ini'}`}
                                             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-brand-50 hover:text-brand-600 dark:text-gray-400 dark:hover:bg-brand-950/40 dark:hover:text-brand-400"

@@ -36,7 +36,7 @@ export default function DokkaiVocabInspector({
 
                             <div className="flex items-center gap-1">
                                 <JapaneseSpeechButton
-                                    text={activeVocab.word}
+                                    text={activeVocab.reading || activeVocab.word}
                                     audioUrl={activeVocab.audio_url === 'mock' ? null : activeVocab.audio_url}
                                     className="flex h-7 w-7 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-emerald-600 dark:text-gray-400 dark:hover:bg-gray-800 transition"
                                     iconClassName="!text-lg"

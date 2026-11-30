@@ -1409,17 +1409,21 @@ export default function Quiz({
                         </div>
 
                         {/* Flashcard Canvas / Media */}
-                        {(currentQ.kanji || currentQ.audio_url || currentSpeechText || isReadingQuestion) && (
+                        {(() => {
+                            const cardDisplayText = currentQ.kanji || currentQ.highlight_text || questionDisplayText(currentQ.question);
+                            if (!(currentQ.kanji || currentQ.audio_url || currentSpeechText || isReadingQuestion)) return null;
+
+                            return (
                             <QuizSurface media className={`relative mb-3 flex w-full max-w-[500px] items-center justify-center overflow-hidden max-sm:gap-2 max-sm:rounded-xl max-sm:px-3 sm:mb-4 ${currentQ.audio_url?.includes('youtu') ? 'aspect-video' : 'min-h-24 py-3 sm:min-h-44 sm:py-6 md:min-h-48'}`}>
                                 {isReadingQuestion ? (
                                     <span className="min-w-0 max-w-full [overflow-wrap:anywhere] text-center text-5xl font-medium leading-tight text-gray-900 select-none dark:text-white sm:px-4 sm:text-[80px] md:text-[96px]">
-                                        {currentQ.kanji || rawSpeechText || questionDisplayText(currentQ.question)}
+                                        {cardDisplayText}
                                     </span>
                                 ) : currentQ.kanji ? (
                                     <span className="min-w-0 max-w-full [overflow-wrap:anywhere] text-center text-5xl font-medium leading-tight text-gray-900 select-none dark:text-white sm:px-4 sm:text-[80px] md:text-[96px]">{currentQ.kanji}</span>
                                 ) : !currentQ.audio_url ? (
                                     <div className="min-w-0 px-2 text-center sm:max-h-[72%] sm:overflow-y-auto sm:overscroll-contain sm:px-8">
-                                        <p className="[overflow-wrap:anywhere] text-lg font-black text-gray-700 dark:text-gray-100 sm:text-3xl md:text-4xl">{currentSpeechText}</p>
+                                        <p className="[overflow-wrap:anywhere] text-lg font-black text-gray-700 dark:text-gray-100 sm:text-3xl md:text-4xl">{cardDisplayText}</p>
                                     </div>
                                 ) : null}
                                 
@@ -1455,7 +1459,8 @@ export default function Quiz({
                                     />
                                 )}
                             </QuizSurface>
-                        )}
+                            );
+                        })()}
 
                         {/* Answer Area */}
                         <motion.div

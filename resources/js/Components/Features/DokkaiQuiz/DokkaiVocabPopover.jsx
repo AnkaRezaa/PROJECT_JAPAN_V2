@@ -58,7 +58,7 @@ export default function DokkaiVocabPopover({
 
                 <div className="flex items-center gap-1 shrink-0">
                     <JapaneseSpeechButton
-                        text={vocab.word}
+                        text={vocab.reading || vocab.word}
                         audioUrl={vocab.audio_url === 'mock' ? null : vocab.audio_url}
                         className="p-1.5 text-gray-400 hover:text-emerald-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-emerald-400 transition"
                         iconClassName="!text-lg"

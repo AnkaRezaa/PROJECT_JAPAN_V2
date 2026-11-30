@@ -128,6 +128,15 @@ class PembelajaranPenggunaService
         $attemptsRemaining = $maxAttempts !== null ? max(0, $maxAttempts - $attemptsUsed) : null;
         $shouldShuffleOptions = (bool) ($quiz->shuffle_options ?? false);
 
+        $vocabSourceIds = $questions
+            ->filter(fn ($q) => $q->source_type === 'vocabulary' && ! empty($q->source_id))
+            ->pluck('source_id')
+            ->unique()
+            ->values();
+        $vocabById = $vocabSourceIds->isNotEmpty()
+            ? Kosakata::query()->whereIn('id', $vocabSourceIds)->get(['id', 'reading', 'metadata'])->keyBy('id')
+            : collect();
+
         return [
             'quiz' => [
                 'id' => $quiz->id,
@@ -156,8 +165,11 @@ class PembelajaranPenggunaService
                     'week_number' => $module?->week_number,
                 ],
             ],
-            'questions' => $questions->map(function ($question) use ($questionReviews, $shouldShuffleOptions) {
+            'questions' => $questions->map(function ($question) use ($questionReviews, $shouldShuffleOptions, $vocabById) {
                 $review = $questionReviews->get($question->id);
+                $vocab = $question->source_type === 'vocabulary' ? $vocabById->get($question->source_id) : null;
+                $vocabOverride = is_array($vocab?->metadata) ? ($vocab->metadata['audio_reading_override'] ?? null) : null;
+                $ttsReading = $vocabOverride ?: ($question->question_reading ?: $vocab?->reading);
                 $options = $question->options;
                 $optionReadings = $question->option_readings;
 
@@ -180,7 +192,7 @@ class PembelajaranPenggunaService
                     'question' => $question->question_text,
                     'highlight_text' => $question->highlight_text,
                     'question_reading' => $question->questionReadingForStudent(),
-                    'question_tts_reading' => $question->question_reading,
+                    'question_tts_reading' => $ttsReading,
                     'kanji' => '',
                     'type' => $question->type,
                     'stage' => $question->stage,

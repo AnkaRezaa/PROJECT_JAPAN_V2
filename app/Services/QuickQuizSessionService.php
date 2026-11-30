@@ -286,12 +286,19 @@ class QuickQuizSessionService
         }
 
         $question = $this->questionForUser($user, (int) $state['queue'][0]);
+        $vocabTts = null;
+        if ($question && $question->source_type === 'vocabulary' && $question->source_id) {
+            $vocab = \App\Models\Kosakata::query()->find($question->source_id, ['id', 'reading', 'metadata']);
+            $override = is_array($vocab?->metadata) ? ($vocab->metadata['audio_reading_override'] ?? null) : null;
+            $vocabTts = $override ?: $vocab?->reading;
+        }
 
         return $question ? [
             'id' => $question->id,
             'question' => $question->question_text,
             'highlight_text' => $question->highlight_text,
             'question_reading' => $question->questionReadingForStudent(),
+            'question_tts_reading' => $vocabTts ?: $question->question_reading,
             'type' => $question->type,
             'stage' => $question->stage,
             'disable_question_narration' => $question->shouldDisableQuestionNarration(),

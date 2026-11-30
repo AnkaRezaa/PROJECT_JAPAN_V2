@@ -162,7 +162,7 @@ export default function QuickKuis({ quickSession, backUrl, answerUrl, resetUrl }
 
                         {(!isNarrationBlocked && (type === 'listening' || question.audio_url)) && (
                             <div className="mt-6 flex justify-center rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-                                <JapaneseSpeechButton audioUrl={question.audio_url} text={questionDisplayText(question.question)} autoPlay={type === 'listening'} autoPlayEnabled playbackKey={`quick-${question.id}-${session.current_token}`} className="flex h-14 w-14 items-center justify-center rounded-full bg-action-secondary text-white shadow-md" />
+                                <JapaneseSpeechButton audioUrl={question.audio_url} text={question.question_tts_reading || question.question_reading || questionDisplayText(question.question)} autoPlay={type === 'listening'} autoPlayEnabled playbackKey={`quick-${question.id}-${session.current_token}`} className="flex h-14 w-14 items-center justify-center rounded-full bg-action-secondary text-white shadow-md" />
                             </div>
                         )}
 

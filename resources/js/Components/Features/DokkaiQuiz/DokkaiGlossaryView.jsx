@@ -225,7 +225,7 @@ export default function DokkaiGlossaryView({
                         <div className="flex items-center gap-2">
                             {activeDrillVocab && (
                                 <JapaneseSpeechButton
-                                    text={activeDrillVocab.word}
+                                    text={activeDrillVocab.reading || activeDrillVocab.word}
                                     audioUrl={activeDrillVocab.audio_url === 'mock' ? null : activeDrillVocab.audio_url}
                                     className="flex h-8 w-8 items-center justify-center rounded-xl bg-gray-50 text-gray-600 shadow-2xs hover:text-emerald-600 dark:bg-gray-800 dark:text-gray-300 transition"
                                     iconClassName="!text-base"
@@ -375,7 +375,7 @@ export default function DokkaiGlossaryView({
 
                                             <div className="flex items-center gap-0.5 shrink-0">
                                                 <JapaneseSpeechButton
-                                                    text={vocab.word}
+                                                    text={vocab.reading || vocab.word}
                                                     audioUrl={vocab.audio_url === 'mock' ? null : vocab.audio_url}
                                                     className="flex h-6 w-6 items-center justify-center rounded-full text-gray-400 hover:text-emerald-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
                                                     iconClassName="!text-sm"
