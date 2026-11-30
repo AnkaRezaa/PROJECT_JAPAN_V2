@@ -1110,7 +1110,10 @@ export default function QuizBuilder({
                             title: quiz?.title || 'Kuis Kosakata',
                             time_limit: data.time_limit,
                             passing_score: data.passing_score,
+                            shuffle_questions: Boolean(data.shuffle_questions),
+                            shuffle_options: Boolean(data.shuffle_options),
                             handwriting_enabled: quiz?.handwriting_enabled ?? quiz?.day?.handwriting_enabled ?? true,
+                            handwriting_mode: quiz?.handwriting_mode || quiz?.day?.handwriting_mode || 'guided_then_blank',
                         }}
                         questions={data.questions}
                         flashcards={activeFlashcardSet?.flashcards || activeFlashcardSet?.cards || []}
@@ -1147,7 +1150,10 @@ export default function QuizBuilder({
                                             isSelected={activeIndex === i}
                                             isReady={isReady}
                                             title={q.question_text || 'Pertanyaan baru...'}
-                                            subtitle={`${q.points || 10} poin`}
+                                            subtitle={[
+                                                q.content_type === 'kanji' ? 'Kanji' : q.content_type === 'kosakata' ? 'Kosakata' : null,
+                                                `${q.points || 10} poin`,
+                                            ].filter(Boolean).join(' · ')}
                                             typeLabel={tLabel}
                                             canMoveUp={i > 0}
                                             canMoveDown={i < data.questions.length - 1}

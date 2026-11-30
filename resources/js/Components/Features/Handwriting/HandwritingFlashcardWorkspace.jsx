@@ -16,13 +16,19 @@ export default function HandwritingFlashcardWorkspace({
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [preview, setPreview] = useState(null);
-    const cards = useMemo(
+    const allCards = useMemo(
         () => sets.flatMap((set) => (set.flashcards || []).map((card) => ({
             ...card,
+            content_type: card.content_type || card.vocabulary?.content_type || 'kosakata',
             set_title: set.title,
         }))),
         [sets],
     );
+    const cards = useMemo(
+        () => allCards.filter((card) => card.content_type === 'kanji'),
+        [allCards],
+    );
+    const excludedKotobaCount = allCards.length - cards.length;
 
     useEffect(() => {
         let active = true;
@@ -37,8 +43,10 @@ export default function HandwritingFlashcardWorkspace({
         setError('');
 
         Promise.all(cards.map(async (card) => {
-            const expected = writingCharacters(card.front_text, card.reading);
-            const available = await resolveAvailableCharacters(card.front_text, card.reading);
+            const expected = writingCharacters(card.front_text, card.reading)
+                .filter((character) => /\p{Script=Han}/u.test(character));
+            const available = (await resolveAvailableCharacters(card.front_text, card.reading))
+                .filter(({ character }) => /\p{Script=Han}/u.test(character));
             const availableSet = new Set(available.map((item) => item.character));
 
             return {
@@ -88,10 +96,10 @@ export default function HandwritingFlashcardWorkspace({
                                 Minggu {module?.week_number || '-'} / Hari {day?.day_number || '-'}
                             </p>
                             <h2 className="mt-1 text-xl font-black text-gray-950 dark:text-white">
-                                Handwriting dari Materi Repetisi
+                                Handwriting Khusus Kartu Kanji
                             </h2>
                             <p className="mt-2 max-w-2xl text-sm font-medium leading-6 text-gray-600 dark:text-gray-300">
-                                Karakter diambil otomatis dari flashcard Day ini. Admin cukup memperbaiki materi flashcard jika karakter atau bacaannya belum sesuai.
+                                Hanya kartu bertipe <strong>Kanji</strong> pada Day ini yang dijadikan latihan menulis. Kartu bertipe Kosakata otomatis dikecualikan{excludedKotobaCount > 0 ? ` (${excludedKotobaCount} kartu kosakata tidak ditampilkan)` : ''}.
                             </p>
                         </div>
                         <div className="grid grid-cols-2 gap-2">
@@ -132,8 +140,14 @@ export default function HandwritingFlashcardWorkspace({
                 ) : cards.length === 0 ? (
                     <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-5 py-14 text-center dark:border-gray-700 dark:bg-gray-900">
                         <DrawOutlinedIcon sx={{ fontSize: 38 }} className="text-gray-300" />
-                        <h3 className="mt-3 text-base font-black text-gray-800 dark:text-white">Materi repetisi belum diisi</h3>
-                        <p className="mt-1 text-sm font-medium text-gray-500">Tambahkan flashcard terlebih dahulu. Karakter yang didukung akan langsung muncul di tab ini.</p>
+                        <h3 className="mt-3 text-base font-black text-gray-800 dark:text-white">
+                            {excludedKotobaCount > 0 ? 'Belum ada kartu bertipe Kanji pada Day ini' : 'Materi repetisi belum diisi'}
+                        </h3>
+                        <p className="mt-1 text-sm font-medium text-gray-500">
+                            {excludedKotobaCount > 0
+                                ? `Terdapat ${excludedKotobaCount} kartu kosakata pada Day ini, namun latihan menulis hanya dibuat dari kartu bertipe Kanji.`
+                                : 'Tambahkan flashcard bertipe Kanji terlebih dahulu. Karakter yang didukung akan langsung muncul di tab ini.'}
+                        </p>
                     </div>
                 ) : filteredItems.length === 0 ? (
                     <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-5 py-12 text-center text-sm font-bold text-gray-500 dark:border-gray-700 dark:bg-gray-900">

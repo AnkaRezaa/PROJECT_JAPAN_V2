@@ -157,7 +157,7 @@ class AdminKuisController extends Controller
             'module.level:id,level_name',
             'module.programPembelajaran:id,curriculum_track_id,level_id,title',
             'module.programPembelajaran.curriculumTrack:id,code,name',
-            'day:id,module_id,day_number,title,handwriting_enabled',
+            'day:id,module_id,day_number,title,handwriting_enabled,handwriting_mode,kotoba_intro_title,kotoba_intro_body',
             'questions' => fn ($query) => $query
                 ->withCount([
                     'attemptAnswers as attempts_count',
@@ -224,6 +224,7 @@ class AdminKuisController extends Controller
                 'max_attempts' => $quiz->max_attempts,
                 'explanation_display' => $quiz->explanation_display ?: 'after_answer',
                 'handwriting_enabled' => $quiz->day?->handwriting_enabled ?? true,
+                'handwriting_mode' => $quiz->day?->handwriting_mode ?: 'guided_then_blank',
                 'available_at' => $quiz->available_at?->toISOString(),
                 'status' => $quiz->status ?? 'published',
                 'module' => $quiz->module,

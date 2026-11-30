@@ -195,7 +195,10 @@ class AdminModulController extends Controller
                     'status',
                     'checkpoint_quiz_id',
                     'exam_id',
+                    'kotoba_intro_title',
+                    'kotoba_intro_body',
                     'handwriting_enabled',
+                    'handwriting_mode',
                 ])
                 ->withCount('vocabulary')
                 ->with([
@@ -277,7 +280,10 @@ class AdminModulController extends Controller
                     'description' => $day->description,
                     'status' => $day->status,
                     'checkpoint_quiz_id' => $day->checkpoint_quiz_id,
+                    'kotoba_intro_title' => $day->kotoba_intro_title,
+                    'kotoba_intro_body' => $day->kotoba_intro_body,
                     'handwriting_enabled' => (bool) $day->handwriting_enabled,
+                    'handwriting_mode' => $day->handwriting_mode ?: 'guided_then_blank',
                     'exam_id' => $day->exam_id,
                     'exam' => $day->exam ? [
                         'id' => $day->exam->id,
