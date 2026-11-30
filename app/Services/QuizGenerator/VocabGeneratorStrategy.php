@@ -21,6 +21,7 @@ final class VocabGeneratorStrategy implements QuizGeneratorStrategyInterface
             $questions[] = QuizGeneratorDraft::question([
                 'prompt' => $question['question_text'], 'reading' => $question['question_reading'],
                 'stage' => $question['stage'] ?? null,
+                'content_type' => $question['content_type'] ?? null,
                 'generation_mode' => $question['generation_mode'] ?? ($filters['mode'] ?? 'word_to_meaning'),
                 'show_question_reading' => $question['show_question_reading'] ?? false,
                 ...QuizGeneratorDraft::choices($question['options'], $question['correct_answer'], $question['option_readings']),

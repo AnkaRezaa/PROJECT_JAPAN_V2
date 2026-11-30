@@ -15,7 +15,7 @@ final class QuizGeneratorDraft
     public static function question(array $fields): array
     {
         return array_replace([
-            'id' => (string) Str::uuid(), 'kind' => 'choice', 'stage' => null, 'generation_mode' => null,
+            'id' => (string) Str::uuid(), 'kind' => 'choice', 'stage' => null, 'content_type' => null, 'generation_mode' => null,
             'prompt' => '', 'japanese' => '', 'reading' => null, 'translation' => null,
             'highlight_text' => null,
             'context' => null, 'choices' => [], 'tokens' => [], 'answer' => [],
@@ -43,6 +43,7 @@ final class QuizGeneratorDraft
         return array_map(fn (array $q) => [
             'type' => 'multiple_choice',
             'stage' => $q['stage'] ?? null,
+            'content_type' => $q['content_type'] ?? null,
             'source_type' => $q['source']['type'] ?? $q['source_type'] ?? null,
             'source_id' => isset($q['source']['id']) ? (int) $q['source']['id'] : ($q['source_id'] ?? null),
             'generation_mode' => $q['generation_mode'] ?? $q['source']['mode'] ?? null,

@@ -5,6 +5,7 @@ export function vocabularyQuestionsFromDraft(draft) {
     id: null,
     type: 'multiple_choice',
     stage: q.stage || null,
+    content_type: q.content_type || null,
     source_type: q.source?.type || q.source_type || 'vocabulary',
     source_id: q.source?.id ?? q.source_id ?? null,
     generation_mode: q.generation_mode || q.source?.mode || q.stage || 'word_to_meaning',

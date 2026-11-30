@@ -379,6 +379,7 @@ class SoalKuisService
             'questions' => collect($generated)->map(fn (array $payload) => [
                 'type' => $payload['type'] ?? 'multiple_choice',
                 'stage' => $payload['stage'] ?? null,
+                'content_type' => $payload['content_type'] ?? null,
                 'source_type' => $payload['source_type'] ?? 'vocabulary',
                 'source_id' => $payload['source_id'] ?? $payload['vocabulary_id'] ?? null,
                 'generation_mode' => $payload['generation_mode'] ?? ($filters['mode'] ?? 'word_to_meaning'),
