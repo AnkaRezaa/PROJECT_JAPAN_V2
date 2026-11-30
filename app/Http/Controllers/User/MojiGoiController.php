@@ -182,6 +182,16 @@ class MojiGoiController extends Controller
             : null;
 
         if (! $checkpointQuiz) {
+            $checkpointQuiz = $moduleDay->quizzes()
+                ->with('questions')
+                ->whereNotIn('type', ['grammar', 'dokkai'])
+                ->where('status', 'published')
+                ->whereHas('questions')
+                ->orderBy('id')
+                ->first();
+        }
+
+        if (! $checkpointQuiz) {
             return [null, 0];
         }
 

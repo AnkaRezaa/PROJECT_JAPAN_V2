@@ -307,7 +307,7 @@ export default function SesiMojiGoi({ focus = 'kanji', day, cards = [], quiz_url
                 {quiz_url && quiz_question_count > 0 && (
                     <Link
                         href={quiz_url}
-                        className={`hidden shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-black text-white shadow-xs transition sm:inline-flex ${
+                        className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-black text-white shadow-xs transition sm:px-3 sm:text-xs ${
                             isKanjiSession
                                 ? 'bg-violet-600 hover:bg-violet-700'
                                 : 'bg-pink-600 hover:bg-pink-700'
