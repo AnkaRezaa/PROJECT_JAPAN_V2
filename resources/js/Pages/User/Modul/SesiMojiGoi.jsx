@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CloseIcon from '@mui/icons-material/Close';
+import QuizIcon from '@mui/icons-material/Quiz';
 import ReplayIcon from '@mui/icons-material/Replay';
 import JapaneseSpeechButton from '@/Components/UI/JapaneseSpeechButton';
 import QuizSoundToggle, { useQuizSoundPreference } from '@/Components/UI/QuizNarration';
@@ -172,12 +173,22 @@ export default function SesiMojiGoi({ focus = 'kanji', day, cards = [], quiz_url
     };
 
     if (showIntro && !isKanjiSession) {
-        return <KotobaIntroScreen day={day} cards={cards} backUrl={back_url} onStart={() => setShowIntro(false)} />;
+        return (
+            <KotobaIntroScreen
+                day={day}
+                cards={cards}
+                backUrl={back_url}
+                quizUrl={quiz_url}
+                quizQuestionCount={quiz_question_count}
+                onStart={() => setShowIntro(false)}
+            />
+        );
     }
 
     if (completed) {
         const unmasteredCards = cards.filter((card) => !knownIds.has(card.id));
         const hasUnmastered = unmasteredCards.length > 0;
+        const hasNextQuiz = Boolean(quiz_url && quiz_question_count > 0);
         const restartUnmastered = () => {
             const retryList = hasUnmastered ? unmasteredCards : cards;
             setQueue(retryList.map((card, idx) => ({ ...card, isRepeat: false, repeatCount: 0, queueKey: `${card.id}-retry-${Date.now()}-${idx}` })));
@@ -187,22 +198,36 @@ export default function SesiMojiGoi({ focus = 'kanji', day, cards = [], quiz_url
 
         return (
             <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-violet-50 px-4 py-8 font-sans dark:from-gray-950 dark:via-gray-950 dark:to-slate-900">
-                <Head title={hasUnmastered ? `Sesi ${isKanjiSession ? 'Kanji' : 'Kotoba'} Belum Tuntas` : `Sesi ${isKanjiSession ? 'Kanji' : 'Kotoba'} Selesai`} />
+                <Head title={hasUnmastered ? `Sesi ${isKanjiSession ? 'Kanji' : 'Kotoba'} Belum Tuntas` : hasNextQuiz ? `Lanjut ke Kuis ${isKanjiSession ? 'Kanji' : 'Kotoba'}` : `Sesi ${isKanjiSession ? 'Kanji' : 'Kotoba'} Selesai`} />
                 <QuizSurface className="w-full max-w-md p-6 text-center sm:p-8">
-                    <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${hasUnmastered ? 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300'}`}>
-                        {hasUnmastered ? <ReplayIcon sx={{ fontSize: 36 }} /> : <CheckCircleIcon sx={{ fontSize: 38 }} />}
+                    <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${
+                        hasUnmastered
+                            ? 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300'
+                            : hasNextQuiz
+                                ? (isKanjiSession ? 'bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-300' : 'bg-pink-100 text-pink-600 dark:bg-pink-950/60 dark:text-pink-300')
+                                : 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    }`}>
+                        {hasUnmastered
+                            ? <ReplayIcon sx={{ fontSize: 36 }} />
+                            : hasNextQuiz
+                                ? <QuizIcon sx={{ fontSize: 34 }} />
+                                : <CheckCircleIcon sx={{ fontSize: 38 }} />}
                     </div>
                     <h1 className="mt-4 text-2xl font-black text-gray-950 dark:text-white">
                         {hasUnmastered
                             ? `Sesi ${isKanjiSession ? '漢字 Kanji' : '言葉 Kotoba'} Belum Tuntas`
-                            : `Sesi ${isKanjiSession ? '漢字 Kanji' : '言葉 Kotoba'} Selesai!`}
+                            : hasNextQuiz
+                                ? `Lanjut ke Kuis ${isKanjiSession ? '漢字 Kanji' : '言葉 Kotoba'}`
+                                : `Sesi ${isKanjiSession ? '漢字 Kanji' : '言葉 Kotoba'} Selesai!`}
                     </h1>
                     <p className="mt-2 text-sm font-semibold text-gray-600 dark:text-gray-300">
                         {totalUnique === 0
                             ? `Belum ada kartu ${isKanjiSession ? 'Kanji' : 'Kotoba'} pada hari ini.`
                             : hasUnmastered
                                 ? `${masteredCount} dari ${totalUnique} kartu tuntas • ${unmasteredCards.length} kartu masih perlu diselesaikan (Belum Paham / dilewati).`
-                                : `Kamu sudah menuntaskan seluruh ${totalUnique} kartu ${isKanjiSession ? 'Kanji' : 'Kotoba'} Hari ${day?.day_number}.`}
+                                : hasNextQuiz
+                                    ? `Seluruh ${totalUnique} kartu repetisi selesai. Kerjakan ${quiz_question_count} soal kuis untuk menuntaskan sesi ${isKanjiSession ? 'Kanji' : 'Kotoba'} Hari ${day?.day_number}.`
+                                    : `Kamu sudah menuntaskan seluruh ${totalUnique} kartu ${isKanjiSession ? 'Kanji' : 'Kotoba'} Hari ${day?.day_number}.`}
                     </p>
                     <div className="mt-6 space-y-2.5">
                         {unmasteredCards.length > 0 && (
@@ -214,7 +239,7 @@ export default function SesiMojiGoi({ focus = 'kanji', day, cards = [], quiz_url
                                 Ulangi Kartu Belum Tuntas ({unmasteredCards.length})
                             </button>
                         )}
-                        {quiz_url && quiz_question_count > 0 && (
+                        {hasNextQuiz && (
                             <Link
                                 href={quiz_url}
                                 className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 text-sm font-black text-white shadow-sm transition ${
@@ -223,7 +248,7 @@ export default function SesiMojiGoi({ focus = 'kanji', day, cards = [], quiz_url
                                         : 'bg-pink-600 hover:bg-pink-700'
                                 }`}
                             >
-                                Lanjut ke Kuis {isKanjiSession ? 'Kanji' : 'Kotoba'} ({quiz_question_count} Soal)
+                                Mulai Kuis {isKanjiSession ? 'Kanji' : 'Kotoba'} ({quiz_question_count} Soal)
                                 <ArrowForwardIcon sx={{ fontSize: 18 }} />
                             </Link>
                         )}
@@ -279,6 +304,19 @@ export default function SesiMojiGoi({ focus = 'kanji', day, cards = [], quiz_url
                 <span className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-black text-gray-800 shadow-xs dark:bg-gray-900 dark:text-gray-200">
                     {masteredCount}/{totalUnique}
                 </span>
+                {quiz_url && quiz_question_count > 0 && (
+                    <Link
+                        href={quiz_url}
+                        className={`hidden shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-black text-white shadow-xs transition sm:inline-flex ${
+                            isKanjiSession
+                                ? 'bg-violet-600 hover:bg-violet-700'
+                                : 'bg-pink-600 hover:bg-pink-700'
+                        }`}
+                    >
+                        Kuis ({quiz_question_count})
+                        <ArrowForwardIcon sx={{ fontSize: 14 }} />
+                    </Link>
+                )}
                 <QuizSoundToggle enabled={soundEnabled} onToggle={() => setSoundEnabled((v) => !v)} />
             </header>
 

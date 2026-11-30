@@ -371,3 +371,50 @@ it('preserves content_type on generated questions from unified vocab quiz genera
         expect($question['content_type'])->toBe('kosakata');
     }
 });
+
+it('infers content_type for legacy unlabeled questions so Kanji and Kotoba sessions always hand off to their quizzes', function () {
+    $f = makeSeparatedQuizFixture();
+
+    $legacyKanji = Soal::create([
+        'quiz_id' => $f['quiz']->id,
+        'type' => 'multiple_choice',
+        'source_type' => null,
+        'source_id' => null,
+        'content_type' => null,
+        'question_text' => 'Apa arti 関?',
+        'options' => ['berkaitan', 'hubungan'],
+        'correct_answer' => 'berkaitan',
+        'order' => 1,
+        'points' => 1,
+    ]);
+    $legacyKotoba = Soal::create([
+        'quiz_id' => $f['quiz']->id,
+        'type' => 'multiple_choice',
+        'source_type' => null,
+        'source_id' => null,
+        'content_type' => null,
+        'question_text' => 'Bagaimana cara membaca 換気扇?',
+        'options' => ['かんきせん', 'ながしだい'],
+        'correct_answer' => 'かんきせん',
+        'order' => 2,
+        'points' => 1,
+    ]);
+
+    $kanjiSession = $this->actingAs($f['user'])
+        ->get(route('user.moji-goi.show', ['moduleDay' => $f['day']->id, 'focus' => 'kanji']));
+    $kanjiSession->assertOk();
+    expect($kanjiSession->viewData('page')['props']['quiz_question_count'])->toBe(1)
+        ->and($kanjiSession->viewData('page')['props']['quiz_url'])->toContain('focus=kanji');
+
+    $kotobaSession = $this->actingAs($f['user'])
+        ->get(route('user.moji-goi.show', ['moduleDay' => $f['day']->id, 'focus' => 'kotoba']));
+    $kotobaSession->assertOk();
+    expect($kotobaSession->viewData('page')['props']['quiz_question_count'])->toBe(1)
+        ->and($kotobaSession->viewData('page')['props']['quiz_url'])->toContain('focus=kosakata');
+
+    $kanjiPayload = app(PembelajaranPenggunaService::class)->quizPayload($f['user'], $f['quiz'], 'kanji', true);
+    $kotobaPayload = app(PembelajaranPenggunaService::class)->quizPayload($f['user'], $f['quiz'], 'kosakata', true);
+
+    expect(collect($kanjiPayload['questions'])->pluck('id')->all())->toBe([$legacyKanji->id])
+        ->and(collect($kotobaPayload['questions'])->pluck('id')->all())->toBe([$legacyKotoba->id]);
+});

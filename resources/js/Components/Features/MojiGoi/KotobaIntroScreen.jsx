@@ -6,7 +6,7 @@ import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import JapaneseSpeechButton from '@/Components/UI/JapaneseSpeechButton';
 import { QuizActionButton, QuizSurface } from '@/Components/UI/QuizUI';
 
-export default function KotobaIntroScreen({ day, cards, backUrl, onStart }) {
+export default function KotobaIntroScreen({ day, cards, backUrl, quizUrl = null, quizQuestionCount = 0, onStart }) {
     const introTitle = day?.kotoba_intro_title || `Pengantar Kotoba — Hari ${day?.day_number}`;
     const introBody = day?.kotoba_intro_body || day?.description || 'Pelajari arti dan cara baca kosakata tema hari ini. Fokus pada pemahaman kata dan pelafalan tanpa latihan menulis kanji.';
 
@@ -54,7 +54,15 @@ export default function KotobaIntroScreen({ day, cards, backUrl, onStart }) {
                     </QuizSurface>
                 </div>
 
-                <div className="mt-6 flex justify-end">
+                <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-end">
+                    {quizUrl && quizQuestionCount > 0 && (
+                        <Link
+                            href={quizUrl}
+                            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-pink-200 bg-white px-5 text-sm font-black text-pink-700 shadow-xs transition hover:bg-pink-50 dark:border-pink-800 dark:bg-gray-900 dark:text-pink-300 dark:hover:bg-pink-950/40 sm:w-auto"
+                        >
+                            Langsung ke Kuis Kotoba ({quizQuestionCount} Soal)
+                        </Link>
+                    )}
                     <QuizActionButton onClick={onStart} className="flex min-h-12 w-full items-center justify-center gap-2 sm:w-auto">
                         Mulai Sesi Kotoba <ArrowForwardIcon sx={{ fontSize: 19 }} />
                     </QuizActionButton>

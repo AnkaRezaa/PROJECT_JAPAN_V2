@@ -185,14 +185,26 @@ class MojiGoiController extends Controller
             return [null, 0];
         }
 
+        $nonHandwriting = $checkpointQuiz->questions->where('type', '!=', 'handwriting')->values();
         $count = PembelajaranPenggunaService::filterQuestionsByFocus(
-            $checkpointQuiz->questions->where('type', '!=', 'handwriting')->values(),
+            $nonHandwriting,
             $mappedQuizFocus,
             true
         )->count();
 
         if ($count <= 0) {
-            return [null, 0];
+            $otherFocus = $mappedQuizFocus === 'kanji' ? 'kosakata' : 'kanji';
+            $otherCount = PembelajaranPenggunaService::filterQuestionsByFocus(
+                $nonHandwriting,
+                $otherFocus,
+                true
+            )->count();
+
+            if ($otherCount === 0 && $nonHandwriting->isNotEmpty()) {
+                $count = $nonHandwriting->count();
+            } else {
+                return [null, 0];
+            }
         }
 
         return [

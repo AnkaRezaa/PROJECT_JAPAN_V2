@@ -56,6 +56,180 @@ class PembelajaranPenggunaService
         };
     }
 
+    public static function inferQuestionContentTypes(Collection $questions): Collection
+    {
+        $resolved = collect();
+
+        foreach ($questions as $q) {
+            if (! empty($q->content_type)) {
+                $resolved->put($q->id, $q->content_type);
+            }
+        }
+
+        $vocabIdsToResolve = $questions
+            ->filter(fn ($q) => ! $resolved->has($q->id) && $q->source_type === 'vocabulary' && $q->source_id)
+            ->pluck('source_id')
+            ->unique()
+            ->values();
+
+        if ($vocabIdsToResolve->isNotEmpty()) {
+            $vocabTypesById = Kosakata::query()->whereIn('id', $vocabIdsToResolve)->pluck('content_type', 'id');
+            foreach ($questions as $q) {
+                if (! $resolved->has($q->id) && $q->source_type === 'vocabulary' && $q->source_id) {
+                    $type = $vocabTypesById->get($q->source_id);
+                    if ($type) {
+                        $resolved->put($q->id, $type);
+                    }
+                }
+            }
+        }
+
+        $stillUnresolved = $questions->filter(fn ($q) => ! $resolved->has($q->id));
+        if ($stillUnresolved->isEmpty()) {
+            return $resolved;
+        }
+
+        $quizIds = $stillUnresolved->pluck('quiz_id')->filter()->unique()->values();
+        if ($quizIds->isEmpty()) {
+            return $resolved;
+        }
+
+        $quizzesById = Kuis::query()
+            ->whereIn('id', $quizIds)
+            ->get(['id', 'module_id', 'module_day_id'])
+            ->keyBy('id');
+
+        $dayIds = $quizzesById->pluck('module_day_id')->filter()->unique()->values();
+        $moduleIds = $quizzesById->pluck('module_id')->filter()->unique()->values();
+
+        $termsByDay = collect();
+        if ($dayIds->isNotEmpty()) {
+            $sets = SetFlashcard::query()
+                ->with(['flashcards.vocabulary:id,word,reading,meaning_id,content_type'])
+                ->whereIn('module_day_id', $dayIds)
+                ->get(['id', 'module_day_id']);
+
+            foreach ($sets as $set) {
+                $bucket = $termsByDay->get($set->module_day_id, collect());
+                foreach ($set->flashcards as $card) {
+                    if ($card->vocabulary?->content_type) {
+                        $bucket->push([
+                            'word' => trim((string) ($card->vocabulary->word ?: $card->front_text)),
+                            'reading' => trim((string) ($card->vocabulary->reading ?: $card->reading)),
+                            'meaning' => trim((string) ($card->vocabulary->meaning_id ?: $card->back_text)),
+                            'content_type' => $card->vocabulary->content_type,
+                        ]);
+                    }
+                }
+                $termsByDay->put($set->module_day_id, $bucket);
+            }
+
+            $dayVocabRows = \Illuminate\Support\Facades\DB::table('module_day_vocabulary')
+                ->join('vocabulary_bank', 'vocabulary_bank.id', '=', 'module_day_vocabulary.vocabulary_id')
+                ->whereIn('module_day_vocabulary.module_day_id', $dayIds)
+                ->whereNotNull('vocabulary_bank.content_type')
+                ->get([
+                    'module_day_vocabulary.module_day_id',
+                    'vocabulary_bank.word',
+                    'vocabulary_bank.reading',
+                    'vocabulary_bank.meaning_id',
+                    'vocabulary_bank.content_type',
+                ]);
+
+            foreach ($dayVocabRows as $row) {
+                $bucket = $termsByDay->get($row->module_day_id, collect());
+                $bucket->push([
+                    'word' => trim((string) $row->word),
+                    'reading' => trim((string) $row->reading),
+                    'meaning' => trim((string) $row->meaning_id),
+                    'content_type' => $row->content_type,
+                ]);
+                $termsByDay->put($row->module_day_id, $bucket);
+            }
+        }
+
+        $termsByModule = collect();
+        if ($moduleIds->isNotEmpty()) {
+            $moduleVocabRows = Kosakata::query()
+                ->whereIn('module_id', $moduleIds)
+                ->whereNotNull('content_type')
+                ->get(['module_id', 'word', 'reading', 'meaning_id', 'content_type']);
+
+            foreach ($moduleVocabRows as $row) {
+                $bucket = $termsByModule->get($row->module_id, collect());
+                $bucket->push([
+                    'word' => trim((string) $row->word),
+                    'reading' => trim((string) $row->reading),
+                    'meaning' => trim((string) $row->meaning_id),
+                    'content_type' => $row->content_type,
+                ]);
+                $termsByModule->put($row->module_id, $bucket);
+            }
+        }
+
+        $sortTerms = fn (Collection $terms) => $terms
+            ->filter(fn (array $t) => $t['word'] !== '' && ! empty($t['content_type']))
+            ->unique(fn (array $t) => $t['word'].'|'.$t['content_type'])
+            ->sortByDesc(fn (array $t) => mb_strlen($t['word']))
+            ->values();
+
+        $sortedByDay = $termsByDay->map($sortTerms);
+        $sortedByModule = $termsByModule->map($sortTerms);
+
+        $matchFromTerms = function ($q, Collection $terms): ?string {
+            $highlight = trim((string) ($q->highlight_text ?? ''));
+            $text = trim((string) ($q->question_text ?? ''));
+            $answer = trim((string) ($q->correct_answer ?? ''));
+            $reading = trim((string) ($q->question_reading ?? ''));
+
+            foreach ($terms as $term) {
+                $word = $term['word'];
+                if ($highlight !== '' && ($highlight === $word || str_contains($highlight, $word))) {
+                    return $term['content_type'];
+                }
+            }
+
+            foreach ($terms as $term) {
+                $word = $term['word'];
+                if ($text !== '' && str_contains($text, $word)) {
+                    return $term['content_type'];
+                }
+            }
+
+            foreach ($terms as $term) {
+                if ($answer !== '' && ($answer === $term['word'] || ($term['reading'] !== '' && $answer === $term['reading']) || ($term['meaning'] !== '' && mb_strtolower($answer) === mb_strtolower($term['meaning'])))) {
+                    return $term['content_type'];
+                }
+                if ($reading !== '' && $term['reading'] !== '' && $reading === $term['reading']) {
+                    return $term['content_type'];
+                }
+            }
+
+            return null;
+        };
+
+        foreach ($stillUnresolved as $q) {
+            $quiz = $quizzesById->get($q->quiz_id);
+            if (! $quiz) {
+                continue;
+            }
+
+            $matched = null;
+            if ($quiz->module_day_id && $sortedByDay->has($quiz->module_day_id)) {
+                $matched = $matchFromTerms($q, $sortedByDay->get($quiz->module_day_id));
+            }
+            if (! $matched && $quiz->module_id && $sortedByModule->has($quiz->module_id)) {
+                $matched = $matchFromTerms($q, $sortedByModule->get($quiz->module_id));
+            }
+
+            if ($matched) {
+                $resolved->put($q->id, $matched);
+            }
+        }
+
+        return $resolved;
+    }
+
     public static function filterQuestionsByFocus(Collection $questions, ?string $focus, bool $strict = false): Collection
     {
         $normalizedFocus = self::normalizeFocus($focus);
@@ -63,21 +237,10 @@ class PembelajaranPenggunaService
             return $strict ? collect() : $questions->values();
         }
 
-        $vocabIdsToResolve = $questions
-            ->filter(fn ($q) => empty($q->content_type) && $q->source_type === 'vocabulary' && $q->source_id)
-            ->pluck('source_id')
-            ->unique()
-            ->values();
+        $resolvedTypes = self::inferQuestionContentTypes($questions);
 
-        $vocabTypesById = $vocabIdsToResolve->isNotEmpty()
-            ? Kosakata::query()->whereIn('id', $vocabIdsToResolve)->pluck('content_type', 'id')
-            : collect();
-
-        $filtered = $questions->filter(function ($q) use ($normalizedFocus, $vocabTypesById) {
-            $type = $q->content_type;
-            if (! $type && $q->source_type === 'vocabulary' && $q->source_id) {
-                $type = $vocabTypesById->get($q->source_id);
-            }
+        $filtered = $questions->filter(function ($q) use ($normalizedFocus, $resolvedTypes) {
+            $type = $resolvedTypes->get($q->id);
 
             if ($normalizedFocus === 'kanji') {
                 return $type === 'kanji';
