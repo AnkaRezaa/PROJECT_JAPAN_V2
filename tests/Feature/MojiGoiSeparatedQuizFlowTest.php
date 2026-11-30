@@ -52,6 +52,7 @@ function makeSeparatedQuizFixture(): array
         'word' => '関',
         'reading' => 'かん',
         'meaning_id' => 'berkaitan',
+        'jlpt_level' => 'N3',
         'content_type' => 'kanji',
         'status' => 'published',
     ]);
@@ -60,6 +61,7 @@ function makeSeparatedQuizFixture(): array
         'word' => '係',
         'reading' => 'けい',
         'meaning_id' => 'hubungan',
+        'jlpt_level' => 'N3',
         'content_type' => 'kanji',
         'status' => 'published',
     ]);
@@ -68,6 +70,7 @@ function makeSeparatedQuizFixture(): array
         'word' => '換気扇',
         'reading' => 'かんきせん',
         'meaning_id' => 'kipas pembuangan udara',
+        'jlpt_level' => 'N3',
         'content_type' => 'kosakata',
         'status' => 'published',
     ]);
@@ -76,6 +79,7 @@ function makeSeparatedQuizFixture(): array
         'word' => '流し台',
         'reading' => 'ながしだい',
         'meaning_id' => 'wastafel dapur',
+        'jlpt_level' => 'N3',
         'content_type' => 'kosakata',
         'status' => 'published',
     ]);
@@ -274,13 +278,96 @@ it('scores focused kanji quiz attempts only against kanji questions and tracks r
     expect($storedAttempt->focus)->toBe('kanji')
         ->and((int) $storedAttempt->score)->toBe(100);
 
-    // 5. Roadmap now marks Kanji done (score 100), while Kotoba remains not done
-    $afterKanji = $this->actingAs($f['user'])
+    // 5. Roadmap now marks Kanji done (score 100), while Kotoba remains not done and Day is NOT yet completed
+    $afterKanjiPage = $this->actingAs($f['user'])
         ->get(route('user.modul.program', $f['program']->slug))
-        ->viewData('page')['props']['weeks'][0]['days'][0]['moji_goi'];
+        ->viewData('page')['props']['weeks'][0]['days'][0];
+    $afterKanji = $afterKanjiPage['moji_goi'];
     expect($afterKanji['kanji_done'])->toBeTrue()
         ->and($afterKanji['kanji_best_score'])->toBe(100)
         ->and($afterKanji['kotoba_done'])->toBeFalse()
         ->and($afterKanji['kotoba_best_score'])->toBeNull()
-        ->and($afterKanji['moji_goi_done'])->toBeFalse();
+        ->and($afterKanji['moji_goi_done'])->toBeFalse()
+        ->and($attemptRes->json('completed_day'))->toBeFalse();
+
+    // 6. Now pass focused Kotoba quiz -> Day should complete
+    $kotobaAttemptRes = $this->actingAs($f['user'])
+        ->postJson(route('user.attempts.store'), [
+            'quiz_id' => $f['quiz']->id,
+            'focus' => 'kosakata',
+            'answers' => [
+                ['question_id' => $qKotoba1->id, 'answer_text' => 'kipas pembuangan udara'],
+                ['question_id' => $qKotoba2->id, 'answer_text' => 'wastafel dapur'],
+            ],
+        ]);
+    $kotobaAttemptRes->assertOk();
+    expect($kotobaAttemptRes->json('score'))->toBe(100)
+        ->and($kotobaAttemptRes->json('passed'))->toBeTrue()
+        ->and($kotobaAttemptRes->json('completed_day'))->toBeTrue();
+});
+
+it('persists and returns kotoba_intro fields and handwriting_mode in admin roadmap index', function () {
+    $f = makeSeparatedQuizFixture();
+    $f['day']->update([
+        'kotoba_intro_title' => 'Pengantar Kosakata Dapur',
+        'kotoba_intro_body' => 'Fokus arti kata peralatan dapur tanpa latihan menulis.',
+        'handwriting_mode' => 'blank_only',
+    ]);
+
+    $response = $this->actingAs($f['admin'])
+        ->get(route('admin.modules.index', ['program_id' => $f['program']->id]));
+
+    $response->assertOk();
+    $dayPayload = $response->viewData('page')['props']['modules']['data'][0]['days'][0];
+    expect($dayPayload['kotoba_intro_title'])->toBe('Pengantar Kosakata Dapur')
+        ->and($dayPayload['kotoba_intro_body'])->toBe('Fokus arti kata peralatan dapur tanpa latihan menulis.')
+        ->and($dayPayload['handwriting_mode'])->toBe('blank_only');
+});
+
+it('preserves content_type on generated questions from unified vocab quiz generator', function () {
+    $f = makeSeparatedQuizFixture();
+
+    $kanjiDraftRes = $this->actingAs($f['admin'])
+        ->postJson(route('admin.quiz-generator', 'vocab'), [
+            'operation' => 'generate',
+            'quiz_id' => $f['quiz']->id,
+            'level' => 'N3',
+            'input' => [
+                'mode' => 'word_to_meaning',
+                'content_type' => 'kanji',
+                'status' => 'published',
+            ],
+            'settings' => [
+                'count' => 2,
+            ],
+        ]);
+
+    $kanjiDraftRes->assertOk();
+    $kanjiDraftQuestions = $kanjiDraftRes->json('draft.questions');
+    expect($kanjiDraftQuestions)->toHaveCount(2);
+    foreach ($kanjiDraftQuestions as $question) {
+        expect($question['content_type'])->toBe('kanji');
+    }
+
+    $kotobaDraftRes = $this->actingAs($f['admin'])
+        ->postJson(route('admin.quiz-generator', 'vocab'), [
+            'operation' => 'generate',
+            'quiz_id' => $f['quiz']->id,
+            'level' => 'N3',
+            'input' => [
+                'mode' => 'word_to_meaning',
+                'content_type' => 'kosakata',
+                'status' => 'published',
+            ],
+            'settings' => [
+                'count' => 2,
+            ],
+        ]);
+
+    $kotobaDraftRes->assertOk();
+    $kotobaDraftQuestions = $kotobaDraftRes->json('draft.questions');
+    expect($kotobaDraftQuestions)->toHaveCount(2);
+    foreach ($kotobaDraftQuestions as $question) {
+        expect($question['content_type'])->toBe('kosakata');
+    }
 });

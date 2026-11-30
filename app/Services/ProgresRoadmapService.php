@@ -97,6 +97,7 @@ class ProgresRoadmapService
         }
 
         $checkpoint = Kuis::query()
+            ->with('questions')
             ->whereKey($day->checkpoint_quiz_id)
             ->where('status', 'published')
             ->whereHas('questions')
@@ -105,6 +106,10 @@ class ProgresRoadmapService
         if (! $checkpoint) {
             return ['day_completed' => false, 'module_completed' => false, 'was_module_completed' => false];
         }
+
+        $checkpointNonHandwriting = $checkpoint->questions->where('type', '!=', 'handwriting')->values();
+        $requiresBothMojiFocuses = PembelajaranPenggunaService::filterQuestionsByFocus($checkpointNonHandwriting, 'kanji', true)->isNotEmpty()
+            && PembelajaranPenggunaService::filterQuestionsByFocus($checkpointNonHandwriting, 'kosakata', true)->isNotEmpty();
 
         $required = Kuis::query()
             ->where('module_day_id', $day->id)
@@ -115,16 +120,33 @@ class ProgresRoadmapService
             ->prepend($checkpoint)
             ->unique('id');
 
-        $allPassed = $required->every(function (Kuis $requiredQuiz) use ($user, $quiz, $score) {
+        $allPassed = $required->every(function (Kuis $requiredQuiz) use ($user, $quiz, $score, $checkpoint, $requiresBothMojiFocuses) {
+            $passingScore = (int) ($requiredQuiz->passing_score ?? 70);
+
+            if ((int) $requiredQuiz->id === (int) $checkpoint->id && $requiresBothMojiFocuses) {
+                $passingAttempts = PengerjaanKuis::query()
+                    ->where('user_id', $user->id)
+                    ->where('quiz_id', $checkpoint->id)
+                    ->where('status', 'completed')
+                    ->where('score', '>=', $passingScore)
+                    ->get(['focus']);
+
+                $hasUnfocusedPass = $passingAttempts->contains(fn ($a) => $a->focus === null);
+                $hasKanjiPass = $passingAttempts->contains(fn ($a) => $a->focus === 'kanji');
+                $hasKotobaPass = $passingAttempts->contains(fn ($a) => $a->focus === 'kosakata');
+
+                return $hasUnfocusedPass || ($hasKanjiPass && $hasKotobaPass);
+            }
+
             if ((int) $requiredQuiz->id === (int) $quiz->id) {
-                return $score >= (int) ($requiredQuiz->passing_score ?? 70);
+                return $score >= $passingScore;
             }
 
             return PengerjaanKuis::query()
                 ->where('user_id', $user->id)
                 ->where('quiz_id', $requiredQuiz->id)
                 ->where('status', 'completed')
-                ->where('score', '>=', (int) ($requiredQuiz->passing_score ?? 70))
+                ->where('score', '>=', $passingScore)
                 ->when($requiredQuiz->isGrammar(), fn ($attempts) => $attempts->withCompleteGrammarAnswers())
                 ->exists();
         });

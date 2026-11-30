@@ -571,6 +571,8 @@ function dayCompletionPercent(day) {
 
 const activityProgressColors = {
     vocabulary: 'bg-violet-600 dark:bg-violet-400',
+    kanji: 'bg-violet-600 dark:bg-violet-400',
+    kotoba: 'bg-pink-600 dark:bg-pink-400',
     grammar: 'bg-sky-600 dark:bg-sky-400',
     dokkai: 'bg-emerald-600 dark:bg-emerald-400',
     mixed: 'bg-amber-600 dark:bg-amber-400',
@@ -686,6 +688,73 @@ function weeklyMainItems(week) {
 
 function dayChildItems(day) {
     const available = ['active', 'done'].includes(day.status);
+    const moji = day.moji_goi || null;
+    const hasKanji = Boolean(moji && ((moji.kanji_count || 0) > 0 || (moji.kanji_quiz_count || 0) > 0));
+    const hasKotoba = Boolean(moji && ((moji.kotoba_count || 0) > 0 || (moji.kotoba_quiz_count || 0) > 0));
+
+    if (hasKanji || hasKotoba) {
+        const rows = [];
+
+        if (hasKanji) {
+            const kanjiUnlocked = available && Boolean(moji.kanji_url);
+            const kanjiCardPercent = moji.kanji_count > 0
+                ? Math.round(((moji.kanji_known || 0) / moji.kanji_count) * 100)
+                : 0;
+            rows.push({
+                key: `kanji-${day.id}`,
+                kind: 'kanji',
+                level: 'child',
+                parentDayId: day.id,
+                badgeLabel: '漢字 Kanji',
+                title: moji.kanji_done ? 'Ulangi Sesi Kanji' : 'Kanji & Latihan Menulis',
+                description: moji.kanji_count > 0
+                    ? `${moji.kanji_known || 0}/${moji.kanji_count} kartu tuntas${moji.kanji_quiz_count > 0 ? ` · ${moji.kanji_quiz_count} soal kuis` : ''}`
+                    : `${moji.kanji_quiz_count || 0} soal kuis kanji`,
+                status: !kanjiUnlocked ? 'locked' : moji.kanji_done ? 'done' : 'active',
+                progressStatus: moji.kanji_done ? 'passed' : (moji.kanji_best_score != null ? 'needs_retry' : 'not_started'),
+                bestScore: moji.kanji_best_score,
+                progressValue: moji.kanji_best_score != null ? moji.kanji_best_score : kanjiCardPercent,
+                progressLabel: moji.kanji_best_score != null
+                    ? `Nilai terbaik Kanji: ${progressPercent(moji.kanji_best_score)}%`
+                    : (moji.kanji_count > 0 ? `${moji.kanji_known || 0}/${moji.kanji_count} kartu tuntas` : 'Belum ada nilai'),
+                activityKey: 'kanji',
+                hasQuiz: true,
+                lockReason: day.quiz_locked_reason || day.lock_reason,
+                href: kanjiUnlocked ? moji.kanji_url : null,
+            });
+        }
+
+        if (hasKotoba) {
+            const kotobaUnlocked = available && Boolean(moji.kotoba_url);
+            const kotobaCardPercent = moji.kotoba_count > 0
+                ? Math.round(((moji.kotoba_known || 0) / moji.kotoba_count) * 100)
+                : 0;
+            rows.push({
+                key: `kotoba-${day.id}`,
+                kind: 'kotoba',
+                level: 'child',
+                parentDayId: day.id,
+                badgeLabel: '言葉 Kotoba',
+                title: moji.kotoba_done ? 'Ulangi Sesi Kotoba' : 'Kotoba & Pengantar Kata',
+                description: moji.kotoba_count > 0
+                    ? `${moji.kotoba_known || 0}/${moji.kotoba_count} kartu tuntas${moji.kotoba_quiz_count > 0 ? ` · ${moji.kotoba_quiz_count} soal kuis` : ''}`
+                    : `${moji.kotoba_quiz_count || 0} soal kuis kotoba`,
+                status: !kotobaUnlocked ? 'locked' : moji.kotoba_done ? 'done' : 'active',
+                progressStatus: moji.kotoba_done ? 'passed' : (moji.kotoba_best_score != null ? 'needs_retry' : 'not_started'),
+                bestScore: moji.kotoba_best_score,
+                progressValue: moji.kotoba_best_score != null ? moji.kotoba_best_score : kotobaCardPercent,
+                progressLabel: moji.kotoba_best_score != null
+                    ? `Nilai terbaik Kotoba: ${progressPercent(moji.kotoba_best_score)}%`
+                    : (moji.kotoba_count > 0 ? `${moji.kotoba_known || 0}/${moji.kotoba_count} kartu tuntas` : 'Belum ada nilai'),
+                activityKey: 'kotoba',
+                hasQuiz: true,
+                lockReason: day.quiz_locked_reason || day.lock_reason,
+                href: kotobaUnlocked ? moji.kotoba_url : null,
+            });
+        }
+
+        return rows;
+    }
 
     return [quizItem(day, available)];
 }
@@ -1196,23 +1265,42 @@ export function DayDetailContent({ day, onClose, mobile = false, dragControls = 
                     const locked = ['locked', 'unavailable'].includes(item.status);
                     const passed = item.progressStatus === 'passed';
                     const recommended = recommendedId === item.key;
+                    const isKotobaRow = item.kind === 'kotoba';
+                    const badgeLabel = item.badgeLabel || 'Kosakata';
+                    const rowTitle = item.kind === 'kanji' || item.kind === 'kotoba'
+                        ? item.title
+                        : (passed ? 'Ulangi Kuis Kosakata' : 'Kuis Kosakata & Repetisi');
+                    const rowDescription = item.description
+                        || (passed ? 'Flashcard kosakata, kanji, dan repetisi harian.' : 'Hafalan flashcard dan latihan kosakata harian.');
                     const row = (
                         <>
                             <SoumatomeNodeBadge type="kanji" locked={locked} />
                             <span className="min-w-0 flex-1">
                                 <span className="flex flex-wrap items-center gap-1.5">
-                                    <span className="rounded-full bg-violet-200 px-2 py-0.5 text-[10px] font-bold text-violet-950 dark:bg-violet-800 dark:text-violet-50">Kosakata</span>
+                                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                        isKotobaRow
+                                            ? 'bg-pink-200 text-pink-950 dark:bg-pink-900 dark:text-pink-100'
+                                            : 'bg-violet-200 text-violet-950 dark:bg-violet-800 dark:text-violet-50'
+                                    }`}>
+                                        {badgeLabel}
+                                    </span>
                                     <span className="text-[10px] font-bold text-gray-600 dark:text-gray-300">
                                         {locked ? item.status === 'unavailable' ? 'Belum tersedia' : 'Terkunci' : passed ? 'Selesai' : item.progressStatus === 'needs_retry' ? 'Coba lagi' : 'Belum dimulai'}
                                     </span>
                                 </span>
-                                <span className="mt-1 block line-clamp-2 break-words text-xs font-extrabold leading-tight text-[#2d3742] dark:text-white min-[380px]:text-[13px] sm:text-sm" title={passed ? 'Ulangi Kuis Kosakata' : 'Kuis Kosakata & Repetisi'}>
-                                    {passed ? 'Ulangi Kuis Kosakata' : 'Kuis Kosakata & Repetisi'}
+                                <span className="mt-1 block line-clamp-2 break-words text-xs font-extrabold leading-tight text-[#2d3742] dark:text-white min-[380px]:text-[13px] sm:text-sm" title={rowTitle}>
+                                    {rowTitle}
                                 </span>
-                                {recommended && <span className="mt-0.5 block text-[10px] font-bold text-violet-800 dark:text-violet-200">Lanjutkan berikutnya</span>}
+                                {recommended && (
+                                    <span className={`mt-0.5 block text-[10px] font-bold ${
+                                        isKotobaRow ? 'text-pink-700 dark:text-pink-300' : 'text-violet-800 dark:text-violet-200'
+                                    }`}>
+                                        Lanjutkan berikutnya
+                                    </span>
+                                )}
                                 {!locked && (
                                     <span className="mt-0.5 block line-clamp-2 text-[10px] min-[380px]:text-xs font-medium leading-4 text-gray-600 dark:text-gray-300">
-                                        {passed ? 'Flashcard kosakata, kanji, dan repetisi harian.' : 'Hafalan flashcard dan latihan kosakata harian.'}
+                                        {rowDescription}
                                     </span>
                                 )}
                                 {locked && (
@@ -1220,12 +1308,20 @@ export function DayDetailContent({ day, onClose, mobile = false, dragControls = 
                                         {item.lockReason || 'Materi belum tersedia.'}
                                     </span>
                                 )}
-                                {item.hasQuiz && <ActivityProgress activity="vocabulary" value={item.bestScore} />}
+                                {item.hasQuiz && (
+                                    <ActivityProgress
+                                        activity={item.activityKey || 'vocabulary'}
+                                        value={item.progressValue ?? item.bestScore}
+                                        label={item.progressLabel}
+                                    />
+                                )}
                             </span>
                             <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
                                 locked
                                     ? 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-300'
-                                    : 'bg-violet-100 text-violet-900 transition group-hover:bg-violet-200 dark:bg-violet-900 dark:text-violet-100'
+                                    : isKotobaRow
+                                        ? 'bg-pink-100 text-pink-900 transition group-hover:bg-pink-200 dark:bg-pink-900/70 dark:text-pink-100'
+                                        : 'bg-violet-100 text-violet-900 transition group-hover:bg-violet-200 dark:bg-violet-900 dark:text-violet-100'
                             }`}>
                                 {locked
                                     ? <LockIcon sx={{ fontSize: 20 }} />
@@ -1233,10 +1329,12 @@ export function DayDetailContent({ day, onClose, mobile = false, dragControls = 
                             </span>
                         </>
                     );
-                    const className = `group flex min-h-[68px] sm:min-h-[82px] w-full items-center gap-2.5 min-[380px]:gap-3 sm:gap-3.5 rounded-xl border p-2.5 min-[380px]:p-3 sm:px-4 sm:py-3 text-left transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-200/70 ${
+                    const className = `group flex min-h-[68px] sm:min-h-[82px] w-full items-center gap-2.5 min-[380px]:gap-3 sm:gap-3.5 rounded-xl border p-2.5 min-[380px]:p-3 sm:px-4 sm:py-3 text-left transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 ${
                         locked
-                            ? 'cursor-not-allowed border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800'
-                            : 'border-violet-200 bg-white shadow-[0_3px_0_#ddd6fe] hover:-translate-y-0.5 hover:border-violet-300 hover:bg-violet-50/40 hover:shadow-[0_4px_0_#c4b5fd] active:translate-y-0.5 active:shadow-none dark:border-violet-900/70 dark:bg-gray-800 dark:hover:bg-violet-950/20'
+                            ? 'cursor-not-allowed border-gray-200 bg-gray-50 focus-visible:ring-gray-200/70 dark:border-gray-700 dark:bg-gray-800'
+                            : isKotobaRow
+                                ? 'border-pink-200 bg-white shadow-[0_3px_0_#fbcfe8] hover:-translate-y-0.5 hover:border-pink-300 hover:bg-pink-50/40 hover:shadow-[0_4px_0_#f9a8d4] active:translate-y-0.5 active:shadow-none focus-visible:ring-pink-200/70 dark:border-pink-900/70 dark:bg-gray-800 dark:hover:bg-pink-950/20'
+                                : 'border-violet-200 bg-white shadow-[0_3px_0_#ddd6fe] hover:-translate-y-0.5 hover:border-violet-300 hover:bg-violet-50/40 hover:shadow-[0_4px_0_#c4b5fd] active:translate-y-0.5 active:shadow-none focus-visible:ring-violet-200/70 dark:border-violet-900/70 dark:bg-gray-800 dark:hover:bg-violet-950/20'
                     }`;
 
                     return (
