@@ -614,8 +614,10 @@ function RoomSetup({ setup, upcomingSessions = [], planningSessions, storeEndpoi
 
                                     <button
                                         type="button"
+                                        disabled={form.processing || !form.data.kloter_belajar_id}
+                                        title={!form.data.kloter_belajar_id ? 'Pilih kloter aktif terlebih dahulu untuk menjadwalkan sesi.' : undefined}
                                         onClick={() => setScheduleOpen((v) => !v)}
-                                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-6 text-sm font-bold text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-6 text-sm font-bold text-gray-700 transition enabled:hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
                                     >
                                         <CalendarMonthIcon sx={{ fontSize: 18 }} />
                                         {scheduleOpen ? 'Tutup Jadwal' : 'Jadwalkan Sesi'}
