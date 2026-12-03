@@ -443,7 +443,6 @@ export default function Konten({
                                     <option value="all">Semua audience</option>
                                     <option value="students">Students</option>
                                     <option value="admins">Admins</option>
-                                    <option value="all">All</option>
                                 </select>
                                 <div className="flex gap-3">
                                     <select value={filterForm.data.pinned} onChange={(e) => filterForm.setData('pinned', e.target.value)} className="h-11 flex-1 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 text-sm font-bold text-gray-900 dark:text-white">
@@ -794,7 +793,7 @@ export default function Konten({
                                         </label>
                                         <select
                                             value={data.audience}
-                                            onChange={(e) => setData(values => ({ ...values, audience: e.target.value, is_public: e.target.value === 'all' && values.is_public }))}
+                                            onChange={(e) => setData(values => ({ ...values, audience: e.target.value, is_public: e.target.value === 'all' }))}
                                             className={`h-11 w-full rounded-xl border bg-white px-4 text-sm font-bold text-gray-900 dark:bg-gray-900 dark:text-white ${
                                                 errors.audience ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-200 dark:border-gray-700'
                                             }`}
