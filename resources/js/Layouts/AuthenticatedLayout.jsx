@@ -491,7 +491,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             href: '/admin/bank-soal-konten',
             activePaths: ['/admin/bank-soal-konten', '/admin/vocabulary', '/admin/exams/question-banks', '/admin/grammar-banks'],
             icon: <LibraryBooksIcon sx={{ fontSize: 24 }} />,
-            label: 'Pusat Bank Konten & Soal',
+            label: 'Bank Konten & Soal',
         },
     ];
     

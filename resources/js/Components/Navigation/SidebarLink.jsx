@@ -27,7 +27,7 @@ export default function SidebarLink({
         href,
         'aria-current': active ? 'page' : undefined,
         'aria-label': !isExpanded || opensNewTab ? accessibleLabel : undefined,
-        title: !isExpanded ? label : undefined,
+        title: label,
         onClick: onNavigate,
         className: `group relative mb-1 flex min-h-[44px] w-full items-center rounded-xl border border-transparent py-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus ${
             isExpanded ? 'flex-row justify-start px-3' : 'justify-center px-2'

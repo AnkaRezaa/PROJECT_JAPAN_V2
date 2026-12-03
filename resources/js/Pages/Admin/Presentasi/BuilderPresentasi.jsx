@@ -61,10 +61,12 @@ const templateCanvas = (layout, title, content = '') => {
     const base = { version: 1, width: 1280, height: 720, backgroundColor: '#FFFFFF', objects: [] };
 
     if (layout === 'title') {
+        const estimatedLines = Math.max(1, Math.ceil(String(title || '').length / 22));
+        const subtitleTop = estimatedLines > 1 ? 390 : 340;
         return { ...base, backgroundColor: '#FFF7ED', objects: [
-            canvasText('TOKU-UP', 90, 120, 1080, 24, { fill: '#22C55E', fontWeight: '900' }),
-            canvasText(title, 90, 190, 1080, 68, { fontWeight: '900' }),
-            canvasText(content, 90, 310, 880, 30, { fill: '#4B5563' }),
+            canvasText('TOKU-UP', 90, 100, 1080, 24, { fill: '#22C55E', fontWeight: '900' }),
+            canvasText(title, 90, 165, 1080, 58, { fontWeight: '900' }),
+            canvasText(content, 90, subtitleTop, 880, 30, { fill: '#4B5563' }),
         ] };
     }
 
