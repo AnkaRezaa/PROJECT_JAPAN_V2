@@ -22,9 +22,9 @@ class AdminUnggahController extends Controller
         $path = $file->store("uploads/content/{$type}", 'public');
 
         return response()->json([
-            'url' => asset("storage/{$path}"),
+            'url' => '/storage/'.ltrim($path, '/'),
             'path' => $path,
-            'message' => 'Upload berhasil'
+            'message' => 'Upload berhasil',
         ]);
     }
 }

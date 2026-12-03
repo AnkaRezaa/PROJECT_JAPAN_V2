@@ -96,11 +96,19 @@ function OptionCard({ href, icon, label, description, tone = 'orange' }) {
 }
 
 function ProgramCard({ program, onManage }) {
+    const [thumbnailBroken, setThumbnailBroken] = useState(false);
+    const showThumbnail = Boolean(program.thumbnail_url) && !thumbnailBroken;
+
     return (
         <article className="min-w-0 overflow-hidden rounded-[1.4rem] border border-gray-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl dark:border-gray-800 dark:bg-gray-900">
             <div className="relative h-44 overflow-hidden bg-gradient-to-br from-orange-500 to-rose-600">
-                {program.thumbnail_url ? (
-                    <img src={program.thumbnail_url} alt={program.title} className="h-full w-full object-cover" />
+                {showThumbnail ? (
+                    <img
+                        src={program.thumbnail_url}
+                        alt={program.title}
+                        onError={() => setThumbnailBroken(true)}
+                        className="h-full w-full object-cover"
+                    />
                 ) : (
                     <div className="flex h-full w-full items-center justify-center text-white/80">
                         <ImageOutlinedIcon sx={{ fontSize: 54 }} />
@@ -675,7 +683,13 @@ export default function ManajemenKelas({ programs = {}, tracks = [], levels = []
                                             disabled={!form.data.curriculum_track_id}
                                             className={`${inputClass} ${form.errors.level_id ? '!border-rose-400 focus:!border-rose-500 focus:!ring-rose-500/20' : ''}`}
                                         >
-                                            <option value="" disabled={requiresLevel}>{requiresLevel ? 'Pilih level' : 'Tanpa Level'}</option>
+                                            <option value="" disabled={requiresLevel}>
+                                                {!form.data.curriculum_track_id
+                                                    ? 'Pilih jalur kurikulum dulu'
+                                                    : requiresLevel
+                                                        ? 'Pilih level'
+                                                        : 'Tanpa Level'}
+                                            </option>
                                             {availableLevels.map((level) => <option key={level.id} value={level.id}>{level.level_name}</option>)}
                                         </select>
                                     </Field>
