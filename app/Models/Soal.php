@@ -59,7 +59,7 @@ class Soal extends Model
         }
 
         $questionText = trim((string) ($this->question_text ?? ''));
-        if ($questionText === '' || ! preg_match('/cara\s*baca|yomikata|bacaan|読み方/iu', $questionText)) {
+        if ($questionText === '' || ! preg_match('/cara\s*(?:mem)?baca|dibaca|yomikata|bacaan|読み方/iu', $questionText)) {
             return false;
         }
 

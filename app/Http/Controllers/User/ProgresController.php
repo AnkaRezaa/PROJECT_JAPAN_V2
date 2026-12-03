@@ -40,11 +40,9 @@ class ProgresController extends Controller
     ) {
         $validated = $request->validate([
             'submission_token' => ['required', 'uuid'],
-            'focus' => ['nullable', 'in:kanji,kosakata'],
+            'focus' => ['nullable', 'in:kanji,kosakata,kotoba'],
         ]);
-        $normalizedFocus = in_array($validated['focus'] ?? null, ['kanji', 'kosakata'], true)
-            ? $validated['focus']
-            : null;
+        $normalizedFocus = \App\Services\PembelajaranPenggunaService::normalizeFocus($validated['focus'] ?? null);
         $user = Auth::user();
         $quiz->loadMissing(['module', 'questions']);
 
