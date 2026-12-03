@@ -40,7 +40,11 @@ class ProgresController extends Controller
     ) {
         $validated = $request->validate([
             'submission_token' => ['required', 'uuid'],
+            'focus' => ['nullable', 'in:kanji,kosakata'],
         ]);
+        $normalizedFocus = in_array($validated['focus'] ?? null, ['kanji', 'kosakata'], true)
+            ? $validated['focus']
+            : null;
         $user = Auth::user();
         $quiz->loadMissing(['module', 'questions']);
 
@@ -48,7 +52,7 @@ class ProgresController extends Controller
         $aksesKuis->abortJikaTerkunci($user, $quiz);
         abort_if($quiz->questions->isEmpty(), 422, 'Kuis belum memiliki soal.');
 
-        $attempt = DB::transaction(function () use ($user, $quiz, $validated) {
+        $attempt = DB::transaction(function () use ($user, $quiz, $validated, $normalizedFocus) {
             $lockedQuiz = Kuis::query()->whereKey($quiz->id)->lockForUpdate()->firstOrFail();
 
             $tokenAttempt = PengerjaanKuis::query()
@@ -65,6 +69,11 @@ class ProgresController extends Controller
                 $completedCount = PengerjaanKuis::query()
                     ->where('user_id', $user->id)
                     ->where('quiz_id', $quiz->id)
+                    ->when(
+                        $normalizedFocus !== null,
+                        fn ($q) => $q->where('focus', $normalizedFocus),
+                        fn ($q) => $q->whereNull('focus')
+                    )
                     ->where('status', 'completed')
                     ->count();
 
@@ -78,6 +87,11 @@ class ProgresController extends Controller
             $activeAttempt = PengerjaanKuis::query()
                 ->where('user_id', $user->id)
                 ->where('quiz_id', $quiz->id)
+                ->when(
+                    $normalizedFocus !== null,
+                    fn ($q) => $q->where('focus', $normalizedFocus),
+                    fn ($q) => $q->whereNull('focus')
+                )
                 ->where('status', 'in_progress')
                 ->where('started_at', '>=', now()->subDay())
                 ->lockForUpdate()
@@ -91,12 +105,18 @@ class ProgresController extends Controller
             PengerjaanKuis::query()
                 ->where('user_id', $user->id)
                 ->where('quiz_id', $quiz->id)
+                ->when(
+                    $normalizedFocus !== null,
+                    fn ($q) => $q->where('focus', $normalizedFocus),
+                    fn ($q) => $q->whereNull('focus')
+                )
                 ->where('status', 'in_progress')
                 ->update(['status' => 'expired']);
 
             return PengerjaanKuis::create([
                 'user_id' => $user->id,
                 'quiz_id' => $quiz->id,
+                'focus' => $normalizedFocus,
                 'submission_token' => $validated['submission_token'],
                 'status' => 'in_progress',
                 'score' => 0,

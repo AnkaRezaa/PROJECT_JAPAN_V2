@@ -270,8 +270,9 @@ export default function Users({
                             {items.map((user) => (
                                 <article key={user.id} className="space-y-3 p-4">
                                     <StudentIdentity user={user} />
-                                    <div className="grid grid-cols-3 gap-2 text-center">
+                                    <div className="grid grid-cols-4 gap-2 text-center">
                                         <MobileMetric label="Modul" value={user.lessons_done} />
+                                        <MobileMetric label="Hari" value={user.days_done ?? 0} />
                                         <MobileMetric label="Skor" value={user.average_score || 0} />
                                         <MobileMetric label="XP" value={user.xp.toLocaleString()} />
                                     </div>

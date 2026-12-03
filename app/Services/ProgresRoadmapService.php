@@ -165,10 +165,14 @@ class ProgresRoadmapService
 
     public function selesaikanDariFlashcard(Pengguna $user, SetFlashcard $flashcardSet): array
     {
-        $flashcardSet->loadMissing('day.module.programPembelajaran');
+        $flashcardSet->loadMissing('day.module.programPembelajaran', 'day.checkpointQuiz');
         $day = $flashcardSet->day;
+        $checkpointQuiz = $day?->checkpointQuiz;
+        $hasPlayableCheckpoint = $checkpointQuiz
+            && $checkpointQuiz->status === 'published'
+            && ($checkpointQuiz->questions()->exists() || $checkpointQuiz->dokkaiPassage()->whereHas('questions')->exists());
 
-        if (! $day || $day->checkpoint_quiz_id) {
+        if (! $day || $hasPlayableCheckpoint) {
             return $this->incompleteResult();
         }
 
