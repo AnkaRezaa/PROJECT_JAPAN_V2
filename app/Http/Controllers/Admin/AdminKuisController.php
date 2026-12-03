@@ -11,6 +11,7 @@ use App\Models\SetFlashcard;
 use App\Models\Soal;
 use App\Services\ImportSpreadsheetService;
 use App\Services\KloterBelajarService;
+use App\Services\MojiGoiSessionService;
 use App\Services\NotifikasiPenggunaService;
 use App\Services\QuizGenerator\QuizGeneratorDraft;
 use App\Services\QuizGenerator\QuizGeneratorManager;
@@ -211,6 +212,14 @@ class AdminKuisController extends Controller
             ];
         }
 
+        $nonHandwritingQuestions = $quiz->questions
+            ->where('type', '!=', 'handwriting')
+            ->values();
+        $dayFlashcards = $flashcardWorkspace
+            ? collect($flashcardWorkspace['sets'])->flatMap(fn ($set) => $set->flashcards)->unique('id')->values()
+            : collect();
+        $cardLinks = MojiGoiSessionService::resolveCardLinks($nonHandwritingQuestions, $dayFlashcards);
+
         return Inertia::render('Admin/Kuis/BuilderKuisKosakata', [
             'quiz' => [
                 'id' => $quiz->id,
@@ -231,9 +240,7 @@ class AdminKuisController extends Controller
                 'day' => $quiz->day,
                 'lesson' => null,
             ],
-            'questions' => $quiz->questions
-                ->where('type', '!=', 'handwriting')
-                ->values()
+            'questions' => $nonHandwritingQuestions
                 ->map(fn ($question) => [
                     'id' => $question->id,
                     'type' => $question->type ?: ($quiz->type ?: 'multiple_choice'),
@@ -242,6 +249,7 @@ class AdminKuisController extends Controller
                     'source_id' => $question->source_id,
                     'generation_mode' => $question->generation_mode,
                     'content_type' => $question->content_type,
+                    'matched_card' => $cardLinks[$question->id] ?? null,
                     'question_text' => $question->question_text,
                     'highlight_text' => $question->highlight_text,
                     'question_reading' => $question->question_reading,

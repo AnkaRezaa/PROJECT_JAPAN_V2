@@ -73,10 +73,13 @@ class SoalKuisService
                 $sourceId = $normalized['source_id'];
                 $generationMode = $normalized['generation_mode'];
                 $hasCompleteSource = (bool) ($sourceType && $sourceId && $generationMode);
+                $hasManualCardLink = (bool) (in_array($sourceType, ['flashcard', 'vocabulary'], true) && $sourceId);
 
-                if (! $hasCompleteSource) {
+                if (! $hasCompleteSource && ! $hasManualCardLink) {
                     $sourceType = null;
                     $sourceId = null;
+                    $generationMode = null;
+                } elseif (! $hasCompleteSource) {
                     $generationMode = null;
                 }
 
@@ -347,6 +350,7 @@ class SoalKuisService
                     'source_type' => $sourceType,
                     'source_id' => $sourceId,
                     'generation_mode' => $generationMode,
+                    'content_type' => $normalized['content_type'],
                     'question_text' => $normalized['question_text'],
                     'highlight_text' => $normalized['highlight_text'],
                     'question_reading' => $normalized['question_reading'],

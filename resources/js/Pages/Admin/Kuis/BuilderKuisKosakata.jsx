@@ -96,6 +96,10 @@ export default function QuizBuilder({
     const canRemoveQuestion = data.questions.length > 1 || quiz?.status === 'draft';
     const editorQuestions = data.questions.filter((question) => question.id || question.question_text?.trim());
     const flashcardSets = flashcardWorkspace?.sets || [];
+    const allDayFlashcards = useMemo(
+        () => flashcardSets.flatMap((set) => set.flashcards || []),
+        [flashcardSets],
+    );
     const activeFlashcardSet = flashcardSets.find((set) => set.id === activeFlashcardSetId)
         || flashcardSets[0]
         || null;
@@ -571,7 +575,9 @@ export default function QuizBuilder({
                                             Kelompok Soal Moji-Goi
                                         </span>
                                         <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-400">
-                                            Menentukan apakah soal masuk Kuis Kanji atau Kuis Kotoba.
+                                            {activeQ.matched_card
+                                                ? `Otomatis mengikuti kartu ${activeQ.matched_card.content_type === 'kanji' ? 'Kanji' : 'Kotoba'}: ${activeQ.matched_card.word}`
+                                                : 'Fallback grup jika soal belum cocok ke kartu materi hari ini.'}
                                         </span>
                                     </span>
                                     <select
@@ -579,11 +585,55 @@ export default function QuizBuilder({
                                         onChange={(e) => updateQuestion(activeIndex, 'content_type', e.target.value || null)}
                                         className="h-9 rounded-lg border border-violet-200 bg-white px-2.5 text-xs font-black text-gray-900 dark:border-violet-800 dark:bg-gray-900 dark:text-white"
                                     >
-                                        <option value="">Umum</option>
+                                        <option value="">Otomatis (Ikuti Kartu)</option>
                                         <option value="kanji">Kanji (漢字)</option>
                                         <option value="kosakata">Kotoba (言葉)</option>
                                     </select>
                                 </label>
+                                {allDayFlashcards.length > 0 && (
+                                    <label className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200/80 bg-emerald-50/50 px-3.5 py-2.5 sm:col-span-2 dark:border-emerald-900/60 dark:bg-emerald-950/20">
+                                        <span className="min-w-0">
+                                            <span className="block text-xs font-black text-gray-900 dark:text-white">
+                                                Tautan Kartu Sesi Selang-Seling (Opsional)
+                                            </span>
+                                            <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-400">
+                                                {activeQ.matched_card
+                                                    ? `Saat ini terpetakan ke kartu "${activeQ.matched_card.word}" (${activeQ.matched_card.content_type === 'kanji' ? 'Sesi Kanji' : 'Sesi Kotoba'}).`
+                                                    : 'Biarkan otomatis untuk mencocokkan kata dari teks soal, atau pilih kartu secara manual.'}
+                                            </span>
+                                        </span>
+                                        <select
+                                            value={activeQ.source_type === 'flashcard' && activeQ.source_id ? String(activeQ.source_id) : ''}
+                                            onChange={(e) => {
+                                                const val = e.target.value;
+                                                const nextQuestions = data.questions.map((item, idx) => {
+                                                    if (idx !== activeIndex) return item;
+                                                    if (!val) {
+                                                        return { ...item, source_type: null, source_id: null, generation_mode: null };
+                                                    }
+                                                    const picked = allDayFlashcards.find((c) => String(c.id) === val);
+                                                    const pickedType = picked?.vocabulary?.content_type === 'kanji' ? 'kanji' : 'kosakata';
+                                                    return {
+                                                        ...item,
+                                                        source_type: 'flashcard',
+                                                        source_id: Number(val),
+                                                        generation_mode: null,
+                                                        content_type: pickedType,
+                                                    };
+                                                });
+                                                setData('questions', nextQuestions);
+                                            }}
+                                            className="h-9 max-w-[220px] rounded-lg border border-emerald-200 bg-white px-2.5 text-xs font-black text-gray-900 dark:border-emerald-800 dark:bg-gray-900 dark:text-white"
+                                        >
+                                            <option value="">Otomatis (Cocokkan Kata)</option>
+                                            {allDayFlashcards.map((card) => (
+                                                <option key={card.id} value={card.id}>
+                                                    {card.vocabulary?.content_type === 'kanji' ? '[Kanji]' : '[Kotoba]'} {card.front_text} — {card.back_text}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                )}
                             </div>
                         )}
                     </div>
@@ -1217,7 +1267,7 @@ export default function QuizBuilder({
                             handwriting_mode: quiz?.handwriting_mode || quiz?.day?.handwriting_mode || 'guided_then_blank',
                         }}
                         questions={data.questions}
-                        flashcards={activeFlashcardSet?.flashcards || activeFlashcardSet?.cards || []}
+                        flashcards={allDayFlashcards}
                     />
                     <ConfirmActionDialog {...confirmState} onCancel={closeConfirm} />
                 </>
@@ -1252,7 +1302,9 @@ export default function QuizBuilder({
                                             isReady={isReady}
                                             title={q.question_text || 'Pertanyaan baru...'}
                                             subtitle={[
-                                                q.content_type === 'kanji' ? 'Kanji' : q.content_type === 'kosakata' ? 'Kosakata' : null,
+                                                q.matched_card
+                                                    ? `${q.matched_card.content_type === 'kanji' ? 'Kanji' : 'Kotoba'} · ${q.matched_card.word}`
+                                                    : (q.content_type === 'kanji' ? 'Kanji' : q.content_type === 'kosakata' ? 'Kotoba' : null),
                                                 `${q.points || 10} poin`,
                                                 Number(q.attempts_count || 0) > 0 ? `${q.attempts_count} attempt · terkunci` : null,
                                             ].filter(Boolean).join(' · ')}
