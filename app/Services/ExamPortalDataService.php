@@ -294,11 +294,27 @@ class ExamPortalDataService
 
     private function adminResultPayload(ExamAttempt $attempt): array
     {
+        $exam = $attempt->version->exam;
+        $category = $exam->category ?? 'jlpt';
+        $categoryLabel = match ($category) {
+            'ssw' => $exam->ssw_field ? "Tokutei Ginou (SSW) · {$exam->ssw_field}" : 'Tokutei Ginou (SSW)',
+            'jft_basic' => 'JFT-Basic A2',
+            default => $exam->level?->level_name ?? 'JLPT',
+        };
+        $modeLabel = $exam->type === 'practice'
+            ? 'Latihan'
+            : ($attempt->mode === 'section' ? 'Per bagian' : 'Simulasi penuh');
+
         return [
             'id' => $attempt->id,
             'name' => $attempt->user->username,
-            'exam' => $attempt->version->exam->title,
-            'level' => $attempt->version->exam->level?->level_name,
+            'exam' => $exam->title,
+            'category' => $category,
+            'ssw_field' => $exam->ssw_field,
+            'exam_type' => $exam->type,
+            'mode' => $attempt->mode,
+            'mode_label' => $modeLabel,
+            'level' => $categoryLabel,
             'score' => $attempt->estimated_score,
             'max_score' => $attempt->sections->sum(fn ($section) => $section->section->estimated_max_score),
             'status' => $attempt->status === 'invalidated' ? 'invalidated' : ($attempt->estimated_passed === null ? 'completed' : ($attempt->estimated_passed ? 'passed' : 'failed')),
