@@ -46,6 +46,7 @@ const stageMeta = {
 function makeDraft(day, defaultLevel = 'JLPT N5') {
     return {
         id: null,
+        grammar_bank_id: null,
         category: 'grammar',
         title: '',
         pattern: '',
@@ -298,9 +299,11 @@ function ReviewQuestions({
                                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                                     isActive
                                         ? 'bg-emerald-800 text-emerald-100'
-                                        : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+                                        : readyCount === 0
+                                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                                            : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
                                 }`}>
-                                    {readyCount}/{item.questions.length}
+                                    {readyCount === 0 ? '0 (Min. 1)' : `${readyCount}/${item.questions.length}`}
                                 </span>
                             </button>
                         );
@@ -520,6 +523,7 @@ export default function BuilderKuisGrammar({ open, day, module, onClose }) {
             setError('');
             setFieldErrors({});
             setGeneratorSuccess('');
+            setSavedAt('');
         };
 
         if (hasUnsavedChanges) {
@@ -586,6 +590,7 @@ export default function BuilderKuisGrammar({ open, day, module, onClose }) {
         time_limit: draft.timeLimit || null,
         settings,
         lesson: {
+            grammar_bank_id: draft.grammar_bank_id ?? draft.grammarBankId ?? null,
             lesson_key: draft.lessonKey || undefined,
             level: draft.level,
             pattern: draft.pattern,
@@ -980,6 +985,7 @@ export default function BuilderKuisGrammar({ open, day, module, onClose }) {
                         onSelect={(item) => {
                             setDraft((curr) => ({
                                 ...curr,
+                                grammar_bank_id: item.id ?? curr.grammar_bank_id ?? null,
                                 level: item.jlpt_level ? `JLPT ${item.jlpt_level}` : curr.level,
                                 pattern: item.pattern || curr.pattern,
                                 title: item.title || curr.title,

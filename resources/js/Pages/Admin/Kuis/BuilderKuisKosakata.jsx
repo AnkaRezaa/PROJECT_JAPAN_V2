@@ -70,11 +70,13 @@ export default function QuizBuilder({
     const [importPreview, setImportPreview] = useState(null);
     const [importError, setImportError] = useState('');
     const [showAddMenu, setShowAddMenu] = useState(false);
+    const [showImportDialog, setShowImportDialog] = useState(false);
     const [showVocabularyGenerate, setShowVocabularyGenerate] = useState(false);
     const [showStudentPreview, setShowStudentPreview] = useState(false);
     const [showValidation, setShowValidation] = useState(false);
     const [statusError, setStatusError] = useState('');
     const importInputRef = useRef(null);
+    const pendingSaveSyncRef = useRef(false);
     const initialForm = {
         time_limit: quiz?.time_limit ?? '',
         passing_score: quiz?.passing_score ?? 70,
@@ -104,14 +106,9 @@ export default function QuizBuilder({
     const hasUnsavedChanges = currentSnapshot !== cleanSnapshotRef.current;
 
     useEffect(() => {
-        if (hasUnsavedChanges) return;
+        if (hasUnsavedChanges && !pendingSaveSyncRef.current) return;
         const normalized = initialQuestions.length ? normalizeQuestions(initialQuestions, quiz?.type) : [];
-        setData((current) => ({
-            ...current,
-            questions: normalized,
-            deleted_question_ids: [],
-        }));
-        cleanSnapshotRef.current = JSON.stringify({
+        const syncedState = {
             time_limit: quiz?.time_limit ?? '',
             passing_score: quiz?.passing_score ?? 70,
             shuffle_questions: Boolean(quiz?.shuffle_questions),
@@ -120,7 +117,10 @@ export default function QuizBuilder({
             explanation_display: quiz?.explanation_display || 'after_answer',
             questions: normalized,
             deleted_question_ids: [],
-        });
+        };
+        setData(syncedState);
+        cleanSnapshotRef.current = JSON.stringify(syncedState);
+        pendingSaveSyncRef.current = false;
     }, [initialQuestions]);
 
     useEffect(() => {
@@ -238,6 +238,18 @@ export default function QuizBuilder({
         if (!canRemoveQuestion || !data.questions[index]) return;
         clearErrors();
         const removed = data.questions[index];
+        if (Number(removed?.attempts_count || 0) > 0) {
+            openConfirm({
+                variant: 'warning',
+                title: 'Soal Tidak Dapat Dihapus',
+                message: 'Soal ini sudah memiliki riwayat pengerjaan siswa sehingga dikunci untuk menjaga integritas nilai. Anda masih dapat mengedit teks atau penjelasannya.',
+                details: [{ label: 'Riwayat jawaban', value: `${removed.attempts_count} attempt` }],
+                confirmLabel: 'Mengerti',
+                cancelLabel: 'Tutup',
+                onConfirm: closeConfirm,
+            });
+            return;
+        }
         const updated = data.questions.filter((_, i) => i !== index);
         setData((current) => ({
             ...current,
@@ -282,13 +294,34 @@ export default function QuizBuilder({
             return;
         }
 
+        pendingSaveSyncRef.current = true;
         post(route('admin.quizzes.builder.update', quiz.id), {
             preserveScroll: true,
-            onSuccess: () => {
-                cleanSnapshotRef.current = JSON.stringify(data);
+            onSuccess: (page) => {
+                const serverQuestions = Array.isArray(page?.props?.questions) ? page.props.questions : null;
+                if (serverQuestions) {
+                    const serverQuiz = page?.props?.quiz || quiz;
+                    const normalized = serverQuestions.length ? normalizeQuestions(serverQuestions, serverQuiz?.type) : [];
+                    const syncedState = {
+                        time_limit: serverQuiz?.time_limit ?? '',
+                        passing_score: serverQuiz?.passing_score ?? 70,
+                        shuffle_questions: Boolean(serverQuiz?.shuffle_questions),
+                        shuffle_options: Boolean(serverQuiz?.shuffle_options),
+                        max_attempts: serverQuiz?.max_attempts ?? '',
+                        explanation_display: serverQuiz?.explanation_display || 'after_answer',
+                        questions: normalized,
+                        deleted_question_ids: [],
+                    };
+                    setData(syncedState);
+                    cleanSnapshotRef.current = JSON.stringify(syncedState);
+                } else {
+                    cleanSnapshotRef.current = JSON.stringify(data);
+                }
+                pendingSaveSyncRef.current = false;
                 setShowValidation(false);
             },
             onError: () => {
+                pendingSaveSyncRef.current = false;
                 setShowValidation(true);
             },
         });
@@ -376,6 +409,7 @@ export default function QuizBuilder({
         const file = event.target.files?.[0];
         if (!file) return;
         const input = event.target;
+        setShowImportDialog(false);
 
         const importNow = () => previewImportFile(file, input);
 
@@ -429,7 +463,7 @@ export default function QuizBuilder({
                 title={`Editor Soal Q${activeIndex + 1}`}
                 subtitle={`${activeQ.points || 1} poin · ${TYPE_LABELS[qType] || qType}`}
                 speechText={activeQ.question_reading || activeQ.question_text}
-                canDelete={canRemoveQuestion}
+                canDelete={canRemoveQuestion && Number(activeQ.attempts_count || 0) === 0}
                 onDuplicate={() => duplicateQuestion(activeIndex)}
                 onDelete={() => removeQuestion(activeIndex)}
                 extraActions={
@@ -844,7 +878,13 @@ export default function QuizBuilder({
                                 {quiz?.status === 'published' ? 'Published' : 'Draft'}
                             </span>
                             <div className="flex flex-wrap gap-2">
-                                <button type="button" onClick={toggleQuizStatus} className="h-10 rounded-xl border border-gray-200 px-4 text-xs font-black text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">
+                                <button
+                                    type="button"
+                                    onClick={toggleQuizStatus}
+                                    disabled={quiz?.status !== 'published' && editorQuestions.length === 0}
+                                    title={quiz?.status !== 'published' && editorQuestions.length === 0 ? 'Tambahkan minimal 1 soal sebelum menerbitkan kuis.' : undefined}
+                                    className="h-10 rounded-xl border border-gray-200 px-4 text-xs font-black text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                                >
                                     {quiz?.status === 'published' ? 'Ubah ke Draft' : 'Publish Kuis'}
                                 </button>
                                 <button type="button" onClick={deleteQuiz} className="h-10 rounded-xl border border-red-200 px-4 text-xs font-black text-red-600 hover:bg-red-50 dark:border-red-900/50 dark:hover:bg-red-950/20">
@@ -852,6 +892,11 @@ export default function QuizBuilder({
                                 </button>
                             </div>
                         </div>
+                        {quiz?.status !== 'published' && editorQuestions.length === 0 && (
+                            <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                                Tambahkan minimal 1 soal valid dan simpan sebelum kuis dapat dipublikasikan.
+                            </p>
+                        )}
                     </div>
                 </div>
             </div>
@@ -977,8 +1022,10 @@ export default function QuizBuilder({
             }
             onSave={handleSave}
             onToggleStatus={toggleQuizStatus}
+            publishDisabled={editorQuestions.length === 0}
+            publishDisabledReason="Tambahkan minimal 1 soal sebelum menerbitkan kuis."
             onPreview={openStudentPreview}
-            onImport={() => importInputRef.current?.click()}
+            onImport={() => setShowImportDialog(true)}
             importLabel={importProcessing ? 'Memeriksa Soal...' : 'Impor Soal'}
             extraActions={
                 activeTab === 'questions' && (
@@ -1099,9 +1146,63 @@ export default function QuizBuilder({
                         ref={importInputRef}
                         type="file"
                         accept=".csv,.txt,.xlsx"
-                        className="hidden"
+                        className="sr-only"
                         onChange={handleImportQuestions}
                     />
+                    {showImportDialog && (
+                        <div className="fixed inset-0 z-[150] flex items-center justify-center bg-gray-950/60 p-4 backdrop-blur-sm">
+                            <div role="dialog" aria-modal="true" aria-label="Impor Soal Kuis" className="w-full max-w-lg rounded-3xl border border-gray-200 bg-white p-6 shadow-xl dark:border-gray-800 dark:bg-gray-900">
+                                <div className="flex items-start justify-between gap-4">
+                                    <div>
+                                        <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-600">Impor Massal</p>
+                                        <h2 className="mt-1 text-lg font-black text-gray-900 dark:text-white">Impor Soal dari CSV / Excel</h2>
+                                        <p className="mt-1 text-xs font-medium text-gray-500 dark:text-gray-400">
+                                            Unggah file template (.xlsx atau .csv) untuk mengecek pratinjau sebelum soal disimpan ke kuis ini.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowImportDialog(false)}
+                                        className="rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-black text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                                    >
+                                        Tutup
+                                    </button>
+                                </div>
+                                <div className="mt-5 rounded-2xl border border-dashed border-emerald-300 bg-emerald-50/40 p-5 text-center dark:border-emerald-800 dark:bg-emerald-950/20">
+                                    <UploadFileIcon className="mx-auto text-emerald-600" sx={{ fontSize: 32 }} />
+                                    <p className="mt-2 text-xs font-bold text-gray-700 dark:text-gray-200">
+                                        Pilih file soal (.xlsx, .csv, atau .txt)
+                                    </p>
+                                    <button
+                                        type="button"
+                                        disabled={importProcessing}
+                                        onClick={() => importInputRef.current?.click()}
+                                        className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-5 text-xs font-black text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50"
+                                    >
+                                        <UploadFileIcon sx={{ fontSize: 16 }} />
+                                        {importProcessing ? 'Memeriksa File...' : 'Pilih File CSV / Excel'}
+                                    </button>
+                                </div>
+                                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-4 text-xs dark:border-gray-800">
+                                    <span className="font-bold text-gray-500 dark:text-gray-400">Belum punya formatnya?</span>
+                                    <div className="flex flex-wrap gap-2">
+                                        <a
+                                            href={route('admin.quizzes.questions.template', { quiz: quiz.id, format: 'xlsx' })}
+                                            className="rounded-lg border border-gray-200 px-3 py-1.5 font-black text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                                        >
+                                            Template Excel (.xlsx)
+                                        </a>
+                                        <a
+                                            href={route('admin.quizzes.questions.template', { quiz: quiz.id, format: 'csv' })}
+                                            className="rounded-lg border border-gray-200 px-3 py-1.5 font-black text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                                        >
+                                            Template CSV (.csv)
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                     <KosakataQuizPreviewDialog
                         open={showStudentPreview}
                         onClose={() => setShowStudentPreview(false)}
@@ -1153,12 +1254,13 @@ export default function QuizBuilder({
                                             subtitle={[
                                                 q.content_type === 'kanji' ? 'Kanji' : q.content_type === 'kosakata' ? 'Kosakata' : null,
                                                 `${q.points || 10} poin`,
+                                                Number(q.attempts_count || 0) > 0 ? `${q.attempts_count} attempt · terkunci` : null,
                                             ].filter(Boolean).join(' · ')}
                                             typeLabel={tLabel}
                                             canMoveUp={i > 0}
                                             canMoveDown={i < data.questions.length - 1}
                                             canDuplicate={true}
-                                            canDelete={canRemoveQuestion}
+                                            canDelete={canRemoveQuestion && Number(q.attempts_count || 0) === 0}
                                             onSelect={() => setActiveIndex(i)}
                                             onMoveUp={() => moveQuestion(i, -1)}
                                             onMoveDown={() => moveQuestion(i, 1)}

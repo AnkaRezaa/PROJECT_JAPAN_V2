@@ -15,6 +15,8 @@ export default function QuizBuilderHeader({
     onBack,
     onSave,
     onToggleStatus,
+    publishDisabled = false,
+    publishDisabledReason = '',
     onPreview,
     onImport,
     importLabel = 'Import XLSX / CSV',
@@ -72,16 +74,15 @@ export default function QuizBuilderHeader({
 
                 {/* Sisi Kanan: Status & Action Buttons */}
                 <div className="flex flex-wrap items-center gap-2">
-                    {hasUnsavedChanges && (
+                    {hasUnsavedChanges ? (
                         <span className="hidden text-xs font-bold text-amber-600 dark:text-amber-400 sm:inline">
                             Belum disimpan
                         </span>
-                    )}
-                    {savedAt && (
+                    ) : savedAt ? (
                         <span className="hidden text-xs font-bold text-emerald-600 dark:text-emerald-400 md:inline">
                             Tersimpan {savedAt}
                         </span>
-                    )}
+                    ) : null}
 
                     {onImport && (
                         <button
@@ -108,9 +109,10 @@ export default function QuizBuilderHeader({
                     {onToggleStatus && (
                         <button
                             type="button"
-                            disabled={saving}
+                            disabled={saving || (!isPublished && publishDisabled)}
+                            title={!isPublished && publishDisabled && publishDisabledReason ? publishDisabledReason : undefined}
                             onClick={onToggleStatus}
-                            className={`flex h-9 items-center gap-1 rounded-xl px-3 text-xs font-black transition disabled:opacity-50 ${
+                            className={`flex h-9 items-center gap-1 rounded-xl px-3 text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-50 ${
                                 isPublished
                                     ? 'border border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200 hover:bg-amber-100'
                                     : 'border border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200 hover:bg-emerald-100'

@@ -16,6 +16,8 @@ export default function UnifiedQuizBuilderShell({
     onBack,
     onSave,
     onToggleStatus,
+    publishDisabled = false,
+    publishDisabledReason = '',
     onPreview,
     onImport,
     importLabel = 'Import XLSX / CSV',
@@ -69,6 +71,8 @@ export default function UnifiedQuizBuilderShell({
                 onBack={onBack}
                 onSave={onSave}
                 onToggleStatus={onToggleStatus}
+                publishDisabled={publishDisabled}
+                publishDisabledReason={publishDisabledReason}
                 onPreview={onPreview}
                 onImport={onImport}
                 importLabel={importLabel}
