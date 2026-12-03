@@ -8,8 +8,16 @@ import ChartCard from '@/Components/Features/Dashboard/ChartCard';
 import ChartPeriodSelect from '@/Components/Features/Dashboard/ChartPeriodSelect';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartEmpty, ChartTooltip, ChartTooltipContent } from '@/Components/UI/Chart';
+import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
+import QuizRoundedIcon from '@mui/icons-material/QuizRounded';
+import InsightsRoundedIcon from '@mui/icons-material/InsightsRounded';
+import PersonOffRoundedIcon from '@mui/icons-material/PersonOffRounded';
 
 const scoreColors = ['#dc2626', '#f97316', '#0ea5e9', '#10b981'];
+const truncateAxisLabel = (value, max = 22) => {
+    const text = String(value || '');
+    return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+};
 
 export default function Analitik({ adminScope = 'global', kloters = [], filters = {}, summary = {}, scoreDistribution = [], lowScoreQuizzes = [], popularModules = [], inactiveStudents = [], recentAttempts = [], questionPerformance = [], learningFeedback = [] }) {
     return (
@@ -54,10 +62,10 @@ export default function Analitik({ adminScope = 'global', kloters = [], filters 
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    <StatCard title="Total Murid" value={summary.total_students || 0} icon="U" />
-                    <StatCard title="Quiz Attempt" value={summary.total_attempts || 0} icon="Q" />
-                    <StatCard title="Rata-rata Skor" value={summary.average_score || 0} icon="S" />
-                    <StatCard title="Murid Pasif" value={summary.inactive_students || 0} icon="I" />
+                    <StatCard title="Total Murid" value={summary.total_students || 0} icon={<PeopleAltRoundedIcon sx={{ fontSize: 22 }} />} />
+                    <StatCard title="Quiz Attempt" value={summary.total_attempts || 0} icon={<QuizRoundedIcon sx={{ fontSize: 22 }} />} />
+                    <StatCard title="Rata-rata Skor" value={summary.average_score || 0} icon={<InsightsRoundedIcon sx={{ fontSize: 22 }} />} />
+                    <StatCard title="Murid Pasif" value={summary.inactive_students || 0} icon={<PersonOffRoundedIcon sx={{ fontSize: 22 }} />} />
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 xl:grid-cols-[0.8fr_1.2fr]">
@@ -71,7 +79,15 @@ export default function Analitik({ adminScope = 'global', kloters = [], filters 
                             <ChartContainer config={{ score: { label: 'Attempt', theme: { light: '#1d4ed8', dark: '#60a5fa' } } }}>
                                 <PieChart>
                                     <ChartTooltip content={<ChartTooltipContent />} />
-                                    <Pie data={scoreDistribution} dataKey="value" nameKey="label" innerRadius={62} outerRadius={92} paddingAngle={3}>
+                                    <Pie
+                                        data={scoreDistribution.map((item, index) => ({ ...item, fill: scoreColors[index % scoreColors.length] }))}
+                                        dataKey="value"
+                                        nameKey="label"
+                                        innerRadius={62}
+                                        outerRadius={92}
+                                        paddingAngle={3}
+                                        isAnimationActive={false}
+                                    >
                                         {scoreDistribution.map((item, index) => <Cell key={item.label} fill={scoreColors[index % scoreColors.length]} />)}
                                     </Pie>
                                 </PieChart>
@@ -90,13 +106,26 @@ export default function Analitik({ adminScope = 'global', kloters = [], filters 
 
                     <ChartCard title="Modul Populer" subtitle="Berdasarkan jumlah penyelesaian siswa">
                         {popularModules.length > 0 ? (
-                            <ChartContainer config={{ completions: { label: 'Selesai', theme: { light: '#15803d', dark: '#4ade80' } } }}>
-                                <BarChart data={popularModules} layout="vertical" margin={{ top: 8, right: 12, left: 12, bottom: 0 }}>
+                            <ChartContainer
+                                className={popularModules.length > 5 ? '!h-[340px]' : ''}
+                                config={{ completions: { label: 'Selesai', theme: { light: '#15803d', dark: '#4ade80' } } }}
+                            >
+                                <BarChart data={popularModules} layout="vertical" margin={{ top: 8, right: 16, left: 8, bottom: 0 }} barCategoryGap="24%">
                                     <CartesianGrid horizontal={false} strokeDasharray="3 3" className="stroke-gray-200 dark:stroke-gray-800" />
                                     <XAxis type="number" allowDecimals={false} tickLine={false} axisLine={false} className="fill-gray-400 text-xs" />
-                                    <YAxis type="category" dataKey="title" width={130} tickLine={false} axisLine={false} className="fill-gray-500 text-xs" tick={{ fontSize: 11 }} />
+                                    <YAxis
+                                        type="category"
+                                        dataKey="title"
+                                        width={160}
+                                        interval={0}
+                                        tickLine={false}
+                                        axisLine={false}
+                                        tickFormatter={(value) => truncateAxisLabel(value, 22)}
+                                        className="fill-gray-500 text-xs"
+                                        tick={{ fontSize: 11 }}
+                                    />
                                     <ChartTooltip content={<ChartTooltipContent />} />
-                                    <Bar dataKey="completions_count" name="Selesai" fill="var(--color-completions)" radius={[0, 5, 5, 0]} />
+                                    <Bar dataKey="completions_count" name="Selesai" fill="var(--color-completions)" radius={[0, 5, 5, 0]} isAnimationActive={false} />
                                 </BarChart>
                             </ChartContainer>
                         ) : <ChartEmpty>Belum ada progres modul.</ChartEmpty>}
