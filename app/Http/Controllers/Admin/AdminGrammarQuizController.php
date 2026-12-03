@@ -376,6 +376,7 @@ class AdminGrammarQuizController extends Controller
             'passing_score' => ['nullable', 'integer', 'min:1', 'max:100'],
             'settings' => ['nullable', 'array'],
             'lesson' => ['required', 'array'],
+            'lesson.grammar_bank_id' => ['nullable', 'integer', 'exists:grammar_bank,id'],
             'lesson.lesson_key' => [
                 'nullable', 'string', 'max:120', 'regex:/^[a-z0-9][a-z0-9-]*$/',
                 Rule::unique('grammar_lessons', 'lesson_key')->ignore($quiz?->grammarLesson?->id),

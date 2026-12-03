@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\GrammarBank;
 use App\Models\Kuis;
 use App\Support\QuestionHighlight;
 use Illuminate\Support\Arr;
@@ -24,7 +25,13 @@ class KuisGrammarService
                 'passing_score' => $payload['passing_score'] ?? 70,
             ]);
 
+            $grammarBankId = array_key_exists('grammar_bank_id', $lesson) && $lesson['grammar_bank_id'] !== null
+                ? (int) $lesson['grammar_bank_id']
+                : ($quiz->grammarLesson?->grammar_bank_id
+                    ?: GrammarBank::query()->where('pattern', trim($lesson['pattern']))->value('id'));
+
             $quiz->grammarLesson()->updateOrCreate([], [
+                'grammar_bank_id' => $grammarBankId,
                 'lesson_key' => $lesson['lesson_key'] ?? $this->lessonKey($quiz, $lesson['title']),
                 'level' => $lesson['level'] ?? null,
                 'pattern' => trim($lesson['pattern']),
@@ -104,6 +111,7 @@ class KuisGrammarService
 
         return [
             'id' => $quiz->id,
+            'grammar_bank_id' => $lesson?->grammar_bank_id,
             'category' => 'grammar',
             'lessonKey' => $lesson?->lesson_key,
             'status' => $quiz->status,

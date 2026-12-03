@@ -243,6 +243,7 @@ export default function PusatBankSoalKonten({
                 module_day_id: selectedDayId,
             });
             setAssignSuccess(res.data.message || 'Pola grammar berhasil ditugaskan!');
+            router.reload({ only: ['grammarItems'], preserveScroll: true });
             setTimeout(() => {
                 setAssignModalOpen(false);
                 setAssignSuccess('');
