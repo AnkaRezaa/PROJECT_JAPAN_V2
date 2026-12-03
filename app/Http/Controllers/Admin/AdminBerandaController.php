@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AnggotaKloter;
+use App\Models\DokkaiQuestion;
 use App\Models\Kosakata;
 use App\Models\Kuis;
 use App\Models\Modul;
@@ -224,25 +225,47 @@ class AdminBerandaController extends Controller
         $totalModules = (clone $modulesQuery)->count();
         $publishedModules = (clone $modulesQuery)->where('status', 'published')->count();
 
+        $hasQuizItems = fn (Builder $query) => $query->where(fn (Builder $inner) => $inner
+            ->whereHas('questions')
+            ->orWhereHas('dokkaiPassage', fn (Builder $passage) => $passage->whereHas('questions')));
+        $lacksQuizItems = fn (Builder $query) => $query
+            ->whereDoesntHave('questions')
+            ->whereDoesntHave('dokkaiPassage', fn (Builder $passage) => $passage->whereHas('questions'));
+
         $allModules = (clone $modulesQuery)
             ->withCount([
-                'presentationDecks as presentation_ready_count' => fn (Builder $query) => $query->where('status', 'published'),
+                'presentationDecks as presentation_ready_count' => fn (Builder $query) => $query
+                    ->where('status', 'published')
+                    ->where(fn (Builder $deck) => $deck
+                        ->whereHas('slides')
+                        ->orWhereNotNull('source_file_path')),
                 'flashcardSets as flashcard_ready_count' => fn (Builder $query) => $query
                     ->where('status', 'published')
                     ->whereHas('flashcards'),
                 'quizzes as quiz_ready_count' => fn (Builder $query) => $query
                     ->where('status', 'published')
-                    ->whereHas('questions'),
+                    ->where($hasQuizItems),
             ])
             ->orderBy('program_pembelajaran_id')
             ->orderBy('week_number')
             ->get(['id', 'program_pembelajaran_id', 'title', 'week_number', 'status']);
-        $vocabularyCounts = Kosakata::query()
-            ->whereIn('module_id', $allModules->pluck('id'))
+        $moduleIds = $allModules->pluck('id');
+        $directVocabPairs = Kosakata::query()
+            ->whereIn('module_id', $moduleIds)
             ->where('status', 'published')
-            ->selectRaw('module_id, COUNT(*) as total')
+            ->get(['id', 'module_id']);
+        $pivotVocabPairs = DB::table('module_day_vocabulary')
+            ->join('module_days', 'module_days.id', '=', 'module_day_vocabulary.module_day_id')
+            ->join('vocabulary_bank', 'vocabulary_bank.id', '=', 'module_day_vocabulary.vocabulary_id')
+            ->whereIn('module_days.module_id', $moduleIds)
+            ->where('vocabulary_bank.status', 'published')
+            ->select('vocabulary_bank.id as vocab_id', 'module_days.module_id as module_id')
+            ->get();
+        $vocabularyCounts = $directVocabPairs
+            ->map(fn ($row) => ['module_id' => (int) $row->module_id, 'vocab_id' => (int) $row->id])
+            ->concat($pivotVocabPairs->map(fn ($row) => ['module_id' => (int) $row->module_id, 'vocab_id' => (int) $row->vocab_id]))
             ->groupBy('module_id')
-            ->pluck('total', 'module_id');
+            ->map(fn (Collection $items) => $items->pluck('vocab_id')->unique()->count());
         $allCoverage = $allModules->map(function (Modul $module) use ($vocabularyCounts) {
             $items = [
                 ['label' => 'PPT', 'ready' => $module->presentation_ready_count > 0],
@@ -268,18 +291,28 @@ class AdminBerandaController extends Controller
         $coverage = $allCoverage->take(8)->values();
 
         $quizzesQuery = Kuis::query()->whereHas('module', fn (Builder $query) => $this->scopePrograms($query, $programIds));
-        $readyQuizzes = (clone $quizzesQuery)->whereHas('questions')->count();
-        $emptyQuizzes = (clone $quizzesQuery)->whereDoesntHave('questions');
+        $readyQuizzes = (clone $quizzesQuery)->where('status', 'published')->where($hasQuizItems)->count();
+        $draftReadyQuizzes = (clone $quizzesQuery)->where('status', '!=', 'published')->where($hasQuizItems)->count();
+        $emptyQuizzes = (clone $quizzesQuery)->where($lacksQuizItems);
         $unreadyQuizzes = (clone $emptyQuizzes)->count();
         $nextQuiz = (clone $emptyQuizzes)->with('module:id,program_pembelajaran_id')->orderBy('id')->first();
         $quizHref = $nextQuiz ? (in_array($nextQuiz->type, ['grammar', 'dokkai'], true)
             ? route('admin.modules.index', ['program_id' => $nextQuiz->module->program_pembelajaran_id, 'week_id' => $nextQuiz->module_id, 'day_id' => $nextQuiz->module_day_id, 'focus' => 'roadmap'])
             : route('admin.quizzes.builder', $nextQuiz)) : null;
-        $totalQuestions = Soal::query()->whereHas('quiz.module', fn (Builder $query) => $this->scopePrograms($query, $programIds))->count();
+        $totalQuestions = Soal::query()->whereHas('quiz.module', fn (Builder $query) => $this->scopePrograms($query, $programIds))->count()
+            + DokkaiQuestion::query()->whereHas('passage.quiz.module', fn (Builder $query) => $this->scopePrograms($query, $programIds))->count();
 
-        $vocabQuery = Kosakata::query()->when($programIds !== null, fn (Builder $query) => $query->whereHas('module', fn (Builder $module) => $module->whereIn('program_pembelajaran_id', $programIds)));
+        $vocabQuery = Kosakata::query()->when($programIds !== null, fn (Builder $query) => $query->where(fn (Builder $scoped) => $scoped
+            ->whereHas('module', fn (Builder $module) => $module->whereIn('program_pembelajaran_id', $programIds))
+            ->orWhereHas('days.module', fn (Builder $module) => $module->whereIn('program_pembelajaran_id', $programIds))));
         $totalVocab = (clone $vocabQuery)->where('status', 'published')->count();
         $totalFlashcardSets = SetFlashcard::query()->when($programIds !== null, fn (Builder $query) => $query->whereHas('module', fn (Builder $module) => $module->whereIn('program_pembelajaran_id', $programIds)))->where('status', 'published')->count();
+
+        $quizSubtitleNotes = array_filter([
+            $draftReadyQuizzes > 0 ? "{$draftReadyQuizzes} draf siap terbit" : null,
+            $unreadyQuizzes > 0 ? "{$unreadyQuizzes} kuis tanpa soal" : null,
+        ]);
+        $quizSubtitle = "Total {$totalQuestions} butir soal aktif" . ($quizSubtitleNotes !== [] ? ' (' . implode(' · ', $quizSubtitleNotes) . ')' : '');
 
         return [
             'workspace' => 'content',
@@ -304,9 +337,9 @@ class AdminBerandaController extends Controller
                 ),
                 $this->stat(
                     'Bank Kuis & Soal',
-                    "{$readyQuizzes} Kuis Siap",
+                    "{$readyQuizzes} Kuis Terbit",
                     'quiz',
-                    "Total {$totalQuestions} butir soal aktif" . ($unreadyQuizzes > 0 ? " ({$unreadyQuizzes} kuis draf tanpa butir soal)" : ''),
+                    $quizSubtitle,
                     "{$totalQuestions} Soal",
                     route('admin.bank-soal-konten.index')
                 ),
