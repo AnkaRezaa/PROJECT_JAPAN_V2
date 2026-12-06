@@ -104,9 +104,9 @@ export default function DayBulletPopup({
     useEffect(() => () => grammarRequestRef.current?.abort(), []);
 
     const dayLocked = ['locked', 'unavailable'].includes(day.status);
-    const quizLocked = dayLocked || Boolean(day.checkpoint_summary?.locked) || !day.quiz_url;
     const kanjiUrl = day.moji_goi?.kanji_url || day.quiz_url;
     const kotobaUrl = day.moji_goi?.kotoba_url || day.quiz_url;
+    const quizLocked = dayLocked || (Boolean(day.checkpoint_summary?.locked) && !kanjiUrl && !kotobaUrl);
     const kanjiDone = Boolean(day.moji_goi?.kanji_done);
     const kotobaDone = Boolean(day.moji_goi?.kotoba_done);
     const vocabPassed = day.moji_goi?.moji_goi_done ?? (day.checkpoint_summary?.progress_status === 'passed');

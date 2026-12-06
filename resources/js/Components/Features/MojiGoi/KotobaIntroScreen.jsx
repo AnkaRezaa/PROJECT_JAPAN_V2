@@ -6,18 +6,24 @@ import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import JapaneseSpeechButton from '@/Components/UI/JapaneseSpeechButton';
 import { QuizActionButton, QuizSurface } from '@/Components/UI/QuizUI';
 
-export default function KotobaIntroScreen({ day, cards, backUrl, quizUrl = null, quizQuestionCount = 0, onStart }) {
+export default function KotobaIntroScreen({ day, cards, backUrl, quizQuestionCount = 0, onStart, preview = false, onClose = null }) {
     const introTitle = day?.kotoba_intro_title || `Pengantar Kotoba — Hari ${day?.day_number}`;
     const introBody = day?.kotoba_intro_body || day?.description || 'Pelajari arti dan cara baca kosakata tema hari ini. Fokus pada pemahaman kata dan pelafalan tanpa latihan menulis kanji.';
 
     return (
         <div className="flex min-h-[100dvh] flex-col bg-gradient-to-br from-pink-50 via-white to-rose-50 px-4 py-6 font-sans dark:from-gray-950 dark:via-gray-950 dark:to-slate-900 sm:px-7 sm:py-8">
-            <Head title={`Kotoba — Hari ${day?.day_number}`} />
+            {!preview && <Head title={`Kotoba — Hari ${day?.day_number}`} />}
             <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
                 <div className="flex items-center justify-between gap-3">
-                    <Link href={backUrl} className="inline-flex h-10 items-center gap-2 rounded-xl px-2 text-sm font-extrabold text-gray-600 hover:bg-white hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800">
-                        <ArrowBackIcon sx={{ fontSize: 19 }} /> Kembali ke Roadmap
-                    </Link>
+                    {onClose ? (
+                        <button type="button" onClick={onClose} className="inline-flex h-10 items-center gap-2 rounded-xl px-2 text-sm font-extrabold text-gray-600 hover:bg-white hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800">
+                            <ArrowBackIcon sx={{ fontSize: 19 }} /> Tutup Pratinjau
+                        </button>
+                    ) : (
+                        <Link href={backUrl} className="inline-flex h-10 items-center gap-2 rounded-xl px-2 text-sm font-extrabold text-gray-600 hover:bg-white hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800">
+                            <ArrowBackIcon sx={{ fontSize: 19 }} /> Kembali ke Roadmap
+                        </Link>
+                    )}
                     <span className="rounded-full bg-pink-100 px-3 py-1 text-xs font-black text-pink-800 dark:bg-pink-950/60 dark:text-pink-300">
                         言葉 • Kotoba ({cards.length} Kata)
                     </span>
