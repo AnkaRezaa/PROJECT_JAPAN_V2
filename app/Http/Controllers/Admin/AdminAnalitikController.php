@@ -35,6 +35,7 @@ class AdminAnalitikController extends Controller
         );
         $studentIds = (clone $studentsQuery)->select('users.id');
         $attemptsQuery = PengerjaanKuis::query()
+            ->where('status', 'completed')
             ->whereIn('user_id', clone $studentIds)
             ->when($programIds !== null, fn (Builder $query) => $query
                 ->whereHas('quiz.module', fn (Builder $query) => $query->whereIn('program_pembelajaran_id', $programIds)));
@@ -57,15 +58,19 @@ class AdminAnalitikController extends Controller
             ->pluck('total', 'bucket');
 
         $lowScoreQuizzes = (clone $attemptsQuery)
-            ->select('quiz_id', DB::raw('AVG(score) as average_score'), DB::raw('COUNT(*) as attempts_count'))
-            ->with('quiz.module')
-            ->groupBy('quiz_id')
+            ->select('quiz_id', 'focus', DB::raw('AVG(score) as average_score'), DB::raw('COUNT(*) as attempts_count'))
+            ->with(['quiz.module', 'quiz.day'])
+            ->groupBy('quiz_id', 'focus')
             ->orderBy('average_score')
             ->take(8)
             ->get()
             ->map(fn (PengerjaanKuis $attempt) => [
                 'quiz_id' => $attempt->quiz_id,
+                'focus' => $attempt->focus,
+                'focus_label' => $attempt->focus === 'kanji' ? 'Kanji' : ($attempt->focus === 'kosakata' ? 'Kotoba' : null),
                 'quiz_type' => $attempt->quiz?->type,
+                'day_number' => $attempt->quiz?->day?->day_number,
+                'day_title' => $attempt->quiz?->day?->title,
                 'lesson' => $attempt->quiz?->module?->title,
                 'module' => $attempt->quiz?->module?->title,
                 'average_score' => round((float) $attempt->average_score, 1),
@@ -126,7 +131,7 @@ class AdminAnalitikController extends Controller
             ->values();
 
         $recentAttempts = (clone $attemptsQuery)
-            ->with(['user:id,username,email', 'quiz.module'])
+            ->with(['user:id,username,email', 'quiz.module', 'quiz.day'])
             ->latest('attempted_at')
             ->take(10)
             ->get()
@@ -134,6 +139,9 @@ class AdminAnalitikController extends Controller
                 'id' => $attempt->id,
                 'student' => $attempt->user?->username,
                 'lesson' => $attempt->quiz?->module?->title,
+                'day_number' => $attempt->quiz?->day?->day_number,
+                'focus' => $attempt->focus,
+                'focus_label' => $attempt->focus === 'kanji' ? 'Kanji' : ($attempt->focus === 'kosakata' ? 'Kotoba' : null),
                 'quiz_type' => $attempt->quiz?->type,
                 'score' => $attempt->score,
                 'xp_earned' => $attempt->xp_earned,

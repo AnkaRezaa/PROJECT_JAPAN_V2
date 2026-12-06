@@ -180,8 +180,8 @@ class AdminPenggunaController extends Controller
                 'level' => (int) $user->level,
                 'streak_count' => (int) $user->streak_count,
                 'lessons_done' => $user->progress->count(),
-                'quizzes_done' => $user->attempts->count(),
-                'average_score' => round((float) $user->attempts->avg('score'), 1),
+                'quizzes_done' => $user->attempts->where('status', 'completed')->count(),
+                'average_score' => round((float) $user->attempts->where('status', 'completed')->avg('score'), 1),
                 'kloters' => $user->kloterBelajar->map(fn (KloterBelajar $kloter) => [
                     'id' => $kloter->id,
                     'name' => $kloter->nama,
@@ -213,12 +213,17 @@ class AdminPenggunaController extends Controller
                     'completed_at' => optional($progress->completed_at ?? $progress->updated_at)->format('d M Y H:i'),
                 ]),
             'recentAttempts' => $user->attempts
+                ->where('status', 'completed')
                 ->sortByDesc('attempted_at')
                 ->take(10)
                 ->values()
                 ->map(fn (PengerjaanKuis $attempt) => [
                     'id' => $attempt->id,
                     'quiz' => $attempt->quiz?->type,
+                    'focus' => $attempt->focus,
+                    'focus_label' => $attempt->focus === 'kanji' ? 'Kanji' : ($attempt->focus === 'kosakata' ? 'Kotoba' : null),
+                    'week_number' => $attempt->quiz?->module?->week_number,
+                    'day_number' => $attempt->quiz?->day?->day_number,
                     'lesson' => $attempt->quiz?->module?->title,
                     'module' => $attempt->quiz?->module?->title,
                     'score' => $attempt->score,
@@ -556,9 +561,10 @@ class AdminPenggunaController extends Controller
 
     private function batasiAttemptProgram(Builder $query, ?Collection $programIds): Builder
     {
-        return $programIds === null
+        return ($programIds === null
             ? $query
-            : $query->whereHas('quiz.module', fn (Builder $query) => $query->whereIn('program_pembelajaran_id', $programIds));
+            : $query->whereHas('quiz.module', fn (Builder $query) => $query->whereIn('program_pembelajaran_id', $programIds)))
+            ->where('status', 'completed');
     }
 
     private function batasiModuleProgram(Builder $query, ?Collection $programIds): Builder

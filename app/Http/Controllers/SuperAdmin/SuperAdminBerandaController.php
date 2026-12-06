@@ -180,6 +180,7 @@ class SuperAdminBerandaController extends SuperAdminDasarController
                 ->groupBy('day')
                 ->pluck('total', 'day'),
             'quiz_attempts' => PengerjaanKuis::query()
+                ->where('status', 'completed')
                 ->where('attempted_at', '>=', $fromDate)
                 ->selectRaw('DATE(attempted_at) as day, COUNT(*) as total')
                 ->groupBy('day')

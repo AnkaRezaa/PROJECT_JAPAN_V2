@@ -315,3 +315,205 @@ it('exposes matched_card in admin builder and persists manual flashcard links an
     $generated = $quiz->questions()->where('source_id', $cardKanji2->vocabulary_id)->firstOrFail();
     expect($generated->content_type)->toBe('kanji');
 });
+
+
+it('grants separate XP for Kanji and Kotoba sessions on the same day plus streak bonus without collision', function () {
+    ['user' => $user, 'quiz' => $quiz, 'qKanjiMeaning' => $qKanjiMeaning, 'qKanjiReading' => $qKanjiReading, 'qKotobaMeaning' => $qKotobaMeaning] = interleavedMojiFixture();
+
+    $this->actingAs($user)
+        ->postJson(route('user.attempts.store'), [
+            'quiz_id' => $quiz->id,
+            'focus' => 'kanji',
+            'submission_token' => (string) Str::uuid(),
+            'interleaved_mastery' => true,
+            'answers' => [
+                ['question_id' => $qKanjiMeaning->id, 'answer_text' => 'tempat parkir'],
+                ['question_id' => $qKanjiReading->id, 'answer_text' => 'ちゅうしゃじょう'],
+            ],
+            'first_try_results' => [
+                ['question_id' => $qKanjiMeaning->id, 'is_correct' => true],
+                ['question_id' => $qKanjiReading->id, 'is_correct' => false],
+            ],
+        ])
+        ->assertOk()
+        ->assertJsonPath('score', 70)
+        ->assertJsonPath('accuracy', 50);
+
+    $xpAfterKanji = $user->fresh()->xp;
+    expect($xpAfterKanji)->toBeGreaterThan(0);
+
+    $this->actingAs($user)
+        ->postJson(route('user.attempts.store'), [
+            'quiz_id' => $quiz->id,
+            'focus' => 'kotoba',
+            'submission_token' => (string) Str::uuid(),
+            'interleaved_mastery' => true,
+            'answers' => [
+                ['question_id' => $qKotobaMeaning->id, 'answer_text' => 'dapur'],
+            ],
+            'first_try_results' => [
+                ['question_id' => $qKotobaMeaning->id, 'is_correct' => true],
+            ],
+        ])
+        ->assertOk()
+        ->assertJsonPath('score', 100)
+        ->assertJsonPath('accuracy', 100);
+
+    expect($user->fresh()->xp)->toBeGreaterThan($xpAfterKanji);
+});
+
+it('redirects flashcard show to moji-goi and separates flashcard review XP by focus', function () {
+    ['user' => $user, 'day' => $day, 'set' => $set, 'cardKanji1' => $cardKanji1, 'cardKotoba' => $cardKotoba] = interleavedMojiFixture();
+
+    $this->actingAs($user)
+        ->get(route('user.flashcards.show', $set->id))
+        ->assertRedirect(route('user.moji-goi.show', ['moduleDay' => $day->id, 'focus' => 'kanji']));
+
+    $this->actingAs($user)
+        ->post(route('user.flashcards.review', $cardKanji1->id), [
+            'action' => 'known',
+            'completed' => true,
+            'focus' => 'kanji',
+        ])
+        ->assertRedirect();
+
+    $xpAfterKanji = $user->fresh()->xp;
+    expect($xpAfterKanji)->toBeGreaterThan(0);
+
+    $this->actingAs($user)
+        ->post(route('user.flashcards.review', $cardKotoba->id), [
+            'action' => 'known',
+            'completed' => true,
+            'focus' => 'kosakata',
+        ])
+        ->assertRedirect();
+
+    expect($user->fresh()->xp)->toBe($xpAfterKanji + 10);
+});
+
+it('generates flashcard quiz questions without reading leak and groups analytics by focus', function () {
+    ['admin' => $admin, 'user' => $user, 'set' => $set, 'quiz' => $quiz, 'qKanjiMeaning' => $q1, 'qKanjiReading' => $q2, 'qKotobaMeaning' => $q3] = interleavedMojiFixture();
+
+    $this->actingAs($admin)
+        ->post(route('admin.flashcards.generate-quiz', $set->id), [
+            'quiz_id' => $quiz->id,
+            'mode' => 'word_to_meaning',
+            'content_type' => 'kanji',
+            'count' => 2,
+        ])
+        ->assertRedirect();
+
+    $generated = $quiz->questions()->where('source_type', 'vocabulary')->where('generation_mode', 'word_to_meaning')->first();
+    if ($generated) {
+        expect($generated->question_text)->not->toContain('(')
+            ->and($generated->question_reading)->not->toBeNull();
+    }
+
+    // Create completed attempts for kanji & kotoba plus 1 incomplete attempt that must be excluded
+    \App\Models\PengerjaanKuis::create([
+        'user_id' => $user->id,
+        'quiz_id' => $quiz->id,
+        'focus' => 'kanji',
+        'score' => 50,
+        'status' => 'completed',
+        'attempted_at' => now(),
+    ]);
+    \App\Models\PengerjaanKuis::create([
+        'user_id' => $user->id,
+        'quiz_id' => $quiz->id,
+        'focus' => 'kosakata',
+        'score' => 90,
+        'status' => 'completed',
+        'attempted_at' => now(),
+    ]);
+    \App\Models\PengerjaanKuis::create([
+        'user_id' => $user->id,
+        'quiz_id' => $quiz->id,
+        'focus' => 'kosakata',
+        'score' => 0,
+        'status' => 'in_progress',
+        'attempted_at' => now(),
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.analytics'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('lowScoreQuizzes', fn ($items) => collect($items)->contains(fn ($i) => $i['focus'] === 'kanji' && (float) $i['average_score'] === 50.0)
+                && collect($items)->contains(fn ($i) => $i['focus'] === 'kosakata' && (float) $i['average_score'] === 90.0))
+        );
+});
+
+
+it('exposes batched content_summary on admin programs index and accepts expanded focus filters on admin modules index', function () {
+    ['admin' => $admin, 'program' => $program, 'module' => $module, 'day' => $day] = interleavedMojiFixture();
+
+    $grammarQuiz = Kuis::create([
+        'module_id' => $module->id,
+        'module_day_id' => $day->id,
+        'type' => 'grammar',
+        'passing_score' => 70,
+        'status' => 'published',
+    ]);
+    Soal::create([
+        'quiz_id' => $grammarQuiz->id,
+        'type' => 'multiple_choice',
+        'stage' => 'transformation',
+        'question_text' => 'Ubahlah ke bentuk -te.',
+        'correct_answer' => '食べて',
+        'options' => ['食べて', '食べた'],
+        'order' => 0,
+        'points' => 1,
+    ]);
+
+    $dokkaiQuiz = Kuis::create([
+        'module_id' => $module->id,
+        'module_day_id' => $day->id,
+        'type' => 'dokkai',
+        'passing_score' => 70,
+        'status' => 'published',
+    ]);
+    $passage = \App\Models\DokkaiPassage::create([
+        'quiz_id' => $dokkaiQuiz->id,
+        'title' => 'Bacaan Hari 1',
+        'jlpt_level' => 'N3',
+        'status' => 'published',
+    ]);
+    \App\Models\DokkaiQuestion::create([
+        'dokkai_passage_id' => $passage->id,
+        'question_number' => 1,
+        'question_text' => 'Apa isi bacaan?',
+        'options' => [
+            ['id' => 'a', 'text' => 'Parkir', 'is_correct' => true],
+            ['id' => 'b', 'text' => 'Sekolah', 'is_correct' => false],
+        ],
+        'order' => 1,
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.programs.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('programs.data', function ($items) use ($program) {
+                $summary = collect($items)->firstWhere('id', $program->id)['content_summary'] ?? null;
+
+                return is_array($summary)
+                    && $summary['weeks_count'] === 1
+                    && $summary['days_count'] === 1
+                    && $summary['kanji_cards_count'] === 2
+                    && $summary['kotoba_cards_count'] === 1
+                    && $summary['moji_goi_questions_count'] === 3
+                    && $summary['grammar_lessons_count'] === 1
+                    && $summary['grammar_questions_count'] === 1
+                    && $summary['dokkai_passages_count'] === 1
+                    && $summary['dokkai_questions_count'] === 1;
+            })
+        );
+
+    foreach (['moji_goi', 'grammar', 'dokkai', 'flashcard'] as $focusValue) {
+        $this->actingAs($admin)
+            ->get(route('admin.modules.index', ['program_id' => $program->id, 'focus' => $focusValue]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('filters.focus', $focusValue));
+    }
+});

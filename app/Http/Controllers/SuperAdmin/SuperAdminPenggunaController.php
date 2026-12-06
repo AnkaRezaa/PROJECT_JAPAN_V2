@@ -118,6 +118,7 @@ class SuperAdminPenggunaController extends SuperAdminDasarController
         $user->load([
             'progress.module.level',
             'attempts.quiz.module.level',
+            'attempts.quiz.day',
             'kloterBelajar.programPembelajaran',
             'subscriptions.paymentPlan',
         ]);
@@ -131,7 +132,7 @@ class SuperAdminPenggunaController extends SuperAdminDasarController
         $activity = $chartData->dailySeries($period, [
             'progress' => Progres::query()->where('user_id', $user->id)->where('updated_at', '>=', $fromDate)
                 ->selectRaw('DATE(updated_at) as day, COUNT(*) as total')->groupBy('day')->pluck('total', 'day'),
-            'quiz_attempts' => PengerjaanKuis::query()->where('user_id', $user->id)->where('attempted_at', '>=', $fromDate)
+            'quiz_attempts' => PengerjaanKuis::query()->where('user_id', $user->id)->where('status', 'completed')->where('attempted_at', '>=', $fromDate)
                 ->selectRaw('DATE(attempted_at) as day, COUNT(*) as total')->groupBy('day')->pluck('total', 'day'),
         ]);
 
@@ -157,8 +158,8 @@ class SuperAdminPenggunaController extends SuperAdminDasarController
                 'level' => (int) $user->level,
                 'streak_count' => (int) $user->streak_count,
                 'lessons_done' => count($completedModuleIds),
-                'quizzes_done' => $user->attempts->count(),
-                'average_score' => round((float) $user->attempts->avg('score'), 1),
+                'quizzes_done' => $user->attempts->where('status', 'completed')->count(),
+                'average_score' => round((float) $user->attempts->where('status', 'completed')->avg('score'), 1),
                 'kloters' => $user->kloterBelajar->map(fn ($kloter) => [
                     'id' => $kloter->id,
                     'name' => $kloter->nama,
@@ -185,8 +186,16 @@ class SuperAdminPenggunaController extends SuperAdminDasarController
             'recentProgress' => $completedProgress->sortByDesc('updated_at')->take(10)->values()->map(fn (Progres $progress) => [
                 'id' => $progress->id, 'lesson' => $progress->module?->title, 'completed_at' => optional($progress->completed_at)->format('d M Y H:i'),
             ]),
-            'recentAttempts' => $user->attempts->sortByDesc('attempted_at')->take(10)->values()->map(fn (PengerjaanKuis $attempt) => [
-                'id' => $attempt->id, 'quiz' => $attempt->quiz?->title ?: $attempt->quiz?->type, 'week_number' => $attempt->quiz?->module?->week_number, 'lesson' => $attempt->quiz?->module?->title, 'score' => $attempt->score, 'xp_earned' => $attempt->xp_earned,
+            'recentAttempts' => $user->attempts->where('status', 'completed')->sortByDesc('attempted_at')->take(10)->values()->map(fn (PengerjaanKuis $attempt) => [
+                'id' => $attempt->id,
+                'quiz' => $attempt->quiz?->type,
+                'focus' => $attempt->focus,
+                'focus_label' => $attempt->focus === 'kanji' ? 'Kanji' : ($attempt->focus === 'kosakata' ? 'Kotoba' : null),
+                'week_number' => $attempt->quiz?->module?->week_number,
+                'day_number' => $attempt->quiz?->day?->day_number,
+                'lesson' => $attempt->quiz?->module?->title,
+                'score' => $attempt->score,
+                'xp_earned' => $attempt->xp_earned,
             ]),
             'rewardHistory' => LogReward::query()->where('user_id', $user->id)->latest()->take(10)->get()->map(fn (LogReward $log) => [
                 'id' => $log->id, 'description' => $log->description, 'source_type' => $log->source_type, 'xp_amount' => $log->xp_amount, 'created_at' => $log->created_at->format('d M Y H:i'),
