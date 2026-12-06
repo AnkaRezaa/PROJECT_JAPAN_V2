@@ -21,7 +21,7 @@ class SoalKuisService
             'correct_answer', 'correct_answer_reading',
             'options', 'option_readings',
             'explanation', 'explanation_reading',
-            'audio_url', 'points', 'highlight_text', 'show_question_reading',
+            'audio_url', 'points', 'highlight_text', 'show_question_reading', 'content_type', 'stage',
         ];
     }
 
@@ -225,6 +225,7 @@ class SoalKuisService
                     'quiz_id' => $quiz->id,
                     'type' => $normalized['type'],
                     'stage' => $normalized['stage'] ?? null,
+                    'content_type' => $normalized['content_type'] ?? null,
                     'question_text' => $normalized['question_text'],
                     'highlight_text' => $normalized['highlight_text'],
                     'question_reading' => $normalized['question_reading'],
@@ -268,6 +269,8 @@ class SoalKuisService
             $validRows[] = [
                 'row' => $index + 2,
                 'type' => $normalized['type'],
+                'stage' => $normalized['stage'] ?? null,
+                'content_type' => $normalized['content_type'] ?? null,
                 'question_text' => $normalized['question_text'],
                 'highlight_text' => $normalized['highlight_text'] ?? null,
                 'question_reading' => $normalized['question_reading'],
@@ -508,13 +511,12 @@ class SoalKuisService
         $week = $quiz->module?->week_number;
         $day = $quiz->day?->day_number;
         $rows = [
-            ['multiple_choice', 'Apa arti dari kanji (火)?', 'api', 'api|air|tanah|angin', '火 berarti api. Untuk multiple_choice, correct_answer harus sama persis dengan salah satu opsi.', ''],
-            ['fill_blank', '彼は___に行きました。', '学校', 'がっこう', 'Gunakan ___ untuk bagian kosong. Kolom options dipakai sebagai hint opsional.', ''],
-            ['listening', 'Ketik kata yang kamu dengar dari audio.', '天気予報', '', 'Untuk listening, audio_url wajib diisi.', 'https://example.com/audio.mp3'],
-            ['handwriting', 'Tulis karakter sesuai urutan stroke.', '環', '', 'Practice only: tidak memengaruhi nilai, XP, atau unlock Day.', ''],
+            ['multiple_choice', 'Apa arti dari kanji (火)?', 'api', 'api|air|tanah|angin', '火 berarti api. Untuk multiple_choice, correct_answer harus sama persis dengan salah satu opsi.', '', 'kanji', ''],
+            ['fill_blank', '彼は___に行きました。', '学校', 'がっこう', 'Gunakan ___ untuk bagian kosong. Kolom options dipakai sebagai hint opsional.', '', 'kosakata', ''],
+            ['listening', 'Ketik kata yang kamu dengar dari audio.', '天気予報', '', 'Untuk listening, audio_url wajib diisi.', 'https://example.com/audio.mp3', 'kosakata', ''],
         ];
 
-        return array_map(fn (array $row) => [$week, $day, $row[0], $row[1], '', $row[2], '', $row[3], '', $row[4], '', $row[5], 1, '', 0], $rows);
+        return array_map(fn (array $row) => [$week, $day, $row[0], $row[1], '', $row[2], '', $row[3], '', $row[4], '', $row[5], 1, '', 0, $row[6], $row[7]], $rows);
     }
 
     public function normalizeType(?string $type): string
@@ -652,6 +654,7 @@ class SoalKuisService
                 'error' => $scopeError,
                 'type' => $type,
                 'stage' => $row['stage'] ?? null,
+                'content_type' => $row['content_type'] ?? null,
                 'question_text' => $questionText,
                 'question_reading' => $row['question_reading'] ?? null,
                 'correct_answer' => $correctAnswer,
@@ -672,6 +675,7 @@ class SoalKuisService
                 'error' => 'Baris '.($index + 2).": kolom {$missing} wajib diisi.",
                 'type' => $type,
                 'stage' => $row['stage'] ?? null,
+                'content_type' => $row['content_type'] ?? null,
                 'question_text' => $questionText,
                 'question_reading' => $row['question_reading'] ?? null,
                 'correct_answer' => $correctAnswer,
@@ -688,6 +692,7 @@ class SoalKuisService
         $normalized = $this->normalizePayload([
             'type' => $type,
             'stage' => $row['stage'] ?? null,
+            'content_type' => $row['content_type'] ?? null,
             'question_text' => $questionText,
             'highlight_text' => $row['highlight_text'] ?? null,
             'question_reading' => $row['question_reading'] ?? null,

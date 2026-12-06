@@ -368,7 +368,12 @@ class AdminFlashcardController extends Controller
             ->findOrFail($validated['quiz_id']);
         $cardsQuery = $flashcardSet->flashcards()
             ->with('vocabulary:id,content_type')
-            ->whereNotNull('back_text');
+            ->whereNotNull('back_text')
+            ->where('back_text', '!=', '');
+
+        if (in_array($validated['mode'], ['word_to_reading', 'reading_to_word'], true)) {
+            $cardsQuery->whereNotNull('reading')->where('reading', '!=', '');
+        }
 
         if ($contentTypeFilter === 'kanji') {
             $cardsQuery->whereHas('vocabulary', fn ($q) => $q->where('content_type', 'kanji'));
@@ -379,20 +384,21 @@ class AdminFlashcardController extends Controller
             });
         }
 
-        $cards = $cardsQuery->inRandomOrder()->take($validated['count'])->get();
+        $pool = $cardsQuery->get();
+        $cards = $pool->shuffle()->take($validated['count'])->values();
 
         if ($cards->count() < 2) {
-            return redirect()->back()->withErrors(['generate' => 'Minimal butuh 2 kartu dengan arti sesuai jenis konten yang dipilih untuk membuat soal pilihan ganda.']);
+            return redirect()->back()->withErrors(['generate' => 'Minimal butuh 2 kartu dengan arti dan cara baca sesuai mode & jenis konten yang dipilih untuk membuat soal pilihan ganda.']);
         }
 
         $created = 0;
 
-        DB::transaction(function () use ($quiz, $cards, $validated, $contentTypeFilter, &$created) {
+        DB::transaction(function () use ($quiz, $cards, $pool, $validated, $contentTypeFilter, &$created) {
             Kuis::whereKey($quiz->id)->lockForUpdate()->firstOrFail();
             $nextOrder = (int) $quiz->questions()->max('order') + 1;
 
             foreach ($cards as $card) {
-                $question = $this->buildQuestion($card, $cards, $validated['mode']);
+                $question = $this->buildQuestion($card, $pool, $validated['mode']);
                 $sourceType = $card->vocabulary_id ? 'vocabulary' : 'flashcard';
                 $sourceId = (int) ($card->vocabulary_id ?: $card->id);
                 $generationMode = $validated['mode'];
@@ -418,9 +424,14 @@ class AdminFlashcardController extends Controller
                     'generation_mode' => $generationMode,
                     'content_type' => $resolvedContentType,
                     'question_text' => $question['question_text'],
+                    'question_reading' => $question['question_reading'],
+                    'show_question_reading' => false,
                     'correct_answer' => $question['correct_answer'],
+                    'correct_answer_reading' => $question['correct_answer_reading'],
                     'options' => $question['options'],
+                    'option_readings' => $question['option_readings'],
                     'explanation' => $question['explanation'],
+                    'audio_url' => $question['audio_url'],
                     'order' => $nextOrder + $created,
                 ]);
 
@@ -473,66 +484,112 @@ class AdminFlashcardController extends Controller
 
     private function buildQuestion($card, $pool, string $mode): array
     {
+        $explanation = trim(($card->front_text ?? '').($card->reading ? " ({$card->reading})" : '').' = '.($card->back_text ?? ''));
+
         if ($mode === 'meaning_to_word') {
-            $correct = $card->front_text;
-            $options = $this->options($correct, $pool->pluck('front_text')->all());
+            $choicePayload = $this->buildChoicePayload(
+                ['text' => (string) $card->front_text, 'reading' => $card->reading ?: null],
+                $pool->map(fn ($item) => ['text' => (string) $item->front_text, 'reading' => $item->reading ?: null])->all()
+            );
 
             return [
                 'question_text' => 'Pilih kosakata Jepang untuk arti: '.$card->back_text,
-                'correct_answer' => $correct,
-                'options' => $options,
-                'explanation' => trim(($card->front_text ?? '').' / '.($card->reading ?? '').' = '.($card->back_text ?? '')),
+                'question_reading' => null,
+                'correct_answer' => (string) $card->front_text,
+                'correct_answer_reading' => $card->reading ?: null,
+                'options' => $choicePayload['options'],
+                'option_readings' => $choicePayload['option_readings'],
+                'explanation' => $explanation,
+                'audio_url' => $card->audio_url ?: null,
             ];
         }
 
         if ($mode === 'reading_to_word') {
-            $correct = $card->front_text;
-            $options = $this->options($correct, $pool->pluck('front_text')->all());
+            $choicePayload = $this->buildChoicePayload(
+                ['text' => (string) $card->front_text, 'reading' => null],
+                $pool->map(fn ($item) => ['text' => (string) $item->front_text, 'reading' => null])->all()
+            );
 
             return [
-                'question_text' => 'Pilih kosakata untuk reading: '.($card->reading ?: $card->hint ?: $card->back_text),
-                'correct_answer' => $correct,
-                'options' => $options,
-                'explanation' => trim(($card->front_text ?? '').' / '.($card->reading ?? '').' = '.($card->back_text ?? '')),
+                'question_text' => 'Pilih kosakata untuk reading: '.$card->reading,
+                'question_reading' => null,
+                'correct_answer' => (string) $card->front_text,
+                'correct_answer_reading' => null,
+                'options' => $choicePayload['options'],
+                'option_readings' => $choicePayload['option_readings'],
+                'explanation' => $explanation,
+                'audio_url' => $card->audio_url ?: null,
             ];
         }
 
         if ($mode === 'word_to_reading') {
-            $correct = $card->reading ?: $card->hint;
-            $options = $this->options($correct, $pool->pluck('reading')->filter()->all());
+            $choicePayload = $this->buildChoicePayload(
+                ['text' => (string) $card->reading, 'reading' => null],
+                $pool->map(fn ($item) => ['text' => (string) ($item->reading ?? ''), 'reading' => null])->all()
+            );
 
             return [
                 'question_text' => 'Pilih cara baca untuk kosakata: '.$card->front_text,
-                'correct_answer' => $correct,
-                'options' => $options,
-                'explanation' => trim(($card->front_text ?? '').' / '.($card->reading ?? '').' = '.($card->back_text ?? '')),
+                'question_reading' => null,
+                'correct_answer' => (string) $card->reading,
+                'correct_answer_reading' => null,
+                'options' => $choicePayload['options'],
+                'option_readings' => $choicePayload['option_readings'],
+                'explanation' => $explanation,
+                'audio_url' => $card->audio_url ?: null,
             ];
         }
 
-        $correct = $card->back_text;
-        $options = $this->options($correct, $pool->pluck('back_text')->filter()->all());
+        $choicePayload = $this->buildChoicePayload(
+            ['text' => (string) $card->back_text, 'reading' => null],
+            $pool->map(fn ($item) => ['text' => (string) ($item->back_text ?? ''), 'reading' => null])->all()
+        );
 
         return [
-            'question_text' => 'Apa arti dari '.$card->front_text.($card->reading ? " ({$card->reading})" : '').'?',
-            'correct_answer' => $correct,
-            'options' => $options,
-            'explanation' => trim(($card->front_text ?? '').' / '.($card->reading ?? '').' = '.($card->back_text ?? '')),
+            'question_text' => 'Apa arti dari '.$card->front_text.'?',
+            'question_reading' => $card->reading ?: null,
+            'correct_answer' => (string) $card->back_text,
+            'correct_answer_reading' => null,
+            'options' => $choicePayload['options'],
+            'option_readings' => $choicePayload['option_readings'],
+            'explanation' => $explanation,
+            'audio_url' => $card->audio_url ?: null,
         ];
     }
 
-    private function options(string $correct, array $pool): array
+    private function buildChoicePayload(array $correct, array $pool): array
     {
-        $options = collect($pool)
-            ->filter(fn ($item) => trim((string) $item) !== '' && $item !== $correct)
-            ->unique()
-            ->shuffle()
-            ->take(3)
-            ->push($correct)
-            ->shuffle()
-            ->values()
-            ->all();
+        $correctText = trim((string) ($correct['text'] ?? ''));
 
-        return count($options) >= 2 ? $options : [$correct];
+        $distractors = collect($pool)
+            ->map(fn (array $item) => [
+                'text' => trim((string) ($item['text'] ?? '')),
+                'reading' => $item['reading'] ?? null,
+            ])
+            ->filter(fn (array $item) => $item['text'] !== '' && $item['text'] !== $correctText)
+            ->unique('text')
+            ->shuffle()
+            ->take(3);
+
+        $choices = $distractors
+            ->push([
+                'text' => $correctText,
+                'reading' => $correct['reading'] ?? null,
+            ])
+            ->shuffle()
+            ->values();
+
+        if ($choices->count() < 2) {
+            return [
+                'options' => [$correctText],
+                'option_readings' => [$correct['reading'] ?? null],
+            ];
+        }
+
+        return [
+            'options' => $choices->pluck('text')->all(),
+            'option_readings' => $choices->pluck('reading')->all(),
+        ];
     }
 
     private function syncVocabulary(array $data, SetFlashcard $flashcardSet, ?int $cardIndex = null): Kosakata

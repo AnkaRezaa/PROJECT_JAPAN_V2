@@ -29,6 +29,7 @@ export const emptyQuestion = (type = 'multiple_choice') => {
         source_type: null,
         source_id: null,
         generation_mode: null,
+        matched_card: null,
         question_text: '',
         highlight_text: '',
         question_reading: '',

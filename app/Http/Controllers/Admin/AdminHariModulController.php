@@ -149,6 +149,7 @@ class AdminHariModulController extends Controller
             'draft.questions' => ['required', 'array', 'min:1', 'max:50'],
             'draft.questions.*.id' => ['nullable', 'string', 'max:100'],
             'draft.questions.*.stage' => ['nullable', 'string', 'max:50'],
+            'draft.questions.*.content_type' => ['nullable', Rule::in(Kosakata::contentTypes())],
             'draft.questions.*.generation_mode' => ['nullable', 'in:word_to_meaning,meaning_to_word,reading_to_word,word_to_reading'],
             'draft.questions.*.prompt' => ['required', 'string', 'max:5000'],
             'draft.questions.*.reading' => ['nullable', 'string', 'max:5000'],

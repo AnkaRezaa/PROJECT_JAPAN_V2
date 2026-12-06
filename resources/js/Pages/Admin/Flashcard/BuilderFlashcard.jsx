@@ -111,6 +111,7 @@ export function FlashcardEditorWorkspace({
     const [contentType, setContentType] = useState(filters.content_type || 'all');
     const [setRecordStatus, setSetRecordStatus] = useState(set.status || 'draft');
     const [activeIndex, setActiveIndex] = useState(0);
+    const [focusFilter, setFocusFilter] = useState('all');
     const [showImportMenu, setShowImportMenu] = useState(false);
     const [showImportDialog, setShowImportDialog] = useState(false);
     const [isImporting, setIsImporting] = useState(false);
@@ -381,6 +382,12 @@ export function FlashcardEditorWorkspace({
                             <span className="rounded-lg border border-gray-200 bg-white px-3 py-1 text-xs font-bold text-gray-700 shadow-2xs dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
                                 Total: <strong className="text-gray-900 dark:text-white">{cards.length}</strong> Kartu
                             </span>
+                            <span className="rounded-lg border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-bold text-violet-800 dark:border-violet-900/40 dark:bg-violet-950/20 dark:text-violet-300">
+                                Kanji: <strong>{cards.filter((c) => c.content_type === 'kanji').length}</strong>
+                            </span>
+                            <span className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800 dark:border-teal-900/40 dark:bg-teal-950/20 dark:text-teal-300">
+                                Kotoba: <strong>{cards.filter((c) => c.content_type !== 'kanji').length}</strong>
+                            </span>
                             <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-300">
                                 Siap: <strong>{cards.length - totalInvalid}</strong>
                             </span>
@@ -500,9 +507,33 @@ export function FlashcardEditorWorkspace({
                     <aside className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900 xl:sticky xl:top-6 xl:self-start">
                         <div className="border-b border-gray-100 px-4 py-3 dark:border-gray-800">
                             <p className="text-xs font-black uppercase tracking-[0.2em] text-gray-400">Daftar Kartu ({cards.length})</p>
+                            <div className="mt-2 flex flex-wrap gap-1">
+                                {[
+                                    { id: 'all', label: 'Semua' },
+                                    { id: 'kanji', label: 'Kanji' },
+                                    { id: 'kosakata', label: 'Kotoba' },
+                                ].map((pill) => (
+                                    <button
+                                        key={pill.id}
+                                        type="button"
+                                        onClick={() => setFocusFilter(pill.id)}
+                                        className={`rounded-md px-2 py-1 text-[10px] font-black transition ${
+                                            focusFilter === pill.id
+                                                ? 'bg-brand-600 text-white'
+                                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300'
+                                        }`}
+                                    >
+                                        {pill.label}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
                         <div className="flex max-w-full gap-2 overflow-x-auto p-3 xl:max-h-[70vh] xl:flex-col xl:overflow-y-auto">
-                            {cards.map((card, index) => (
+                            {cards.map((card, index) => {
+                                const isKanjiCard = card.content_type === 'kanji';
+                                if (focusFilter === 'kanji' && !isKanjiCard) return null;
+                                if (focusFilter === 'kosakata' && isKanjiCard) return null;
+                                return (
                                 <button
                                     type="button"
                                     key={`${card.id || 'new'}-${card.vocabulary_id || 'manual'}-${index}`}
@@ -514,7 +545,16 @@ export function FlashcardEditorWorkspace({
                                     }`}
                                 >
                                     <div className="flex items-center justify-between gap-1 mb-1">
-                                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">Kartu {index + 1}</p>
+                                        <div className="flex items-center gap-1.5">
+                                            <p className="text-[10px] font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">Kartu {index + 1}</p>
+                                            <span className={`rounded px-1.5 py-0.5 text-[9px] font-black uppercase ${
+                                                isKanjiCard
+                                                    ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300'
+                                                    : 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300'
+                                            }`}>
+                                                {isKanjiCard ? 'Kanji' : 'Kotoba'}
+                                            </span>
+                                        </div>
                                         {cardErrors[index] ? (
                                             <span className="rounded-full bg-rose-100 px-1.5 py-0.5 text-[9px] font-black uppercase text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
                                                 Belum Lengkap
@@ -528,7 +568,8 @@ export function FlashcardEditorWorkspace({
                                     <p className="mt-1 truncate text-sm font-black text-gray-900 dark:text-white">{card.front_text || <span className="text-rose-500 italic font-normal">Kata kosong</span>}</p>
                                     <p className="mt-0.5 truncate text-xs font-medium text-gray-500 dark:text-gray-400">{card.back_text || <span className="text-amber-500 italic">Arti belum diisi</span>}</p>
                                 </button>
-                            ))}
+                                );
+                            })}
                         </div>
                     </aside>
 
@@ -662,6 +703,17 @@ export function FlashcardEditorWorkspace({
                                             <TooltipHelp text="Kalimat contoh penerapan kata dalam konteks kalimat nyata bahasa Jepang." />
                                         </span>
                                         <textarea value={card.example_sentence || ''} onChange={(event) => updateCard(index, 'example_sentence', event.target.value)} placeholder="Contoh kalimat" className="min-h-20 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm dark:border-gray-700 dark:bg-gray-950 dark:text-white" />
+                                        {card.example_sentence?.trim() && (
+                                            <span className={`block text-[11px] font-bold ${
+                                                card.reading?.trim() && card.front_text?.trim() && card.example_sentence.includes(card.front_text.trim())
+                                                    ? 'text-emerald-600 dark:text-emerald-400'
+                                                    : 'text-amber-600 dark:text-amber-400'
+                                            }`}>
+                                                {card.reading?.trim() && card.front_text?.trim() && card.example_sentence.includes(card.front_text.trim())
+                                                    ? '✓ Siap untuk soal Tipe 3 (Kalimat otomatis pada sesi selang-seling).'
+                                                    : `Agar soal Tipe 3 otomatis aktif, pastikan Reading terisi dan kalimat mengandung kata "${card.front_text || '...'}".`}
+                                            </span>
+                                        )}
                                     </label>
                                     <label className="space-y-1">
                                         <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-gray-400">

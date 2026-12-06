@@ -57,7 +57,13 @@ final class AdminQuizGeneratorController extends Controller
             'existing_questions.*.source.id' => ['nullable', 'integer'],
             'existing_questions.*.source.quiz_id' => ['nullable', 'integer'],
             'existing_questions.*.kind' => ['required', 'in:choice,sentence_builder'],
-            'existing_questions.*.stage' => [Rule::requiredIf($type === 'grammar' && $request->input('operation') === 'regenerate'), 'nullable', 'in:transformation,sentence_builder,context_choice'],
+            'existing_questions.*.stage' => [
+                Rule::requiredIf($type === 'grammar' && $request->input('operation') === 'regenerate'),
+                'nullable',
+                $type === 'grammar'
+                    ? 'in:transformation,sentence_builder,context_choice'
+                    : 'in:word_to_reading,sentence_kanji,word_to_meaning,meaning_to_word,reading_to_word',
+            ],
             'existing_questions.*.prompt' => ['nullable', 'string', 'max:10000'],
             'existing_questions.*.japanese' => ['nullable', 'string', 'max:5000'],
             'existing_questions.*.choices' => ['nullable', 'array', 'max:8'],
