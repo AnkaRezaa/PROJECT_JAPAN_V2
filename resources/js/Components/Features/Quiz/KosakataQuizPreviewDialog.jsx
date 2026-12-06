@@ -180,7 +180,7 @@ export default function KosakataQuizPreviewDialog({
                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300'
                         }`}
                     >
-                        Kuis Standalone (Legacy)
+                        Kuis Standalone (Semua Soal)
                     </button>
                 </div>
                 <button
@@ -215,7 +215,7 @@ export default function KosakataQuizPreviewDialog({
                     key={`preview-legacy-${previewQuiz.id}`}
                     quiz={previewQuiz}
                     questions={normalizedQuestions}
-                    flashcards={normalizedFlashcards}
+                    flashcards={[]}
                     preview={true}
                     onClose={onClose}
                 />

@@ -318,6 +318,8 @@ class PembelajaranPenggunaService
         return [
             'quiz' => [
                 'id' => $quiz->id,
+                'module_day_id' => $quiz->module_day_id,
+                'day_number' => $quiz->day?->day_number,
                 'title' => $this->quizTitle($quiz),
                 'description' => $quiz->description ?? 'Kuis evaluasi materi.',
                 'type' => $quiz->type,
@@ -367,6 +369,9 @@ class PembelajaranPenggunaService
 
                 return [
                     'id' => $question->id,
+                    'source_type' => $question->source_type,
+                    'source_id' => $question->source_id,
+                    'content_type' => $question->content_type,
                     'question' => $question->question_text,
                     'highlight_text' => $question->highlight_text,
                     'question_reading' => $question->questionReadingForStudent(),
@@ -507,6 +512,7 @@ class PembelajaranPenggunaService
 
                 return [
                     'id' => $card->id,
+                    'vocabulary_id' => $card->vocabulary_id,
                     'front_text' => $card->front_text,
                     'reading' => $card->reading,
                     'back_text' => $card->back_text,

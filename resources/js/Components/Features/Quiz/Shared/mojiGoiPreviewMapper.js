@@ -62,20 +62,28 @@ export function buildMojiGoiPreviewSession({
     questions = [],
     flashcards = [],
 }) {
+    const includeAllFocuses = focus === 'all' || focus === null;
     const isKanji = focus === 'kanji';
-    const targetContentType = isKanji ? 'kanji' : 'kosakata';
+    const targetContentType = includeAllFocuses ? null : (isKanji ? 'kanji' : 'kosakata');
     const normalizedCards = normalizePreviewFlashcards(flashcards);
-    const focusCards = normalizedCards.filter((card) => (
-        isKanji ? card.content_type === 'kanji' : card.content_type !== 'kanji'
-    ));
+    const focusCards = includeAllFocuses
+        ? normalizedCards
+        : normalizedCards.filter((card) => (
+            isKanji ? card.content_type === 'kanji' : card.content_type !== 'kanji'
+        ));
 
     const questionsByCardId = new Map(focusCards.map((card) => [card.id, []]));
     const unmatchedQuestions = [];
 
     (questions || []).forEach((q, idx) => {
+        const rawId = Number(q.id);
+        const dbQuestionId = q.db_question_id
+            ?? (!q.is_synthetic && Number.isInteger(rawId) && rawId > 0 ? rawId : null);
+
         const normalizedQuestion = {
             ...q,
             id: q.id || `preview-${idx + 1}`,
+            db_question_id: dbQuestionId,
             question_text: q.question_text || q.question || '',
             question_reading: q.question_reading || '',
             question_tts_reading: q.question_tts_reading || q.question_reading || '',
@@ -92,7 +100,7 @@ export function buildMojiGoiPreviewSession({
 
         const matchedCard = matchQuestionToCard(normalizedQuestion, normalizedCards);
         if (matchedCard) {
-            if (matchedCard.content_type === targetContentType && questionsByCardId.has(matchedCard.id)) {
+            if ((includeAllFocuses || matchedCard.content_type === targetContentType) && questionsByCardId.has(matchedCard.id)) {
                 questionsByCardId.get(matchedCard.id).push(normalizedQuestion);
             }
             return;
@@ -104,7 +112,7 @@ export function buildMojiGoiPreviewSession({
                 ? 'kosakata'
                 : 'kosakata';
 
-        if (explicitType === targetContentType) {
+        if (includeAllFocuses || explicitType === targetContentType) {
             unmatchedQuestions.push(normalizedQuestion);
         }
     });
@@ -114,12 +122,18 @@ export function buildMojiGoiPreviewSession({
         questions: questionsByCardId.get(card.id) || [],
     }));
 
+    const dbQuestionCount = (questions || []).filter((q) => {
+        const rawId = Number(q.id);
+        return !q.is_synthetic && Number.isInteger(rawId) && rawId > 0;
+    }).length;
+
     return {
-        focus,
+        focus: includeAllFocuses ? 'kotoba' : focus,
         mapped_quiz_focus: targetContentType,
+        session_label: includeAllFocuses ? (quiz?.title || 'Kuis Kosakata') : null,
         day: {
-            id: day?.id || 'preview-day',
-            day_number: day?.day_number || 1,
+            id: day?.id ?? quiz?.module_day_id ?? null,
+            day_number: day?.day_number ?? quiz?.day_number ?? null,
             title: day?.title || quiz?.title || 'Pratinjau Sesi Moji-Goi',
             handwriting_enabled: quiz?.handwriting_enabled ?? day?.handwriting_enabled ?? true,
             handwriting_mode: quiz?.handwriting_mode || day?.handwriting_mode || 'guided_then_blank',
@@ -128,7 +142,7 @@ export function buildMojiGoiPreviewSession({
         unmatched_questions: unmatchedQuestions,
         quiz: {
             ...quiz,
-            db_question_count: (questions || []).length,
+            db_question_count: dbQuestionCount,
             explanation_display: quiz?.explanation_display || 'after_answer',
         },
         quiz_question_count: (questions || []).length,

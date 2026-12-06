@@ -953,6 +953,8 @@ class ModulController extends Controller
 
         return response()->json([
             'is_correct' => $penilaian->jawabanSama($validated['answer'], (string) $question->correct_answer),
+            'correct_answer' => $question->correct_answer,
+            'correct_answer_reading' => $question->correct_answer_reading,
             'practice_only' => false,
             'explanation' => $question->explanation,
             'explanation_reading' => $question->explanation_reading,
