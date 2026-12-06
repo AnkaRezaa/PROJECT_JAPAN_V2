@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { ACTIVE_THEME } from '@/Components/theme/themes';
 
-// ── Petal SVG paths per tema ──────────────────────────────────
+// ── Petal & Leaf SVG paths per tema ───────────────────────────
 const petalSVGs = {
     spring: (color) => `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30" width="30" height="30">
@@ -13,6 +13,18 @@ const petalSVGs = {
         <ellipse cx="15" cy="10" rx="6" ry="10" fill="${color}" transform="rotate(288 15 15)"/>
         <circle cx="15" cy="15" r="3" fill="#fff8f9" opacity="0.6"/>
       </g>
+    </svg>`,
+    tokuup_petal: (color) => `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28">
+      <path d="M14 2 C19 6 22 13 20 20 C18 24 15 26 14 23 C13 26 10 24 8 20 C6 13 9 6 14 2 Z"
+        fill="${color}" opacity="0.92"/>
+      <path d="M14 5 C14.5 11 14.5 17 14 22" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round" opacity="0.45" fill="none"/>
+    </svg>`,
+    tokuup_leaf: (color) => `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" width="28" height="28">
+      <path d="M14 2 C20 8 22 17 14 26 C6 17 8 8 14 2 Z"
+        fill="${color}" opacity="0.88"/>
+      <path d="M14 4 L14 24" stroke="#ffffff" stroke-width="1" stroke-linecap="round" opacity="0.4" fill="none"/>
     </svg>`,
     autumn: (color) => `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
@@ -40,8 +52,7 @@ const petalSVGs = {
     summer: () => null,
 };
 
-// Tema utama tetap memakai bunga jatuh yang sama seperti desain sebelumnya.
-petalSVGs.tokuup = petalSVGs.spring;
+petalSVGs.tokuup = petalSVGs.tokuup_petal;
 
 // ── Theme particle configs ────────────────────────────────────
 const themeConfigs = {
@@ -84,9 +95,16 @@ const themeConfigs = {
 };
 
 themeConfigs.tokuup = {
-    ...themeConfigs.spring,
-    count: 18,
-    colors: ['#F6B8C8', '#F8CAD5', '#F2A9BD', '#FFDDE5', '#EFA1B7'],
+    count: 22,
+    petalColors: ['#F8BBD0', '#FCD5E3', '#FFF0F5', '#F4A9C1'],
+    leafColors: ['#86EFAC', '#4ADE80', '#34D399'],
+    glintColors: ['#FDE68A'],
+    colors: ['#F8BBD0', '#FCD5E3', '#86EFAC', '#4ADE80'],
+    minSize: 11, maxSize: 21,
+    minSpeed: 0.9, maxSpeed: 2.1,
+    minRotSpeed: 16, maxRotSpeed: 48,
+    swayRange: 48,
+    opacity: [0.3, 0.7],
 };
 
 // ── Seeded PRNG ───────────────────────────────────────────────
@@ -100,10 +118,10 @@ function prng(seed) {
 
 // ── SVG → data URL (memoized outside component) ───────────────
 const svgCache = {};
-function getSvgUrl(theme, color) {
-    const key = theme + color;
+function getSvgUrl(shapeKey, color) {
+    const key = `${shapeKey}:${color}`;
     if (svgCache[key]) return svgCache[key];
-    const fn = petalSVGs[theme];
+    const fn = petalSVGs[shapeKey];
     if (!fn) return null;
     const svg = fn(color);
     if (!svg) return null;
@@ -119,78 +137,127 @@ export default function FallEffect() {
 
     useEffect(() => {
         if (!cfg.count || ACTIVE_THEME === 'summer') return;
+        if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
         const container = containerRef.current;
         if (!container) return;
 
         const particles = [];
         const rand = prng(42);
-
         const lerp = (a, b, t) => a + (b - a) * t;
 
         for (let i = 0; i < cfg.count; i++) {
             const r = () => rand();
+            const isDistant = i < Math.floor(cfg.count * 0.35);
 
-            const color = cfg.colors[Math.floor(r() * cfg.colors.length)];
-            const size = lerp(cfg.minSize, cfg.maxSize, r());
-            const url = getSvgUrl(ACTIVE_THEME, color);
+            let shapeKey = ACTIVE_THEME;
+            let color = cfg.colors[Math.floor(r() * cfg.colors.length)];
+
+            if (ACTIVE_THEME === 'tokuup') {
+                const roll = r();
+                if (roll < 0.62) {
+                    shapeKey = 'tokuup_petal';
+                    color = cfg.petalColors[Math.floor(r() * cfg.petalColors.length)];
+                } else if (roll < 0.9) {
+                    shapeKey = 'tokuup_leaf';
+                    color = cfg.leafColors[Math.floor(r() * cfg.leafColors.length)];
+                } else {
+                    shapeKey = 'tokuup_petal';
+                    color = cfg.glintColors[Math.floor(r() * cfg.glintColors.length)];
+                }
+            }
+
+            const baseSize = lerp(cfg.minSize, cfg.maxSize, r());
+            const size = isDistant ? baseSize * 0.72 : baseSize;
+            const opacity = isDistant ? lerp(0.24, 0.4, r()) : lerp(0.45, 0.72, r());
+            const url = getSvgUrl(shapeKey, color);
             if (!url) continue;
 
             const el = document.createElement('img');
             el.src = url;
+            el.alt = '';
             el.style.cssText = `
-        position: fixed;
-        pointer-events: none;
-        width: ${size}px;
-        height: ${size}px;
-        opacity: ${lerp(cfg.opacity[0], cfg.opacity[1], r())};
-        left: ${r() * 110 - 5}%;
-        top: ${-size - r() * 20}px;
-        z-index: 30;
-        will-change: transform;
-      `;
+                position: fixed;
+                pointer-events: none;
+                width: ${size}px;
+                height: ${size}px;
+                opacity: ${opacity};
+                left: ${r() * 108 - 4}%;
+                top: 0px;
+                z-index: ${isDistant ? 5 : 20};
+                filter: ${isDistant ? 'blur(0.9px)' : 'drop-shadow(0 2px 4px rgba(15,23,42,0.08))'};
+                will-change: transform;
+            `;
 
-            const speed = lerp(cfg.minSpeed, cfg.maxSpeed, r());
+            const speed = (isDistant ? 0.65 : 1) * lerp(cfg.minSpeed, cfg.maxSpeed, r());
             const rotSpeed = lerp(cfg.minRotSpeed, cfg.maxRotSpeed, r()) * (r() > 0.5 ? 1 : -1);
-            const swayAmp = cfg.swayRange * (0.3 + r() * 0.7);
-            const swaySpeed = 1.5 + r() * 2;
+            const swayAmp = (isDistant ? 0.65 : 1) * cfg.swayRange * (0.35 + r() * 0.65);
+            const swaySpeed = 1.1 + r() * 1.4;
+            const driftSpeed = (r() - 0.35) * 14;
             const phaseX = r() * Math.PI * 2;
             const phaseY = r() * Math.PI * 2;
-            const tiltX = (r() - 0.5) * 40;
+            const tiltX = (r() - 0.5) * 48;
+            const tiltY = (r() - 0.5) * 40;
 
-            let y = -(size + r() * window.innerHeight);
-            let rot = r() * 360;
-            let lastTime = null;
-
-            const tick = (t) => {
-                if (lastTime === null) lastTime = t;
-                const dt = Math.min((t - lastTime) / 1000, 0.05);
-                lastTime = t;
-
-                y += speed * dt * 60;
-                rot += rotSpeed * dt;
-                const sway = Math.sin(t / 1000 * swaySpeed + phaseX) * swayAmp;
-                const tilt = Math.sin(t / 1000 * swaySpeed * 0.7 + phaseY) * tiltX;
-
-                el.style.transform = `translate(${sway}px, ${y}px) rotate(${rot}deg) rotateX(${tilt}deg)`;
-
-                if (y > window.innerHeight + size + 50) {
-                    y = -(size + Math.random() * 30);
-                    el.style.left = `${Math.random() * 110 - 5}%`;
-                }
-
-                p.raf = requestAnimationFrame(tick);
+            const particle = {
+                el,
+                size,
+                speed,
+                rotSpeed,
+                swayAmp,
+                swaySpeed,
+                driftSpeed,
+                phaseX,
+                phaseY,
+                tiltX,
+                tiltY,
+                y: -(size + r() * window.innerHeight),
+                drift: 0,
+                rot: r() * 360,
             };
 
-            const p = { el, raf: requestAnimationFrame(tick) };
-            particles.push(p);
+            particles.push(particle);
             container.appendChild(el);
         }
 
+        let lastTime = null;
+        let rafId = null;
+
+        const frame = (t) => {
+            if (lastTime === null) lastTime = t;
+            const dt = Math.min((t - lastTime) / 1000, 0.05);
+            lastTime = t;
+            const sec = t / 1000;
+            const maxH = window.innerHeight;
+
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.y += p.speed * dt * 60;
+                p.drift += p.driftSpeed * dt;
+                p.rot += p.rotSpeed * dt;
+
+                const sway = Math.sin(sec * p.swaySpeed + p.phaseX) * p.swayAmp + p.drift;
+                const rx = Math.sin(sec * p.swaySpeed * 0.7 + p.phaseY) * p.tiltX;
+                const ry = Math.cos(sec * p.swaySpeed * 0.55 + p.phaseX) * p.tiltY;
+
+                p.el.style.transform = `translate3d(${sway}px, ${p.y}px, 0) rotate(${p.rot}deg) rotateX(${rx}deg) rotateY(${ry}deg)`;
+
+                if (p.y > maxH + p.size + 48) {
+                    p.y = -(p.size + 24 + Math.random() * 40);
+                    p.drift = 0;
+                    p.el.style.left = `${Math.random() * 108 - 4}%`;
+                }
+            }
+
+            rafId = requestAnimationFrame(frame);
+        };
+
+        rafId = requestAnimationFrame(frame);
+
         return () => {
-            particles.forEach(p => {
-                cancelAnimationFrame(p.raf);
-                p.el.remove();
-            });
+            if (rafId !== null) cancelAnimationFrame(rafId);
+            particles.forEach((p) => p.el.remove());
         };
     }, []);
 
