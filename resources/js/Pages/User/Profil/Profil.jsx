@@ -65,7 +65,7 @@ const getLeague = (xp, tiers) => {
 
 const InputField = ({ label, type = 'text', value, defaultValue, onChange, placeholder, disabled, error, autoComplete }) => (
     <div>
-        <label className="block text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">{label}</label>
+        <label className="mb-2 block text-[11px] font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">{label}</label>
         <input
             type={type}
             value={value}
@@ -74,11 +74,9 @@ const InputField = ({ label, type = 'text', value, defaultValue, onChange, place
             placeholder={placeholder}
             disabled={disabled}
             autoComplete={autoComplete}
-            className={`w-full bg-gray-50/50 dark:bg-gray-800/50 border rounded-xl px-4 py-3 text-sm text-gray-800 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500
-                       focus:outline-none focus:ring-2 focus:ring-rose-200 dark:focus:ring-rose-900 focus:border-rose-400 dark:focus:border-rose-500 transition-all
-                       disabled:opacity-60 disabled:cursor-not-allowed font-medium ${error ? 'border-rose-500 dark:border-rose-500 ring-1 ring-rose-500' : 'border-gray-200 dark:border-gray-700'}`}
+            className={`w-full rounded-2xl border-2 bg-white px-4 py-3 text-sm font-bold text-gray-800 placeholder-gray-400 transition-all focus:border-sky-400 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-gray-950 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:border-sky-500 ${error ? 'border-rose-500 dark:border-rose-500' : 'border-gray-200 dark:border-gray-700'}`}
         />
-        {error && <p className="mt-1.5 text-xs font-semibold text-rose-500">{error}</p>}
+        {error && <p className="mt-1.5 text-xs font-bold text-rose-500">{error}</p>}
     </div>
 );
 
@@ -336,40 +334,38 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
         <AuthenticatedLayout header={false}>
             <Head title={`Profil ${user.username} — TOKU-UP`} />
 
-            <div className="min-h-screen bg-surface-muted py-10 px-4 sm:px-6 relative overflow-x-clip transition-colors duration-300">
-                <JapanesePattern />
+            <div className="relative min-h-screen overflow-x-clip bg-[#f7f9f8] px-4 py-8 font-sans transition-colors duration-300 dark:bg-gray-950 sm:px-6">
 
-                <div className="max-w-6xl mx-auto relative z-10">
-                    {referralsEnabled && <div className="mb-5 flex justify-end"><Link href={route('user.referrals.index')} className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-brand-700 underline underline-offset-4 dark:text-brand-300"><PersonIcon fontSize="small" />Undang Teman</Link></div>}
+                <div className="relative z-10 mx-auto max-w-6xl">
+                    {referralsEnabled && <div className="mb-5 flex justify-end"><Link href={route('user.referrals.index')} className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl border-2 border-gray-200 bg-white px-4 text-xs font-black text-sky-700 shadow-[0_3px_0_0_#e5e7eb] transition hover:border-sky-300 dark:border-gray-800 dark:bg-gray-900 dark:text-sky-300 dark:shadow-[0_3px_0_0_#111827]"><PersonIcon fontSize="small" />Undang Teman</Link></div>}
                     {/* Bento Grid Container */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                         {/* ── SIDEBAR KIRI ── */}
-                        <div className="lg:col-span-4 space-y-6">
+                        <div className="space-y-6 lg:col-span-4">
                             {/* Card 1: Profil */}
-                            <div className="bg-white dark:bg-gray-900 rounded-[2rem] shadow-sm border border-gray-100 dark:border-gray-800 p-8 text-center relative overflow-hidden transition-colors">
+                            <div className="relative overflow-hidden rounded-3xl border-2 border-gray-200 bg-white p-7 text-center shadow-[0_6px_0_0_#e5e7eb] transition-colors dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#111827]">
                                 {isPrem && (
-                                    <div className={`absolute top-4 left-4 px-3 py-1.5 rounded-xl text-[10px] font-black text-white uppercase tracking-widest shadow-sm flex items-center gap-1 bg-gradient-to-r ${theme.ctaBg || 'from-amber-400 to-orange-500'}`}>
+                                    <div className="absolute left-4 top-4 flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-amber-950 shadow-[0_3px_0_0_#d97706]">
                                         <WorkspacePremiumIcon sx={{ fontSize: 14 }} /> Premium
                                     </div>
                                 )}
 
-                                <div className="relative inline-block mt-4 mb-5">
-                                    <div className="w-32 h-32 bg-gradient-to-br from-rose-400 to-pink-500 rounded-[2rem] flex items-center justify-center text-5xl font-black text-white shadow-xl shadow-rose-200 dark:shadow-rose-900/20 overflow-hidden"
-                                         style={{ border: `2px solid ${theme.activeColor || 'transparent'}` }}>
+                                <div className="relative mt-4 mb-5 inline-block">
+                                    <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-3xl border-4 border-[#58CC02] bg-[#58CC02] text-5xl font-black text-white shadow-[0_5px_0_0_#46A302]">
                                         {user?.avatar ? (
-                                            <img src={user.avatar} alt="Profile" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                                            <img src={user.avatar} alt="Profile" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
                                         ) : (
                                             user?.username?.charAt(0).toUpperCase()
                                         )}
                                     </div>
                                 </div>
 
-                                <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">{user.username}</h1>
-                                <p className="text-sm text-gray-500 dark:text-gray-400 font-medium mt-1">{user.email}</p>
+                                <h1 className="text-2xl font-black tracking-tight text-gray-950 dark:text-white">{user.username}</h1>
+                                <p className="mt-1 text-sm font-semibold text-gray-500 dark:text-gray-400">{user.email}</p>
                             </div>
 
                             {/* Card 2: Menu Navigasi */}
-                            <div className="bg-white dark:bg-gray-900 rounded-[2rem] shadow-sm border border-gray-100 dark:border-gray-800 p-4 transition-colors">
+                            <div className="rounded-3xl border-2 border-gray-200 bg-white p-4 shadow-[0_6px_0_0_#e5e7eb] transition-colors dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#111827]">
                                 <nav className="flex flex-col gap-2">
                                     {[
                                         { id: 'stats', label: 'Dashboard Profil', icon: <PersonIcon /> },
@@ -377,29 +373,29 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                         { id: 'billing', label: 'Riwayat Tagihan', icon: <ReceiptLongIcon /> },
                                         { id: 'accessKey', label: 'Access Key', icon: <VpnKeyIcon /> },
                                     ].map((item) => (
-                                        <button 
+                                        <button
                                             key={item.id}
                                             onClick={() => setActiveTab(item.id)}
-                                            className={`flex items-center gap-3 w-full px-5 py-4 rounded-2xl text-sm font-black transition-all
-                                                ${activeTab === item.id 
-                                                    ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400' 
-                                                    : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:text-gray-900 dark:hover:text-gray-100'}`}
+                                            className={`flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-sm font-extrabold transition-all active:translate-y-[1px] active:shadow-none
+                                                ${activeTab === item.id
+                                                    ? 'border-sky-400 bg-sky-50 text-sky-700 shadow-[0_3px_0_0_#bae6fd] dark:border-sky-500/70 dark:bg-sky-950/50 dark:text-sky-300 dark:shadow-[0_3px_0_0_rgba(14,165,233,0.28)]'
+                                                    : 'border-transparent text-gray-600 hover:border-gray-200 hover:bg-gray-100/80 hover:text-gray-900 dark:text-gray-300 dark:hover:border-gray-800 dark:hover:bg-gray-800/60 dark:hover:text-white'}`}
                                         >
-                                            <span className={`${activeTab === item.id ? 'text-rose-500 dark:text-rose-400' : 'text-gray-400 dark:text-gray-500'}`}>
+                                            <span className={`${activeTab === item.id ? 'text-sky-600 dark:text-sky-300' : 'text-gray-400 dark:text-gray-500'}`}>
                                                 {item.icon}
                                             </span>
                                             {item.label}
                                         </button>
                                     ))}
-                                    <div className="my-1 border-t border-gray-100 dark:border-gray-800" />
+                                    <div className="my-1 border-t-2 border-gray-100 dark:border-gray-800" />
                                     <a
                                         href="/docs/panduan_tokuup.pdf#page=28"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex items-center gap-3 w-full px-5 py-3.5 rounded-2xl text-sm font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors border border-emerald-200/70 dark:border-emerald-800/60"
+                                        className="flex w-full items-center gap-3 rounded-2xl border-2 border-[#58CC02]/40 bg-green-50/75 px-4 py-3 text-sm font-black text-[#46A302] shadow-[0_3px_0_0_#d9f99d] transition hover:bg-green-100/70 active:translate-y-[1px] active:shadow-none dark:border-[#58CC02]/40 dark:bg-green-950/30 dark:text-[#7ce030] dark:shadow-[0_3px_0_0_rgba(88,204,2,0.18)]"
                                         title="Buka Buku Panduan Belajar Siswa (PDF)"
                                     >
-                                        <span className="text-emerald-600 dark:text-emerald-400">
+                                        <span className="text-[#58CC02] dark:text-[#7ce030]">
                                             <MenuBookIcon sx={{ fontSize: 20 }} />
                                         </span>
                                         Buku Panduan Belajar
@@ -415,7 +411,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                 
                                 {/* ── TAB STATS ── */}
                                 {activeTab === 'stats' && (
-                                    <motion.div 
+                                    <motion.div
                                         key="stats"
                                         initial={{ opacity: 0, scale: 0.98 }}
                                         animate={{ opacity: 1, scale: 1 }}
@@ -424,93 +420,95 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                         className="grid grid-cols-1 gap-4 min-[380px]:grid-cols-2 sm:gap-6"
                                     >
                                         {/* Streak Card */}
-                                        <div className="col-span-1 bg-orange-50 dark:bg-orange-900/10 rounded-[2rem] border border-orange-100 dark:border-orange-500/20 p-5 sm:p-8 flex flex-col justify-center relative overflow-hidden transition-colors">
+                                        <div className="relative col-span-1 flex flex-col justify-center overflow-hidden rounded-3xl border-2 border-orange-200 bg-white p-5 shadow-[0_6px_0_0_#fed7aa] transition-colors dark:border-orange-800/60 dark:bg-gray-900 dark:shadow-[0_6px_0_0_rgba(194,65,12,0.25)] sm:p-7">
                                             <div className="relative z-10">
-                                                <div className="w-12 h-12 bg-white dark:bg-orange-500/20 rounded-2xl shadow-sm flex items-center justify-center text-orange-500 dark:text-orange-400 mb-4">
-                                                    <LocalFireDepartmentIcon sx={{ fontSize: 24 }} />
+                                                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-500 dark:bg-orange-950/60 dark:text-orange-400">
+                                                    <LocalFireDepartmentIcon sx={{ fontSize: 26 }} />
                                                 </div>
-                                                <h3 className="text-3xl sm:text-4xl font-black text-orange-600 dark:text-orange-400 tracking-tight">{streak}</h3>
-                                                <p className="mt-1 text-[10px] font-black uppercase tracking-[0.12em] text-orange-500/80 sm:text-xs sm:tracking-widest dark:text-orange-400/80">Hari Streak</p>
+                                                <h3 className="text-3xl font-black tracking-tight text-orange-600 dark:text-orange-400 sm:text-4xl">{streak}</h3>
+                                                <p className="mt-1 text-[10px] font-black uppercase tracking-[0.12em] text-gray-500 dark:text-gray-400 sm:text-xs sm:tracking-widest">Hari Streak</p>
                                             </div>
                                         </div>
 
                                         {/* XP Card */}
-                                        <div className="relative col-span-1 flex flex-col justify-center overflow-hidden rounded-[2rem] border border-brand-100 bg-brand-50 p-5 transition-colors dark:border-green-900/60 dark:bg-[#12351f]/70 sm:p-8">
+                                        <div className="relative col-span-1 flex flex-col justify-center overflow-hidden rounded-3xl border-2 border-[#58CC02]/45 bg-white p-5 shadow-[0_6px_0_0_#d9f99d] transition-colors dark:border-[#58CC02]/40 dark:bg-gray-900 dark:shadow-[0_6px_0_0_rgba(88,204,2,0.18)] sm:p-7">
                                             <div className="relative z-10">
-                                                <div className="w-12 h-12 bg-white dark:bg-brand-500/20 rounded-2xl shadow-sm flex items-center justify-center text-brand-500 dark:text-brand-400 mb-4">
-                                                    <BoltIcon sx={{ fontSize: 24 }} />
+                                                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#58CC02]/15 text-[#46A302] dark:bg-[#58CC02]/20 dark:text-[#7ce030]">
+                                                    <BoltIcon sx={{ fontSize: 26 }} />
                                                 </div>
-                                                <h3 className="break-words text-3xl sm:text-4xl font-black text-brand-600 dark:text-brand-400 tracking-tight">{xp.toLocaleString()}</h3>
-                                                <p className="mt-1 text-[10px] font-black uppercase tracking-[0.12em] text-brand-500/80 sm:text-xs sm:tracking-widest dark:text-brand-400/80">Total XP</p>
+                                                <h3 className="break-words text-3xl font-black tracking-tight text-[#46A302] dark:text-[#7ce030] sm:text-4xl">{xp.toLocaleString()}</h3>
+                                                <p className="mt-1 text-[10px] font-black uppercase tracking-[0.12em] text-gray-500 dark:text-gray-400 sm:text-xs sm:tracking-widest">Total XP</p>
                                             </div>
                                         </div>
 
                                         {/* League / Liga Card */}
-                                        <div className="col-span-1 min-[380px]:col-span-2 bg-white dark:bg-gray-900 rounded-[2rem] shadow-sm border border-gray-100 dark:border-gray-800 p-5 sm:p-8 transition-colors">
-                                            <div className="flex items-center gap-2 mb-6">
-                                                <EmojiEventsIcon sx={{ color: '#f43f5e' }} />
-                                                <h3 className="font-black text-gray-900 dark:text-white text-lg">Perjalanan Liga</h3>
+                                        <div className="col-span-1 rounded-3xl border-2 border-gray-200 bg-white p-5 shadow-[0_6px_0_0_#e5e7eb] transition-colors dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#111827] min-[380px]:col-span-2 sm:p-7">
+                                            <div className="mb-6 flex items-center gap-2.5">
+                                                <EmojiEventsIcon className="text-amber-500" />
+                                                <h3 className="text-lg font-black text-gray-950 dark:text-white">Perjalanan Liga</h3>
                                             </div>
-                                            
-                                            <div className="flex items-center gap-6 mb-8">
-                                                <div className={`w-20 h-20 rounded-[1.5rem] flex items-center justify-center border border-white/40 bg-gradient-to-br ${league.frame} text-white shadow-xl`}>
+
+                                            <div className="mb-8 flex items-center gap-6">
+                                                <div className={`flex h-20 w-20 items-center justify-center rounded-3xl border-2 border-white/40 bg-gradient-to-br ${league.frame} text-white shadow-lg`}>
                                                     <LeagueIcon iconKey={league.icon} className="h-10 w-10 drop-shadow" />
                                                 </div>
                                                 <div className="flex-1">
-                                                    <p className="text-sm font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1">Liga Saat Ini</p>
+                                                    <p className="mb-1 text-xs font-black uppercase tracking-widest text-gray-400 dark:text-gray-500">Liga Saat Ini</p>
                                                     <h4 className={`text-2xl font-black ${league.color}`}>{league.name}</h4>
                                                     {nextTier ? (
-                                                        <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mt-1">
-                                                            Sisa <strong className="text-gray-900 dark:text-white">{(nextTier.min - xp).toLocaleString()} XP</strong> untuk naik ke {nextTier.name}
+                                                        <p className="mt-1 text-sm font-medium text-gray-600 dark:text-gray-400">
+                                                            Sisa <strong className="text-gray-950 dark:text-white">{(nextTier.min - xp).toLocaleString()} XP</strong> untuk naik ke {nextTier.name}
                                                         </p>
                                                     ) : (
-                                                        <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mt-1">Anda berada di liga tertinggi!</p>
+                                                        <p className="mt-1 text-sm font-medium text-gray-600 dark:text-gray-400">Anda berada di liga tertinggi!</p>
                                                     )}
                                                 </div>
                                             </div>
 
                                             {nextTier && (
                                                 <div className="relative">
-                                                    <div className="flex justify-between text-xs font-black text-gray-400 dark:text-gray-500 mb-2">
+                                                    <div className="mb-2 flex justify-between text-xs font-black text-gray-500 dark:text-gray-400">
                                                         <span>{league.min.toLocaleString()} XP</span>
                                                         <span>{nextTier.min.toLocaleString()} XP</span>
                                                     </div>
-                                                    <div className="h-4 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden shadow-inner">
-                                                        <motion.div 
+                                                    <div className="h-4 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
+                                                        <motion.div
                                                             initial={{ width: 0 }}
                                                             animate={{ width: `${progressPct}%` }}
                                                             transition={{ duration: 1, ease: "easeOut" }}
-                                                            className={`h-full rounded-full ${league.bar}`}
-                                                        />
+                                                            className={`relative h-full rounded-full ${league.bar}`}
+                                                        >
+                                                            {progressPct > 0 && <div className="mx-1.5 mt-0.5 h-1 rounded-full bg-white/35" />}
+                                                        </motion.div>
                                                     </div>
                                                 </div>
                                             )}
                                         </div>
 
                                         {/* Badges / Pencapaian Card */}
-                                        <div className="col-span-2 overflow-hidden rounded-[2rem] border border-gray-100 bg-white shadow-sm transition-colors dark:border-gray-800 dark:bg-gray-900">
-                                            <div className="relative overflow-hidden bg-gradient-to-br from-rose-600 via-brand-500 to-orange-500 p-6 text-white sm:p-8">
+                                        <div className="col-span-2 overflow-hidden rounded-3xl border-2 border-gray-200 bg-white shadow-[0_6px_0_0_#e5e7eb] transition-colors dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#111827]">
+                                            <div className="relative overflow-hidden bg-gradient-to-br from-[#46A302] via-[#58CC02] to-teal-600 p-6 text-white sm:p-7">
                                                 <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10 blur-2xl" />
                                                 <div className="absolute bottom-0 right-8 text-8xl font-black text-white/10">達</div>
                                                 <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                                                     <div>
                                                         <div className="mb-3 flex items-center gap-2">
-                                                            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15 backdrop-blur">
+                                                            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20 backdrop-blur">
                                                                 <MilitaryTechIcon />
                                                             </div>
-                                                            <p className="text-xs font-black uppercase tracking-[0.25em] text-white/75">Achievement Board</p>
+                                                            <p className="text-xs font-black uppercase tracking-[0.2em] text-white/90">Achievement Board</p>
                                                         </div>
                                                         <h3 className="text-2xl font-black tracking-tight">Pencapaian</h3>
-                                                        <p className="mt-2 max-w-xl text-sm font-semibold text-white/80">{nextAchievementHint}</p>
+                                                        <p className="mt-1.5 max-w-xl text-sm font-semibold text-white/90">{nextAchievementHint}</p>
                                                     </div>
                                                     <div className="grid grid-cols-2 gap-2 text-center">
-                                                        <div className="rounded-2xl bg-white/15 px-4 py-3 backdrop-blur">
+                                                        <div className="rounded-2xl border border-white/20 bg-white/15 px-4 py-3 backdrop-blur">
                                                             <p className="text-2xl font-black">{achievementPreviewCount}</p>
-                                                            <p className="text-[10px] font-black uppercase tracking-widest text-white/70">Terbuka</p>
+                                                            <p className="text-[10px] font-black uppercase tracking-widest text-white/85">Terbuka</p>
                                                         </div>
-                                                        <div className="rounded-2xl bg-white/15 px-4 py-3 backdrop-blur">
+                                                        <div className="rounded-2xl border border-white/20 bg-white/15 px-4 py-3 backdrop-blur">
                                                             <p className="text-2xl font-black">{achievementSlots.length}</p>
-                                                            <p className="text-[10px] font-black uppercase tracking-widest text-white/70">Slot</p>
+                                                            <p className="text-[10px] font-black uppercase tracking-widest text-white/85">Slot</p>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -524,7 +522,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                             {achievementPreviewCount > 0 ? 'Lencana terbaru dan slot target berikutnya.' : 'Slot target disiapkan untuk progres berikutnya.'}
                                                         </p>
                                                     </div>
-                                                    <Link href={route('user.progress')} className="rounded-full bg-rose-50 px-4 py-2 text-xs font-black uppercase tracking-widest text-rose-600 transition hover:bg-rose-100 dark:bg-rose-900/20 dark:text-rose-300">
+                                                    <Link href={route('user.progress')} className="rounded-2xl border-2 border-gray-200 bg-white px-4 py-2 text-xs font-black uppercase tracking-wide text-sky-700 shadow-[0_3px_0_0_#e5e7eb] transition hover:border-sky-300 hover:bg-sky-50 dark:border-gray-700 dark:bg-gray-900 dark:text-sky-300 dark:shadow-[0_3px_0_0_#111827]">
                                                         Lihat Semua
                                                     </Link>
                                                 </div>
@@ -535,13 +533,13 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                             'from-emerald-400 to-teal-600 shadow-emerald-500/20',
                                                             'from-violet-400 to-purple-700 shadow-violet-500/20',
                                                             'from-sky-400 to-blue-700 shadow-sky-500/20',
-                                                            'from-rose-400 to-brand-700 shadow-rose-500/20',
+                                                            'from-amber-400 to-orange-600 shadow-amber-500/20',
                                                         ][idx % 4];
 
                                                         if (!achievement) {
                                                             return (
-                                                                <div key={`locked-${idx}`} className="group rounded-2xl border border-dashed border-gray-200 bg-gray-50 p-4 text-center transition hover:border-rose-200 hover:bg-rose-50/40 dark:border-gray-700 dark:bg-gray-800/40 dark:hover:border-rose-900/50 dark:hover:bg-rose-950/20">
-                                                                    <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-gray-300 shadow-sm transition group-hover:text-rose-300 dark:bg-gray-900 dark:text-gray-600">
+                                                                <div key={`locked-${idx}`} className="group rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50 p-4 text-center transition hover:border-sky-300 hover:bg-sky-50/40 dark:border-gray-700 dark:bg-gray-800/40 dark:hover:border-sky-800">
+                                                                    <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-gray-200 bg-white text-gray-300 transition group-hover:text-sky-400 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-600">
                                                                         <LockIcon sx={{ fontSize: 20 }} />
                                                                     </div>
                                                                     <p className="text-xs font-black text-gray-400 dark:text-gray-500">Terkunci</p>
@@ -551,12 +549,12 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                         }
 
                                                         return (
-                                                            <div key={achievement.id} className="rounded-2xl border border-gray-100 bg-white p-4 text-center shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-gray-800 dark:bg-gray-950">
-                                                                <div className={`mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${tone} text-xl text-white shadow-lg`}>
+                                                            <div key={achievement.id} className="rounded-2xl border-2 border-gray-200 bg-white p-4 text-center shadow-[0_4px_0_0_#e5e7eb] transition hover:border-sky-300 dark:border-gray-800 dark:bg-gray-950 dark:shadow-[0_4px_0_0_#111827]">
+                                                                <div className={`mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${tone} text-xl text-white shadow-md`}>
                                                                     {achievement.icon || <MilitaryTechIcon />}
                                                                 </div>
                                                                 <p className="line-clamp-2 min-h-[2.25rem] text-sm font-black leading-tight text-gray-800 dark:text-gray-200">{achievement.name}</p>
-                                                                <p className="mt-2 text-[10px] font-black uppercase tracking-wider text-rose-500">+{achievement.xp_reward || 0} XP</p>
+                                                                <p className="mt-2 text-[10px] font-black uppercase tracking-wider text-[#46A302] dark:text-[#7ce030]">+{achievement.xp_reward || 0} XP</p>
                                                                 {achievement.unlocked_at_label && (
                                                                     <p className="mt-1 text-[10px] font-semibold text-gray-400">{achievement.unlocked_at_label}</p>
                                                                 )}
@@ -571,7 +569,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
 
                                 {/* ── TAB PENGATURAN ── */}
                                 {activeTab === 'settings' && (
-                                    <motion.div 
+                                    <motion.div
                                         key="settings"
                                         initial={{ opacity: 0, scale: 0.98 }}
                                         animate={{ opacity: 1, scale: 1 }}
@@ -579,59 +577,59 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                         transition={{ duration: 0.2 }}
                                         className="space-y-6"
                                     >
-                                        <div className="bg-white dark:bg-gray-900 rounded-[2rem] shadow-sm border border-gray-100 dark:border-gray-800 p-6 sm:p-8 transition-colors">
-                                            <div className="flex items-center gap-2 mb-6">
-                                                <ManageAccountsIcon sx={{ color: '#f43f5e' }} />
-                                                <h3 className="font-black text-gray-900 dark:text-white text-lg">Pengaturan Akun</h3>
+                                        <div className="rounded-3xl border-2 border-gray-200 bg-white p-6 shadow-[0_6px_0_0_#e5e7eb] transition-colors dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#111827] sm:p-8">
+                                            <div className="mb-6 flex items-center gap-2.5">
+                                                <ManageAccountsIcon className="text-sky-600 dark:text-sky-400" />
+                                                <h3 className="text-lg font-black text-gray-950 dark:text-white">Pengaturan Akun</h3>
                                             </div>
 
                                             <div className="space-y-8">
                                                 {/* Penampilan */}
                                                 <div>
-                                                    <h4 className="text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-4">Penampilan</h4>
-                                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gray-50/50 dark:bg-gray-800/50 rounded-2xl border border-gray-100 dark:border-gray-700 p-4">
+                                                    <h4 className="mb-4 text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">Penampilan</h4>
+                                                    <div className="flex flex-col justify-between gap-4 rounded-2xl border-2 border-gray-200 bg-gray-50/70 p-4 dark:border-gray-800 dark:bg-gray-950/60 sm:flex-row sm:items-center">
                                                         <div className="flex items-center gap-3">
-                                                            <div className="w-10 h-10 bg-white dark:bg-gray-800 rounded-xl shadow-sm flex items-center justify-center text-gray-500 dark:text-gray-400">
+                                                            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                                                                 <PaletteIcon sx={{ fontSize: 20 }} />
                                                             </div>
                                                             <div>
-                                                                <p className="font-bold text-gray-800 dark:text-gray-200 text-sm">Mode Tampilan</p>
-                                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Tema diatur dari tombol kanan atas.</p>
+                                                                <p className="text-sm font-black text-gray-800 dark:text-gray-200">Mode Tampilan</p>
+                                                                <p className="mt-0.5 text-xs font-medium text-gray-500 dark:text-gray-400">Tema diatur dari tombol kanan atas.</p>
                                                             </div>
                                                         </div>
-                                                        <span className="shrink-0 rounded-xl bg-gray-900 px-4 py-2.5 text-xs font-black uppercase tracking-widest text-white shadow-sm dark:bg-white dark:text-gray-900">
+                                                        <span className="shrink-0 rounded-xl border-2 border-gray-200 bg-white px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
                                                             {themeLabel}
                                                         </span>
                                                     </div>
-                                                    <div className="mt-3 flex flex-col gap-4 rounded-2xl border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-700 dark:bg-gray-800/50 sm:flex-row sm:items-center sm:justify-between">
+                                                    <div className="mt-3 flex flex-col gap-4 rounded-2xl border-2 border-gray-200 bg-gray-50/70 p-4 dark:border-gray-800 dark:bg-gray-950/60 sm:flex-row sm:items-center sm:justify-between">
                                                         <div className="flex items-center gap-3">
-                                                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-gray-500 shadow-sm dark:bg-gray-800 dark:text-gray-400">
+                                                            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
                                                                 {soundEffectsEnabled ? <VolumeUpIcon sx={{ fontSize: 20 }} /> : <VolumeOffIcon sx={{ fontSize: 20 }} />}
                                                             </div>
                                                             <div>
-                                                                <p className="text-sm font-bold text-gray-800 dark:text-gray-200">Efek Suara</p>
-                                                                <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Feedback untuk kuis, flashcard, roadmap, dan pembayaran.</p>
+                                                                <p className="text-sm font-black text-gray-800 dark:text-gray-200">Efek Suara</p>
+                                                                <p className="mt-0.5 text-xs font-medium text-gray-500 dark:text-gray-400">Feedback untuk kuis, flashcard, roadmap, dan pembayaran.</p>
                                                             </div>
                                                         </div>
                                                         <button
                                                             type="button"
                                                             onClick={toggleSoundEffects}
                                                             aria-pressed={soundEffectsEnabled}
-                                                            className={`inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl px-4 py-2.5 text-xs font-black uppercase tracking-wider transition ${soundEffectsEnabled
-                                                                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                                                                : 'bg-gray-200 text-gray-600 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
+                                                            className={`inline-flex min-h-10 shrink-0 items-center justify-center rounded-2xl px-4 py-2 text-xs font-black uppercase tracking-wider transition active:translate-y-[1px] active:shadow-none ${soundEffectsEnabled
+                                                                ? 'bg-[#58CC02] text-white shadow-[0_3px_0_0_#46A302] hover:bg-[#4ec002]'
+                                                                : 'border-2 border-gray-200 bg-white text-gray-600 shadow-[0_3px_0_0_#e5e7eb] hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:shadow-[0_3px_0_0_#111827]'}`}
                                                         >
                                                             {soundEffectsEnabled ? 'Aktif' : 'Nonaktif'}
                                                         </button>
                                                     </div>
-                                                    <div className="mt-3 rounded-2xl border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                                                    <div className="mt-3 rounded-2xl border-2 border-gray-200 bg-gray-50/70 p-4 dark:border-gray-800 dark:bg-gray-950/60">
                                                         <div className="flex items-start gap-3">
-                                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-sky-600 shadow-sm dark:bg-gray-800 dark:text-sky-300">
+                                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-300">
                                                                 <TranslateIcon sx={{ fontSize: 20 }} />
                                                             </div>
                                                             <div>
-                                                                <p className="text-sm font-bold text-gray-800 dark:text-gray-200">Bantuan Baca Jepang</p>
-                                                                <p className="mt-0.5 text-xs leading-5 text-gray-500 dark:text-gray-400">Atur bantuan yang tampil di materi, flashcard, kuis, dan berita.</p>
+                                                                <p className="text-sm font-black text-gray-800 dark:text-gray-200">Bantuan Baca Jepang</p>
+                                                                <p className="mt-0.5 text-xs font-medium leading-5 text-gray-500 dark:text-gray-400">Atur bantuan yang tampil di materi, flashcard, kuis, dan berita.</p>
                                                             </div>
                                                         </div>
                                                         <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -644,45 +642,45 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                                     type="button"
                                                                     onClick={() => updateLearningPreference(preference.key)}
                                                                     aria-pressed={learningPreferences[preference.key]}
-                                                                    className={`flex min-h-[4.5rem] items-center justify-between gap-4 rounded-xl border px-4 py-3 text-left transition ${learningPreferences[preference.key]
-                                                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300'
-                                                                        : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300'}`}
+                                                                    className={`flex min-h-[4.5rem] items-center justify-between gap-4 rounded-2xl border-2 px-4 py-3 text-left transition ${learningPreferences[preference.key]
+                                                                        ? 'border-sky-400 bg-sky-50 text-sky-900 shadow-[0_3px_0_0_#bae6fd] dark:border-sky-500/70 dark:bg-sky-950/40 dark:text-sky-100'
+                                                                        : 'border-gray-200 bg-white text-gray-600 shadow-[0_3px_0_0_#e5e7eb] hover:border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:shadow-[0_3px_0_0_#111827]'}`}
                                                                 >
                                                                     <span className="min-w-0">
-                                                                        <span className="block text-sm font-bold">{preference.label}</span>
+                                                                        <span className="block text-sm font-black">{preference.label}</span>
                                                                         <span className="mt-0.5 block text-xs font-medium leading-5 text-gray-500 dark:text-gray-400">{preference.description}</span>
                                                                     </span>
                                                                     <span
                                                                         aria-hidden="true"
-                                                                        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${learningPreferences[preference.key] ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-600'}`}
+                                                                        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${learningPreferences[preference.key] ? 'bg-[#58CC02]' : 'bg-gray-300 dark:bg-gray-600'}`}
                                                                     >
                                                                         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${learningPreferences[preference.key] ? 'translate-x-[1.375rem]' : 'translate-x-0.5'}`} />
                                                                     </span>
                                                                 </button>
                                                             ))}
                                                         </div>
-                                                        <div className="mt-3 rounded-xl border border-dashed border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-900">
+                                                        <div className="mt-3 rounded-2xl border-2 border-dashed border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-900">
                                                             <p lang="ja" className="text-base font-black text-gray-900 dark:text-white">日本語を勉強します</p>
                                                             <p lang="ja" className="mt-1 text-xs font-semibold text-sky-700 dark:text-sky-300">にほんごをべんきょうします</p>
                                                             {learningPreferences.show_romaji && <p className="mt-0.5 text-xs font-semibold text-gray-500 dark:text-gray-400">nihongo o benkyou shimasu</p>}
-                                                            {learningPreferences.show_indonesian_translation && <p className="mt-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">Saya belajar bahasa Jepang.</p>}
+                                                            {learningPreferences.show_indonesian_translation && <p className="mt-1 text-xs font-bold text-[#46A302] dark:text-[#7ce030]">Saya belajar bahasa Jepang.</p>}
                                                         </div>
                                                     </div>
 
                                                     {/* Font Bahasa Jepang & Website */}
-                                                    <div className="mt-3 rounded-2xl border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+                                                    <div className="mt-3 rounded-2xl border-2 border-gray-200 bg-gray-50/70 p-4 dark:border-gray-800 dark:bg-gray-950/60">
                                                         <div className="flex items-start justify-between gap-3">
                                                             <div className="flex items-start gap-3">
-                                                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm dark:bg-gray-800 dark:text-emerald-400">
+                                                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#58CC02]/15 text-[#46A302] dark:bg-[#58CC02]/20 dark:text-[#7ce030]">
                                                                     <TranslateIcon sx={{ fontSize: 20 }} />
                                                                 </div>
                                                                 <div>
-                                                                    <p className="text-sm font-bold text-gray-800 dark:text-gray-200">Gaya Font Website & Bahasa Jepang</p>
-                                                                    <p className="mt-0.5 text-xs leading-5 text-gray-500 dark:text-gray-400">Pilih jenis font yang digunakan di seluruh tombol, menu, modul, dan kuis.</p>
+                                                                    <p className="text-sm font-black text-gray-800 dark:text-gray-200">Gaya Font Website & Bahasa Jepang</p>
+                                                                    <p className="mt-0.5 text-xs font-medium leading-5 text-gray-500 dark:text-gray-400">Pilih jenis font yang digunakan di seluruh tombol, menu, modul, dan kuis.</p>
                                                                 </div>
                                                             </div>
                                                             {fontAppliedMessage && (
-                                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#58CC02]/15 px-3 py-1 text-xs font-black text-[#46A302] dark:bg-[#58CC02]/20 dark:text-[#7ce030]">
                                                                     <CheckCircleIcon sx={{ fontSize: 16 }} />
                                                                     Tersimpan
                                                                 </span>
@@ -692,20 +690,19 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                         <div className="mt-4 grid gap-3 sm:grid-cols-2">
                                                             {FONT_PRESETS.map((preset) => {
                                                                 const isSelected = selectedFont === preset.key;
-                                                                const isCurrentActive = activeFontPreset === preset.key;
                                                                 return (
                                                                     <button
                                                                         key={preset.key}
                                                                         type="button"
                                                                         onClick={() => setSelectedFont(preset.key)}
                                                                         aria-pressed={isSelected}
-                                                                        className={`flex min-h-[4.75rem] flex-col justify-between rounded-xl border p-3.5 text-left transition ${isSelected
-                                                                            ? 'border-emerald-300 bg-emerald-50 text-emerald-900 shadow-sm dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100'
-                                                                            : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300'}`}
+                                                                        className={`flex min-h-[4.75rem] flex-col justify-between rounded-2xl border-2 p-3.5 text-left transition ${isSelected
+                                                                            ? 'border-sky-400 bg-sky-50 text-sky-900 shadow-[0_3px_0_0_#bae6fd] dark:border-sky-500/70 dark:bg-sky-950/40 dark:text-sky-100'
+                                                                            : 'border-gray-200 bg-white text-gray-700 shadow-[0_3px_0_0_#e5e7eb] hover:border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:shadow-[0_3px_0_0_#111827]'}`}
                                                                     >
                                                                         <div className="flex w-full items-center justify-between gap-2">
-                                                                            <span className="text-sm font-black truncate">{preset.name}</span>
-                                                                            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                                                            <span className="truncate text-sm font-black">{preset.name}</span>
+                                                                            <span className="rounded-lg bg-gray-100 px-2 py-0.5 text-[10px] font-extrabold text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                                                                                 {preset.badge}
                                                                             </span>
                                                                         </div>
@@ -713,11 +710,11 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                                             <p className={`text-base font-black ${preset.fontClass}`} lang="ja">
                                                                                 {preset.sampleJp}
                                                                             </p>
-                                                                            <p className={`text-xs font-bold text-slate-500 dark:text-slate-400 ${preset.fontClass}`}>
+                                                                            <p className={`text-xs font-bold text-gray-500 dark:text-gray-400 ${preset.fontClass}`}>
                                                                                 {preset.sampleLatin}
                                                                             </p>
                                                                         </div>
-                                                                        <p className="mt-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                                                                        <p className="mt-1 text-[11px] font-semibold text-gray-400 dark:text-gray-500">
                                                                             {preset.pairLabel}
                                                                         </p>
                                                                     </button>
@@ -726,17 +723,17 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                         </div>
 
                                                         {/* Pratinjau Teks */}
-                                                        <div className="mt-3 rounded-xl border border-dashed border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+                                                        <div className="mt-3 rounded-2xl border-2 border-dashed border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
                                                             <div className="flex items-center justify-between">
-                                                                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Pratinjau Font Terpilih</p>
-                                                                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                                                                <p className="text-[11px] font-black uppercase tracking-wider text-gray-400 dark:text-gray-500">Pratinjau Font Terpilih</p>
+                                                                <span className="text-xs font-extrabold text-[#46A302] dark:text-[#7ce030]">
                                                                     {FONT_PRESETS.find(p => p.key === selectedFont)?.pairLabel}
                                                                 </span>
                                                             </div>
                                                             <p lang="ja" className={`mt-2 text-lg font-black leading-snug text-gray-900 dark:text-white font-pair-${selectedFont}`}>
                                                                 毎朝７時に起きて、朝ご飯を食べます。
                                                             </p>
-                                                            <p className={`mt-1.5 text-sm font-bold text-slate-700 dark:text-slate-300 font-pair-${selectedFont}`}>
+                                                            <p className={`mt-1.5 text-sm font-bold text-gray-700 dark:text-gray-300 font-pair-${selectedFont}`}>
                                                                 Latihan Kosakata, Tata Bahasa & Ujian Harian JLPT
                                                             </p>
                                                         </div>
@@ -747,9 +744,9 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                                 type="button"
                                                                 onClick={() => applyFontPreset(selectedFont)}
                                                                 disabled={activeFontPreset === selectedFont && !fontAppliedMessage}
-                                                                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-5 text-xs font-black uppercase tracking-wider transition ${activeFontPreset === selectedFont
-                                                                    ? 'bg-slate-100 text-slate-400 cursor-default dark:bg-slate-800 dark:text-slate-500'
-                                                                    : 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 active:scale-[0.98]'}`}
+                                                                className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl px-5 text-xs font-black uppercase tracking-wider transition ${activeFontPreset === selectedFont
+                                                                    ? 'cursor-default border-2 border-gray-200 bg-gray-100 text-gray-400 dark:border-gray-800 dark:bg-gray-800 dark:text-gray-500'
+                                                                    : 'bg-[#58CC02] text-white shadow-[0_4px_0_0_#46A302] hover:bg-[#4ec002] active:translate-y-[2px] active:shadow-none'}`}
                                                             >
                                                                 <CheckCircleIcon sx={{ fontSize: 18 }} />
                                                                 {activeFontPreset === selectedFont ? 'Font Sedang Aktif' : 'Terapkan Font ke Seluruh Website'}
@@ -760,22 +757,22 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
 
                                                 {/* Kontak */}
                                                 <div>
-                                                    <h4 className="text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-4">Informasi Kontak</h4>
+                                                    <h4 className="mb-4 text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">Informasi Kontak</h4>
                                                     <InputField label="Alamat Email" type="email" defaultValue={user.email} disabled />
-                                                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-2 font-medium">Hubungi Admin untuk mengubah alamat email Anda.</p>
+                                                    <p className="mt-2 text-xs font-medium text-gray-400 dark:text-gray-500">Hubungi Admin untuk mengubah alamat email Anda.</p>
                                                 </div>
 
                                                 {/* Password */}
                                                 <div>
-                                                    <h4 className="text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-4">Ubah Kata Sandi</h4>
+                                                    <h4 className="mb-4 text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">Ubah Kata Sandi</h4>
                                                     {!passwordLoginEnabled ? (
-                                                        <div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-5 text-sm font-medium text-blue-800 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-300">
-                                                            <p className="font-bold text-blue-900 dark:text-blue-200 mb-1">Login Menggunakan Akun Google</p>
+                                                        <div className="rounded-2xl border-2 border-sky-200 bg-sky-50/70 p-5 text-sm font-medium text-sky-900 dark:border-sky-900/50 dark:bg-sky-950/25 dark:text-sky-300">
+                                                            <p className="mb-1 font-black text-sky-950 dark:text-sky-200">Login Menggunakan Akun Google</p>
                                                             Akun Anda terhubung langsung dengan autentikasi Google dan tidak menggunakan kata sandi lokal terpisah.
                                                         </div>
                                                     ) : (
                                                         <form onSubmit={submitPassword}>
-                                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                                                 <div className="sm:col-span-2">
                                                                     <InputField
                                                                         label="Sandi Lama"
@@ -810,8 +807,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                                 <button
                                                                     type="submit"
                                                                     disabled={passwordForm.processing}
-                                                                    className={`flex items-center gap-2 px-6 py-3.5 rounded-xl font-black text-sm transition-all shadow-sm disabled:opacity-60
-                                                                        ${passwordSaved ? 'bg-emerald-500 text-white shadow-emerald-200 dark:shadow-emerald-900/20' : 'bg-rose-600 text-white hover:bg-rose-700 shadow-rose-200 dark:shadow-rose-900/20'}`}
+                                                                    className="flex items-center gap-2 rounded-2xl bg-[#58CC02] px-6 py-3.5 text-sm font-black uppercase tracking-wide text-white shadow-[0_4px_0_0_#46A302] transition hover:bg-[#4ec002] active:translate-y-[2px] active:shadow-none disabled:opacity-60"
                                                                 >
                                                                     {passwordSaved ? (
                                                                         <><CheckCircleIcon sx={{ fontSize: 18 }} /> Tersimpan!</>
@@ -829,19 +825,19 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                         </div>
 
                                         {/* Danger zone */}
-                                        <div className="bg-rose-50 dark:bg-rose-900/10 border border-rose-100 dark:border-rose-500/20 rounded-[2rem] p-6 sm:p-8 transition-colors">
-                                            <div className="flex items-center gap-2 mb-4">
+                                        <div className="rounded-3xl border-2 border-rose-200 bg-rose-50/70 p-6 shadow-[0_6px_0_0_#fecdd3] transition-colors dark:border-rose-800/50 dark:bg-rose-950/25 dark:shadow-[0_6px_0_0_rgba(190,18,60,0.2)] sm:p-8">
+                                            <div className="mb-4 flex items-center gap-2">
                                                 <WarningAmberIcon sx={{ fontSize: 24, color: '#e11d48' }} />
-                                                <h3 className="font-black text-rose-700 dark:text-rose-400 text-lg">Zona Berbahaya</h3>
+                                                <h3 className="text-lg font-black text-rose-700 dark:text-rose-400">Zona Berbahaya</h3>
                                             </div>
-                                            <p className="text-sm text-rose-600 dark:text-rose-400/90 font-medium leading-relaxed mb-6">
+                                            <p className="mb-6 text-sm font-medium leading-relaxed text-rose-700/90 dark:text-rose-300/90">
                                                 Akun tidak dapat digunakan kembali setelah dihapus. Identitas pribadi akan dihapus, sedangkan riwayat pembayaran tetap disimpan tanpa data pribadi bila diwajibkan.
                                             </p>
-                                            
+
                                             <button
                                                 type="button"
                                                 onClick={() => setDeleteConfirm(true)}
-                                                className="px-6 py-3 rounded-xl font-black text-sm text-rose-600 dark:text-rose-400 bg-white dark:bg-gray-900 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-colors shadow-sm"
+                                                className="rounded-2xl border-2 border-rose-300 bg-white px-6 py-3 text-sm font-black text-rose-600 shadow-[0_4px_0_0_#fda4af] transition hover:bg-rose-50 active:translate-y-[2px] active:shadow-none dark:border-rose-800 dark:bg-gray-900 dark:text-rose-400 dark:shadow-[0_4px_0_0_rgba(190,18,60,0.25)]"
                                             >
                                                 Hapus Akun Saya
                                             </button>
@@ -851,7 +847,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
 
                                 {/* ── TAB TAGIHAN ── */}
                                 {activeTab === 'billing' && (
-                                    <motion.div 
+                                    <motion.div
                                         key="billing"
                                         initial={{ opacity: 0, scale: 0.98 }}
                                         animate={{ opacity: 1, scale: 1 }}
@@ -860,39 +856,39 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                         className="space-y-6"
                                     >
                                         {/* Paket Saat Ini */}
-                                        <div className={`rounded-[2rem] p-6 sm:p-8 border flex flex-col sm:flex-row sm:items-center gap-6 transition-colors
-                                            ${isPrem ? 'bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/10 dark:to-orange-900/10 border-amber-200 dark:border-amber-500/20' : 'bg-white dark:bg-gray-900 border-gray-100 dark:border-gray-800 shadow-sm'}`}>
-                                            <div className={`w-16 h-16 shrink-0 rounded-2xl flex items-center justify-center text-3xl shadow-sm 
-                                                ${isPrem ? 'bg-gradient-to-br from-yellow-400 to-amber-500 text-white' : 'bg-gray-100 dark:bg-gray-800'}`}>
-                                                  {isPrem ? <WorkspacePremiumIcon sx={{ fontSize: 32 }} /> : <WorkspacePremiumIcon className="w-8 h-8 text-amber-500" />}
+                                        <div className={`flex flex-col gap-6 rounded-3xl border-2 p-6 transition-colors sm:flex-row sm:items-center sm:p-7
+                                            ${isPrem ? 'border-amber-300 bg-amber-50/75 shadow-[0_6px_0_0_#fcd34d] dark:border-amber-800/60 dark:bg-amber-950/25 dark:shadow-[0_6px_0_0_rgba(180,83,9,0.28)]' : 'border-gray-200 bg-white shadow-[0_6px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#111827]'}`}>
+                                            <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-3xl
+                                                ${isPrem ? 'bg-amber-400 text-amber-950 shadow-[0_3px_0_0_#d97706]' : 'border-2 border-gray-200 bg-gray-100 dark:border-gray-700 dark:bg-gray-800'}`}>
+                                                <WorkspacePremiumIcon sx={{ fontSize: 32 }} className={isPrem ? 'text-amber-950' : 'text-amber-500'} />
                                             </div>
                                             <div className="flex-1">
-                                                <p className="text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1">Paket Saat Ini</p>
-                                                <h3 className="text-xl font-black text-gray-900 dark:text-white">{isPrem ? 'Akses Aktif' : 'Preview Week 1'}</h3>
-                                                <p className="text-sm text-gray-600 dark:text-gray-400 font-medium mt-1">
-                                                    {isPrem 
+                                                <p className="mb-1 text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">Paket Saat Ini</p>
+                                                <h3 className="text-xl font-black text-gray-950 dark:text-white">{isPrem ? 'Akses Aktif' : 'Preview Week 1'}</h3>
+                                                <p className="mt-1 text-sm font-medium text-gray-600 dark:text-gray-400">
+                                                    {isPrem
                                                         ? (accessStatus.has_full_access ? 'Anda memiliki akses penuh ke seluruh kelas.' : `Anda memiliki akses aktif untuk ${accessStatus.active_program_count || 1} kelas.`)
                                                         : 'Akses Anda terbatas. Upgrade sekarang untuk membuka seluruh pelajaran.'}
                                                 </p>
                                                 {isPrem && activeUntilLabel && (
-                                                    <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                                                    <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
                                                         <WorkspacePremiumIcon sx={{ fontSize: 14 }} /> Masa aktif sampai {activeUntilLabel}
                                                     </p>
                                                 )}
                                             </div>
                                             {shouldShowUpgrade && (
                                                 <Link href={route('pricing')}
-                                                    className={`shrink-0 px-6 py-3.5 rounded-xl text-white font-black text-sm shadow-md shadow-amber-300/40 dark:shadow-amber-900/20 hover:-translate-y-0.5 transition-transform text-center bg-gradient-to-r ${theme.ctaBg || 'from-amber-400 to-orange-500'}`}>
+                                                    className="shrink-0 rounded-2xl bg-[#58CC02] px-6 py-3.5 text-center text-sm font-black uppercase tracking-wide text-white shadow-[0_4px_0_0_#46A302] transition hover:bg-[#4ec002] active:translate-y-[2px] active:shadow-none">
                                                     {isPrem ? 'Perpanjang Akses' : 'Tingkatkan Akses'}
                                                 </Link>
                                             )}
                                         </div>
 
                                         {/* Riwayat */}
-                                        <div className="bg-white dark:bg-gray-900 rounded-[2rem] shadow-sm border border-gray-100 dark:border-gray-800 p-6 sm:p-8 transition-colors">
-                                            <div className="flex items-center gap-2 mb-6">
-                                                <ReceiptLongIcon sx={{ color: '#f43f5e' }} />
-                                                <h3 className="font-black text-gray-900 dark:text-white text-lg">Riwayat Transaksi</h3>
+                                        <div className="rounded-3xl border-2 border-gray-200 bg-white p-6 shadow-[0_6px_0_0_#e5e7eb] transition-colors dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#111827] sm:p-7">
+                                            <div className="mb-6 flex items-center gap-2.5">
+                                                <ReceiptLongIcon className="text-sky-600 dark:text-sky-400" />
+                                                <h3 className="text-lg font-black text-gray-950 dark:text-white">Riwayat Transaksi</h3>
                                             </div>
 
                                             <div className="space-y-3">
@@ -900,28 +896,28 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                     <Link
                                                         key={inv.id}
                                                         href={route('user.checkout', { transactionCode: inv.id })}
-                                                        className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl border border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900 transition-colors gap-4"
+                                                        className="flex flex-col justify-between gap-4 rounded-2xl border-2 border-gray-200 bg-white p-4 shadow-[0_3px_0_0_#e5e7eb] transition hover:border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-400 dark:border-gray-800 dark:bg-gray-950 dark:shadow-[0_3px_0_0_#111827] dark:hover:border-sky-700 sm:flex-row sm:items-center"
                                                     >
                                                         <div className="flex items-center gap-4">
-                                                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${inv.status === 'success' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-500 dark:text-emerald-400' : inv.status === 'pending' ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400' : 'bg-rose-50 dark:bg-rose-900/20 text-rose-500 dark:text-rose-400'}`}>
+                                                            <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${inv.status === 'success' ? 'bg-[#58CC02]/15 text-[#46A302] dark:bg-[#58CC02]/20 dark:text-[#7ce030]' : inv.status === 'pending' ? 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-rose-100 text-rose-500 dark:bg-rose-950/60 dark:text-rose-300'}`}>
                                                                 {inv.status === 'success' ? <CheckCircleIcon /> : <WarningAmberIcon />}
                                                             </div>
                                                             <div>
-                                                                <h4 className="font-black text-gray-900 dark:text-gray-100 text-sm">{inv.plan}</h4>
-                                                                <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mt-0.5">{inv.id} • {inv.date}</p>
+                                                                <h4 className="text-sm font-black text-gray-900 dark:text-gray-100">{inv.plan}</h4>
+                                                                <p className="mt-0.5 text-xs font-semibold text-gray-500 dark:text-gray-400">{inv.id} • {inv.date}</p>
                                                             </div>
                                                         </div>
-                                                        <div className="flex items-center justify-between sm:flex-col sm:items-end sm:justify-center gap-1 pl-16 sm:pl-0">
+                                                        <div className="flex items-center justify-between gap-1 pl-16 sm:flex-col sm:items-end sm:justify-center sm:pl-0">
                                                             <p className="font-black text-gray-900 dark:text-white">{inv.price}</p>
-                                                            <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider
-                                                                ${inv.status === 'success' ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400' : inv.status === 'pending' ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400' : 'bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-400'}`}>
+                                                            <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider
+                                                                ${inv.status === 'success' ? 'bg-[#58CC02]/15 text-[#46A302] dark:bg-[#58CC02]/20 dark:text-[#7ce030]' : inv.status === 'pending' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'}`}>
                                                                 {inv.statusLabel}
                                                             </span>
                                                         </div>
                                                     </Link>
                                                 ))}
                                                 {transactionInvoices.length === 0 && (
-                                                    <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-5 py-8 text-center dark:border-gray-800 dark:bg-gray-950/60">
+                                                    <div className="rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50 px-5 py-8 text-center dark:border-gray-800 dark:bg-gray-950/60">
                                                         <ReceiptLongIcon sx={{ fontSize: 36 }} className="text-gray-300 dark:text-gray-700" />
                                                         <p className="mt-3 text-sm font-black text-gray-700 dark:text-gray-200">Belum ada transaksi</p>
                                                         <p className="mt-1 text-xs font-medium text-gray-400 dark:text-gray-500">
@@ -944,16 +940,16 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                         transition={{ duration: 0.2 }}
                                         className="space-y-6"
                                     >
-                                        <div className="bg-white dark:bg-gray-900 rounded-[2rem] shadow-sm border border-gray-100 dark:border-gray-800 p-6 sm:p-8 transition-colors">
-                                            <div className="flex items-center gap-2 mb-6">
-                                                <VpnKeyIcon sx={{ color: '#f43f5e' }} />
-                                                <h3 className="font-black text-gray-900 dark:text-white text-lg">Access Key</h3>
+                                        <div className="rounded-3xl border-2 border-gray-200 bg-white p-6 shadow-[0_6px_0_0_#e5e7eb] transition-colors dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#111827] sm:p-7">
+                                            <div className="mb-4 flex items-center gap-2.5">
+                                                <VpnKeyIcon className="text-[#58CC02]" />
+                                                <h3 className="text-lg font-black text-gray-950 dark:text-white">Access Key</h3>
                                             </div>
-                                            <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-6">
+                                            <p className="mb-6 text-sm font-medium text-gray-600 dark:text-gray-400">
                                                 Masukkan kode dari sensei untuk membuka akses belajar. Form ini dipindah dari dashboard agar halaman awal tetap fokus ke aktivitas belajar.
                                             </p>
                                             {isPrem && activeUntilLabel && (
-                                                <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-700 dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-300">
+                                                <div className="mb-6 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 py-3 text-sm font-extrabold text-amber-800 dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-300">
                                                     Akses aktif sampai {activeUntilLabel}.
                                                 </div>
                                             )}
@@ -962,13 +958,13 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                     value={accessKeyForm.data.code}
                                                     onChange={(event) => accessKeyForm.setData('code', event.target.value.toUpperCase())}
                                                     placeholder="JL-XXXX-XXXX"
-                                                    className="h-12 flex-1 rounded-2xl border border-gray-200 bg-white px-4 text-sm font-black uppercase tracking-widest text-gray-900 outline-none focus:border-rose-300 focus:ring-4 focus:ring-rose-100 dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:ring-rose-900/30"
+                                                    className="h-12 flex-1 rounded-2xl border-2 border-gray-200 bg-white px-4 text-sm font-black uppercase tracking-widest text-gray-900 outline-none focus:border-sky-400 dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-sky-500"
                                                 />
-                                                <button disabled={accessKeyForm.processing} className="h-12 rounded-2xl bg-rose-600 px-6 text-sm font-black text-white shadow-lg shadow-rose-500/20 transition-colors hover:bg-rose-700 disabled:opacity-50">
+                                                <button disabled={accessKeyForm.processing} className="h-12 rounded-2xl bg-[#58CC02] px-6 text-sm font-black uppercase tracking-wide text-white shadow-[0_4px_0_0_#46A302] transition hover:bg-[#4ec002] active:translate-y-[2px] active:shadow-none disabled:opacity-50">
                                                     {accessKeyForm.processing ? 'Mengecek...' : 'Redeem'}
                                                 </button>
                                             </form>
-                                            {accessKeyForm.errors.access_key && <p className="mt-3 text-xs font-bold text-rose-600">{accessKeyForm.errors.access_key}</p>}
+                                            {accessKeyForm.errors.access_key && <p className="mt-3 text-xs font-extrabold text-rose-600">{accessKeyForm.errors.access_key}</p>}
                                         </div>
                                     </motion.div>
                                 )}

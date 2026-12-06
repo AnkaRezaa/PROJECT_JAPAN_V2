@@ -78,38 +78,38 @@ export default function Index({
         <AuthenticatedLayout header={false}>
             <Head title="Kelas Live - TOKU-UP" />
 
-            <main className="relative min-h-[calc(100vh-4rem)] bg-slate-50 pb-16 text-slate-900 dark:bg-slate-950 dark:text-white">
-                {/* Header Bilah Waktu Real-Time (Google Meet Style) */}
-                <header className="border-b border-slate-200 bg-white/80 px-4 py-3 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/80 sm:px-6 lg:px-8">
+            <main className="relative min-h-[calc(100vh-4rem)] bg-[#f7f9f8] pb-16 font-sans text-gray-900 dark:bg-gray-950 dark:text-white">
+                {/* Header Studio Live */}
+                <header className="border-b-2 border-gray-200 bg-white px-4 py-3.5 dark:border-gray-800 dark:bg-gray-950 sm:px-6 lg:px-8">
                     <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-950/50 dark:text-brand-400">
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-rose-200 bg-rose-100 text-rose-600 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300">
                                 <VideoCameraFrontIcon sx={{ fontSize: 22 }} />
                             </div>
                             <div>
-                                <h1 className="text-base font-black text-slate-900 dark:text-white sm:text-lg">
+                                <h1 className="text-base font-black tracking-tight text-gray-950 dark:text-white sm:text-lg">
                                     Kelas Live Toku-Up
                                 </h1>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                <p className="text-xs font-semibold text-gray-500 dark:text-gray-400">
                                     Sesi Tatap Muka & Bimbingan Interaktif
                                 </p>
                             </div>
                         </div>
 
                         <div className="flex items-center gap-3">
-                            <div className="hidden text-right sm:block">
-                                <p className="text-xs font-bold tabular-nums text-slate-700 dark:text-slate-300">
+                            <div className="hidden rounded-2xl border-2 border-gray-200 bg-gray-50 px-3.5 py-1.5 text-right dark:border-gray-800 dark:bg-gray-900 sm:block">
+                                <p className="text-xs font-black tabular-nums text-gray-800 dark:text-gray-200">
                                     {formatIndonesianTime(currentTime)}
                                 </p>
-                                <p className="text-[11px] text-slate-400">Waktu Indonesia Barat (WIB)</p>
+                                <p className="text-[10px] font-bold text-gray-400">Waktu Indonesia Barat (WIB)</p>
                             </div>
 
                             <button
                                 type="button"
                                 onClick={() => setIsTestModalOpen(true)}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white"
+                                className="inline-flex min-h-11 items-center gap-2 rounded-2xl border-2 border-gray-200 bg-white px-3.5 py-2 text-xs font-extrabold text-gray-700 shadow-[0_3px_0_0_#e5e7eb] transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 active:translate-y-[1px] active:shadow-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:shadow-[0_3px_0_0_#111827] dark:hover:border-rose-500/60"
                             >
-                                <SettingsVoiceIcon sx={{ fontSize: 18 }} className="text-brand-600 dark:text-brand-400" />
+                                <SettingsVoiceIcon sx={{ fontSize: 18 }} className="text-rose-500 dark:text-rose-400" />
                                 <span className="hidden sm:inline">Uji Perangkat</span>
                                 <span className="sm:hidden">Uji Mic</span>
                             </button>
@@ -117,9 +117,9 @@ export default function Index({
                     </div>
                 </header>
 
-                <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
                     {errors.session && (
-                        <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200">
+                        <div className="mb-6 rounded-2xl border-2 border-rose-300 bg-rose-50 p-4 text-xs font-extrabold text-rose-800 shadow-[0_4px_0_0_#fda4af] dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
                             {errors.session}
                         </div>
                     )}
@@ -128,63 +128,66 @@ export default function Index({
                         {/* Kolom Kiri: Hero & Aksi Cepat */}
                         <section data-tour="live-schedule" className="space-y-6 lg:col-span-7">
                             <div>
-                                <h2 className="text-xl font-black text-slate-950 dark:text-white sm:text-2xl">
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-100 px-3 py-1 text-[11px] font-black uppercase tracking-widest text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
+                                    ライブ Live Studio
+                                </span>
+                                <h2 className="mt-2.5 text-xl font-black tracking-tight text-gray-950 dark:text-white sm:text-2xl">
                                     Ruang Bimbingan Live
                                 </h2>
-                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                <p className="mt-1 text-xs font-medium text-gray-500 dark:text-gray-400">
                                     Sesi tatap muka interaktif bersama mentor sesuai jadwal kloter belajar Anda.
                                 </p>
                             </div>
 
-                            {/* Card Sesi Live Hari Ini (Fokus Utama - Ditampilkan Teratas Jika Ada) */}
+                            {/* Card Sesi Live Hari Ini (Tiket Sesi Studio) */}
                             {activeSession ? (
-                                <article className={`overflow-hidden rounded-2xl border p-5 shadow-sm transition sm:p-6 ${
+                                <article className={`overflow-hidden rounded-3xl border-2 p-5 transition sm:p-6 ${
                                     activeSession.is_live
-                                        ? 'border-emerald-500/40 bg-emerald-50/50 dark:border-emerald-500/30 dark:bg-emerald-950/20'
-                                        : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
+                                        ? 'border-rose-300 bg-rose-50/75 shadow-[0_6px_0_0_#fda4af] dark:border-rose-700/60 dark:bg-rose-950/30 dark:shadow-[0_6px_0_0_rgba(225,29,72,0.25)]'
+                                        : 'border-gray-200 bg-white shadow-[0_6px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#111827]'
                                 }`}>
                                     <div className="flex flex-wrap items-center justify-between gap-3">
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex flex-wrap items-center gap-2">
                                             {activeSession.is_live ? (
-                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-xs font-black text-white shadow-sm">
-                                                    <span className="h-2 w-2 rounded-full bg-white" />
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-3 py-1 text-xs font-black text-white">
+                                                    <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
                                                     LIVE SEKARANG
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                                <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-black text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300">
                                                     <AccessTimeIcon sx={{ fontSize: 14 }} />
                                                     Jadwal Hari Ini: {activeSession.time_formatted}
                                                 </span>
                                             )}
-                                            <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                                            <span className="text-xs font-extrabold text-gray-600 dark:text-gray-400">
                                                 {activeSession.program?.title} • {activeSession.kloter?.nama}
                                             </span>
                                         </div>
 
                                         {activeSession.mentor && (
-                                            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                            <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-extrabold text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                                                 Mentor {activeSession.mentor.username}
                                             </span>
                                         )}
                                     </div>
 
-                                    <h3 className="mt-3 text-lg font-black text-slate-950 dark:text-white sm:text-xl">
+                                    <h3 className="mt-3.5 text-lg font-black text-gray-950 dark:text-white sm:text-xl">
                                         {activeSession.topic}
                                     </h3>
 
-                                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                                    <p className="mt-1 text-xs font-medium leading-relaxed text-gray-600 dark:text-gray-300">
                                         {activeSession.is_live
                                             ? 'Mentor sudah membuka ruang kelas. Bergabunglah sekarang untuk mengikuti sesi tatap muka.'
                                             : 'Sesi belum dimulai oleh mentor. Ruang kelas akan terbuka otomatis begitu mentor memulai sesi.'}
                                     </p>
 
-                                    <div className="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                                    <div className="mt-5 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
                                         <Link
                                             href={activeSession.join_url}
-                                            className={`inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl px-6 text-sm font-black text-white shadow-md transition ${
+                                            className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl px-6 text-sm font-black uppercase tracking-wide transition active:translate-y-[2px] active:shadow-none sm:w-auto ${
                                                 activeSession.is_live
-                                                    ? 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-900/30'
-                                                    : 'bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white'
+                                                    ? 'bg-[#58CC02] text-white shadow-[0_5px_0_0_#46A302] hover:bg-[#4ec002]'
+                                                    : 'bg-rose-500 text-white shadow-[0_5px_0_0_#be123c] hover:bg-rose-600'
                                             }`}
                                         >
                                             <PlayArrowIcon sx={{ fontSize: 18 }} />
@@ -194,11 +197,11 @@ export default function Index({
                                         <button
                                             type="button"
                                             onClick={() => handleCopySessionLink(activeSession)}
-                                            className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-gray-200 bg-white px-4 text-xs font-extrabold text-gray-700 shadow-[0_3px_0_0_#e5e7eb] transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 active:translate-y-[1px] active:shadow-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:shadow-[0_3px_0_0_#111827] sm:w-auto"
                                         >
                                             {copiedId === activeSession.id ? (
                                                 <>
-                                                    <CheckCircleIcon sx={{ fontSize: 16 }} className="text-emerald-500" />
+                                                    <CheckCircleIcon sx={{ fontSize: 16 }} className="text-[#58CC02]" />
                                                     Tautan Tersalin
                                                 </>
                                             ) : (
@@ -212,15 +215,15 @@ export default function Index({
                                 </article>
                             ) : null}
 
-                            {/* Form Input Kode Kelas (Google Meet Input Pattern) */}
-                            <div data-tour="live-join-code" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-                                <p className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            {/* Form Input Kode Kelas */}
+                            <div data-tour="live-join-code" className="rounded-3xl border-2 border-gray-200 bg-white p-5 shadow-[0_6px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#111827] sm:p-6">
+                                <p className="text-[11px] font-black uppercase tracking-widest text-rose-600 dark:text-rose-400">
                                     Masuk Melalui Kode atau Tautan
                                 </p>
 
                                 <form onSubmit={handleJoinByCode} className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
                                     <div className="relative flex-1">
-                                        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400">
                                             <KeyboardIcon sx={{ fontSize: 20 }} />
                                         </div>
                                         <input
@@ -228,13 +231,13 @@ export default function Index({
                                             value={data.join_code}
                                             onChange={(e) => setData('join_code', e.target.value)}
                                             placeholder="Masukkan kode kelas (contoh: ABC-1234)"
-                                            className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-800/80 dark:text-white dark:focus:border-brand-400"
+                                            className="h-12 w-full rounded-2xl border-2 border-gray-200 bg-gray-50 pl-10 pr-4 text-sm font-bold text-gray-900 placeholder:text-gray-400 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-0 dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-rose-500"
                                         />
                                     </div>
                                     <button
                                         type="submit"
                                         disabled={processing || data.join_code.trim().length < 4}
-                                        className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-40 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+                                        className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-2xl bg-rose-500 px-6 text-sm font-black uppercase tracking-wide text-white shadow-[0_4px_0_0_#be123c] transition hover:bg-rose-600 active:translate-y-[2px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-40"
                                     >
                                         Gabung
                                         <ArrowForwardIcon sx={{ fontSize: 16 }} />
@@ -242,7 +245,7 @@ export default function Index({
                                 </form>
 
                                 {errors.join_code && (
-                                    <p className="mt-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
+                                    <p className="mt-2 text-xs font-extrabold text-rose-600 dark:text-rose-400">
                                         {errors.join_code}
                                     </p>
                                 )}
@@ -250,30 +253,30 @@ export default function Index({
 
                             {/* Status Langganan / Gate Notice */}
                             {isPremium ? (
-                                <div className="flex items-center gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/20">
-                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
+                                <div className="flex items-center gap-3.5 rounded-3xl border-2 border-[#58CC02]/45 bg-green-50/75 p-4 shadow-[0_5px_0_0_#d9f99d] dark:border-[#58CC02]/40 dark:bg-green-950/25 dark:shadow-[0_5px_0_0_rgba(88,204,2,0.18)]">
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#58CC02] text-white">
                                         <CheckCircleIcon sx={{ fontSize: 20 }} />
                                     </div>
                                     <div>
-                                        <p className="text-xs font-black text-emerald-950 dark:text-emerald-200">
+                                        <p className="text-xs font-black text-gray-900 dark:text-white">
                                             Akses Kelas Live Terbuka Penuh
                                         </p>
-                                        <p className="text-xs text-emerald-800 dark:text-emerald-300">
+                                        <p className="text-xs font-medium text-gray-600 dark:text-gray-300">
                                             Status member Anda aktif. Anda dapat mengikuti seluruh sesi tatap muka dan bimbingan bersama mentor.
                                         </p>
                                     </div>
                                 </div>
                             ) : (
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-amber-200/80 bg-amber-50/70 p-5 dark:border-amber-900/50 dark:bg-amber-950/20">
+                                <div className="flex flex-col justify-between gap-4 rounded-3xl border-2 border-amber-300 bg-amber-50/75 p-5 shadow-[0_5px_0_0_#fcd34d] dark:border-amber-700/60 dark:bg-amber-950/25 dark:shadow-[0_5px_0_0_rgba(180,83,9,0.28)] sm:flex-row sm:items-center">
                                     <div className="flex items-start gap-3">
-                                        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-slate-950">
+                                        <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-400 text-amber-950">
                                             <StarIcon sx={{ fontSize: 20 }} />
                                         </div>
                                         <div>
-                                            <h3 className="text-xs font-black text-slate-950 dark:text-white">
+                                            <h3 className="text-xs font-black text-gray-950 dark:text-white">
                                                 Khusus Member Kloter Bimbingan
                                             </h3>
-                                            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                                            <p className="mt-0.5 text-xs font-medium text-gray-600 dark:text-gray-300">
                                                 {hasKloter
                                                     ? 'Tingkatkan paket untuk bergabung ke sesi tatap muka interaktif ini.'
                                                     : 'Daftar paket belajar ber-kloter untuk mendapatkan bimbingan mentor.'}
@@ -282,7 +285,7 @@ export default function Index({
                                     </div>
                                     <Link
                                         href={route('katalog')}
-                                        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 text-xs font-black text-slate-950 shadow-sm transition hover:bg-amber-400"
+                                        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-amber-400 px-4 text-xs font-black uppercase tracking-wide text-amber-950 shadow-[0_4px_0_0_#d97706] transition hover:bg-amber-300 active:translate-y-[2px] active:shadow-none"
                                     >
                                         <LockOutlinedIcon sx={{ fontSize: 16 }} />
                                         Buka Paket Belajar
@@ -291,14 +294,16 @@ export default function Index({
                             )}
                         </section>
 
-                        {/* Kolom Kanan: Jadwal Sesi Selanjutnya (Google Meet Schedule List) */}
+                        {/* Kolom Kanan: Jadwal Sesi Selanjutnya */}
                         <aside className="space-y-4 lg:col-span-5">
                             <div className="flex items-center justify-between">
-                                <h3 className="flex items-center gap-2 text-base font-black text-slate-950 dark:text-white">
-                                    <CalendarMonthIcon sx={{ fontSize: 20 }} className="text-brand-600 dark:text-brand-400" />
+                                <h3 className="flex items-center gap-2 text-base font-black text-gray-950 dark:text-white">
+                                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300">
+                                        <CalendarMonthIcon sx={{ fontSize: 18 }} />
+                                    </span>
                                     Jadwal Sesi Selanjutnya
                                 </h3>
-                                <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                                <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-black text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
                                     {upcomingSessions.length} Terjadwal
                                 </span>
                             </div>
@@ -308,49 +313,49 @@ export default function Index({
                                     {upcomingSessions.map((session) => (
                                         <article
                                             key={session.id}
-                                            className="group relative rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
+                                            className="group relative rounded-3xl border-2 border-gray-200 bg-white p-4 shadow-[0_5px_0_0_#e5e7eb] transition hover:border-rose-300 dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_5px_0_0_#111827] dark:hover:border-rose-500/60"
                                         >
                                             <div className="flex items-center justify-between gap-2">
-                                                <span className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 dark:text-brand-400">
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-black text-rose-600 dark:bg-rose-950/60 dark:text-rose-300">
                                                     <CalendarMonthIcon sx={{ fontSize: 14 }} />
                                                     {session.date_formatted}
                                                 </span>
-                                                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                                <span className="rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-0.5 text-[11px] font-black text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
                                                     {session.time_formatted}
                                                 </span>
                                             </div>
 
-                                            <h4 className="mt-2 text-sm font-black text-slate-900 group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-400">
+                                            <h4 className="mt-2.5 text-sm font-black text-gray-900 group-hover:text-rose-600 dark:text-white dark:group-hover:text-rose-400">
                                                 {session.topic}
                                             </h4>
 
-                                            <div className="mt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                                            <div className="mt-2 flex items-center justify-between text-xs font-medium text-gray-500 dark:text-gray-400">
                                                 <span className="flex items-center gap-1.5 truncate">
                                                     <SchoolIcon sx={{ fontSize: 15 }} />
                                                     {session.program?.title} • {session.kloter?.nama}
                                                 </span>
                                                 {session.mentor && (
-                                                    <span className="shrink-0 font-bold text-slate-700 dark:text-slate-300">
+                                                    <span className="shrink-0 font-extrabold text-gray-700 dark:text-gray-300">
                                                         Mentor {session.mentor.username}
                                                     </span>
                                                 )}
                                             </div>
 
                                             {session.starts_in_minutes !== null && session.starts_in_minutes > 0 && (
-                                                <p className="mt-2 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                                                <p className="mt-2 text-[11px] font-extrabold text-amber-600 dark:text-amber-400">
                                                     Mulai dalam {session.starts_in_minutes} menit lagi
                                                 </p>
                                             )}
 
-                                            <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2 dark:border-slate-800/80">
+                                            <div className="mt-3 flex items-center justify-between border-t-2 border-gray-100 pt-2.5 dark:border-gray-800">
                                                 <button
                                                     type="button"
                                                     onClick={() => handleCopySessionLink(session)}
-                                                    className="inline-flex min-h-11 items-center gap-1.5 px-2 text-xs font-bold text-slate-600 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                                                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2 text-xs font-extrabold text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
                                                 >
                                                     {copiedId === session.id ? (
                                                         <>
-                                                            <CheckCircleIcon sx={{ fontSize: 15 }} className="text-emerald-500" />
+                                                            <CheckCircleIcon sx={{ fontSize: 15 }} className="text-[#58CC02]" />
                                                             Tersalin
                                                         </>
                                                     ) : (
@@ -363,7 +368,7 @@ export default function Index({
 
                                                 <Link
                                                     href={session.join_url}
-                                                    className="inline-flex min-h-11 items-center gap-1 px-2 text-xs font-black text-brand-600 hover:text-brand-700 dark:text-brand-400"
+                                                    className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-rose-50 px-3 text-xs font-black text-rose-600 transition hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300"
                                                 >
                                                     {session.is_live ? 'Masuk Kelas' : 'Buka Ruang Tunggu'}
                                                     <ArrowForwardIcon sx={{ fontSize: 14 }} />
@@ -373,14 +378,14 @@ export default function Index({
                                     ))}
                                 </div>
                             ) : (
-                                <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-                                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                                <div className="rounded-3xl border-2 border-dashed border-gray-300 bg-white p-8 text-center shadow-[0_5px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_5px_0_0_#111827]">
+                                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-500 dark:bg-rose-950/60 dark:text-rose-300">
                                         <CalendarMonthIcon sx={{ fontSize: 24 }} />
                                     </div>
-                                    <h4 className="mt-3 text-sm font-black text-slate-800 dark:text-slate-200">
+                                    <h4 className="mt-3 text-sm font-black text-gray-900 dark:text-white">
                                         Belum Ada Jadwal Sesi Live
                                     </h4>
-                                    <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                                    <p className="mt-1 text-xs font-medium leading-relaxed text-gray-500 dark:text-gray-400">
                                         {hasKloter
                                             ? 'Mentor akan memperbarui jadwal sebelum sesi tatap muka berikutnya dimulai. Cek kembali secara berkala.'
                                             : 'Anda belum terdaftar di kloter aktif. Pilih program pembelajaran untuk mendapatkan alokasi kloter bimbingan.'}
@@ -390,17 +395,17 @@ export default function Index({
 
                             {/* Riwayat Sesi Terdahulu */}
                             {pastSessions.length > 0 && (
-                                <details className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                                    <summary className="cursor-pointer text-xs font-black text-slate-700 dark:text-slate-300">
+                                <details className="rounded-2xl border-2 border-gray-200 bg-white p-4 shadow-[0_4px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_4px_0_0_#111827]">
+                                    <summary className="cursor-pointer text-xs font-black text-gray-800 dark:text-gray-200">
                                         Riwayat Sesi Terdahulu ({pastSessions.length})
                                     </summary>
-                                    <div className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
+                                    <div className="mt-3 divide-y-2 divide-gray-100 dark:divide-gray-800">
                                         {pastSessions.map((past) => (
                                             <div key={past.id} className="py-2.5 first:pt-0 last:pb-0">
-                                                <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                                                <p className="text-xs font-extrabold text-gray-800 dark:text-gray-200">
                                                     {past.topic}
                                                 </p>
-                                                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                                                <p className="text-[11px] font-medium text-gray-500 dark:text-gray-400">
                                                     {past.date_formatted} • {past.program?.title}
                                                 </p>
                                             </div>

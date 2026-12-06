@@ -458,22 +458,66 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
     const isPremiumUser = accessStatus.is_premium ?? user?.subscription_status === 'premium';
 
     const userMenu = [
-        { href: '/user/dashboard', activePaths: ['/user/dashboard'], icon: <DashboardIcon sx={{ fontSize: 22 }} />, label: 'Beranda' },
+        {
+            href: '/user/dashboard',
+            activePaths: ['/user/dashboard'],
+            icon: <DashboardIcon sx={{ fontSize: 20 }} />,
+            iconTileClassName: 'bg-[#58CC02]/15 text-[#46A302] dark:bg-[#58CC02]/20 dark:text-[#7ce030]',
+            label: 'Beranda',
+        },
         { type: 'heading', label: 'Belajar' },
-        { href: '/user/kelas', activePaths: ['/user/kelas', '/user/modul', '/user/quizzes', '/user/flashcards', '/user/grammar-quizzes', '/user/dokkai'], icon: <SchoolIcon sx={{ fontSize: 22 }} />, label: 'Kelas Saya' },
-        { href: '/user/live-classes', activePaths: ['/user/live-classes'], icon: <VideoCameraFrontIcon sx={{ fontSize: 22 }} />, label: 'Kelas Live' },
+        {
+            href: '/user/kelas',
+            activePaths: ['/user/kelas', '/user/modul', '/user/quizzes', '/user/flashcards', '/user/grammar-quizzes', '/user/dokkai'],
+            icon: <SchoolIcon sx={{ fontSize: 20 }} />,
+            iconTileClassName: 'bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-300',
+            label: 'Kelas Saya',
+        },
+        {
+            href: '/user/live-classes',
+            activePaths: ['/user/live-classes'],
+            icon: <VideoCameraFrontIcon sx={{ fontSize: 20 }} />,
+            iconTileClassName: 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300',
+            label: 'Kelas Live',
+        },
         {
             href: '/katalog',
             activePaths: ['/katalog', '/pricing'],
-            icon: <ExploreIcon sx={{ fontSize: 22 }} />,
+            icon: <ExploreIcon sx={{ fontSize: 20 }} />,
+            iconTileClassName: 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300',
             label: 'Katalog Program',
-            className: '!text-amber-800 dark:!text-amber-300 !border-amber-300/40 dark:!border-amber-700/50 bg-amber-50/70 dark:bg-amber-950/25 hover:!bg-amber-100/80 dark:hover:!bg-amber-900/40 font-bold',
+            className: 'border-amber-200 bg-amber-50/75 text-amber-800 shadow-[0_3px_0_0_#fde68a] hover:border-amber-300 hover:bg-amber-100/80 hover:text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200 dark:shadow-[0_3px_0_0_rgba(180,83,9,0.25)] dark:hover:bg-amber-900/40',
         },
-        { href: '/user/exams', activePaths: ['/user/exams'], icon: <FactCheckOutlinedIcon sx={{ fontSize: 22 }} />, label: 'Ujian', target: '_blank' },
-        { href: '/user/review', activePaths: ['/user/review'], icon: <ReplayIcon sx={{ fontSize: 22 }} />, label: 'Review' },
+        {
+            href: '/user/exams',
+            activePaths: ['/user/exams'],
+            icon: <FactCheckOutlinedIcon sx={{ fontSize: 20 }} />,
+            iconTileClassName: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300',
+            label: 'Ujian',
+            target: '_blank',
+        },
+        {
+            href: '/user/review',
+            activePaths: ['/user/review'],
+            icon: <ReplayIcon sx={{ fontSize: 20 }} />,
+            iconTileClassName: 'bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-300',
+            label: 'Review',
+        },
         { type: 'heading', label: 'Perkembangan' },
-        { href: '/user/progress', activePaths: ['/user/progress'], icon: <MonitorHeartIcon sx={{ fontSize: 22 }} />, label: 'Progres' },
-        { href: '/user/leaderboard', activePaths: ['/user/leaderboard'], icon: <EmojiEventsIcon sx={{ fontSize: 22 }} />, label: 'Peringkat' },
+        {
+            href: '/user/progress',
+            activePaths: ['/user/progress'],
+            icon: <MonitorHeartIcon sx={{ fontSize: 20 }} />,
+            iconTileClassName: 'bg-teal-100 text-teal-600 dark:bg-teal-950/60 dark:text-teal-300',
+            label: 'Progres',
+        },
+        {
+            href: '/user/leaderboard',
+            activePaths: ['/user/leaderboard'],
+            icon: <EmojiEventsIcon sx={{ fontSize: 20 }} />,
+            iconTileClassName: 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300',
+            label: 'Peringkat',
+        },
     ];
 
     const adminMenu = [
@@ -737,7 +781,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                     onClick={toggleThemeMode}
                     aria-label={isDarkModeActive ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
                     title={isDarkModeActive ? 'Mode terang' : 'Mode gelap'}
-                    className={`${compact ? 'h-10 w-10' : 'h-11 px-3'} inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white text-sm font-black text-gray-700 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-200 hover:text-brand-600 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-brand-500/40 dark:hover:text-brand-300`}
+                    className={`${compact ? 'h-10 w-10' : 'h-11 px-3.5'} inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-gray-200 bg-white text-sm font-extrabold text-gray-700 shadow-[0_3px_0_0_#e5e7eb] transition hover:border-sky-300 hover:text-sky-600 active:translate-y-[2px] active:shadow-none focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:shadow-[0_3px_0_0_#111827] dark:hover:border-sky-500/50 dark:hover:text-sky-300`}
                 >
                     {isDarkModeActive ? <LightModeIcon sx={{ fontSize: 19 }} /> : <DarkModeIcon sx={{ fontSize: 19 }} />}
                     {!compact && <span>{isDarkModeActive ? 'Terang' : 'Gelap'}</span>}
@@ -748,7 +792,11 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
     const renderProfileMenuPanel = (id, positionClass) => (
         <div
             id={id}
-            className={`max-h-[60dvh] overflow-y-auto rounded-2xl border border-gray-100 bg-white text-left shadow-[0_10px_40px_-10px_rgba(0,0,0,0.25)] animate-in dark:border-gray-800 dark:bg-gray-900 ${positionClass}`}
+            className={`max-h-[60dvh] overflow-y-auto bg-white text-left animate-in dark:bg-gray-900 ${
+                isUser
+                    ? 'rounded-2xl border-2 border-gray-200 shadow-[0_8px_0_0_rgba(229,231,235,0.9)] dark:border-gray-800 dark:shadow-[0_8px_0_0_rgba(17,24,39,0.9)]'
+                    : 'rounded-2xl border border-gray-100 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.25)] dark:border-gray-800'
+            } ${positionClass}`}
         >
             <Link
                 href={profileHref}
@@ -832,9 +880,13 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
     );
 
     return (
-        <div ref={layoutRef} className={`min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 flex flex-col lg:flex-row w-full overflow-x-clip transition-colors duration-300 ${isAdminSection ? 'font-inter antialiased selection:bg-brand-500 selection:text-white' : 'font-sans'}`}>
+        <div ref={layoutRef} className={`min-h-screen ${isUser ? 'bg-[#f7f9f8]' : 'bg-gray-50'} dark:bg-gray-950 text-gray-900 dark:text-gray-100 flex flex-col lg:flex-row w-full overflow-x-clip transition-colors duration-300 ${isAdminSection ? 'font-inter antialiased selection:bg-brand-500 selection:text-white' : 'font-sans'}`}>
             {/* ====== HEADER MOBILE ====== */}
-            <div className="lg:hidden flex min-h-[64px] items-center justify-between bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-3 py-2 sticky top-0 z-30 shadow-sm transition-colors duration-300">
+            <div className={`lg:hidden flex min-h-[64px] items-center justify-between bg-white px-3 py-2 sticky top-0 z-30 transition-colors duration-300 ${
+                isUser
+                    ? 'border-b-2 border-gray-200 dark:border-gray-800 dark:bg-gray-950'
+                    : 'border-b border-gray-200 dark:border-gray-800 dark:bg-gray-900 shadow-sm'
+            }`}>
                 <div className="flex min-w-0 items-center gap-2.5">
                     <button
                         ref={mobileMenuButtonRef}
@@ -846,13 +898,16 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                         aria-label="Buka navigasi"
                         aria-controls="main-sidebar"
                         aria-expanded={mobileOpen}
-                        className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white"
+                        className={isUser
+                            ? 'flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-gray-200 bg-white text-gray-700 shadow-[0_2px_0_0_#e5e7eb] transition hover:border-sky-300 hover:text-sky-600 active:translate-y-[1px] active:shadow-none focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:shadow-[0_2px_0_0_#111827]'
+                            : 'flex h-11 w-11 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white'
+                        }
                     >
                         <MenuIcon sx={{ fontSize: 26 }} />
                     </button>
                     <div className="min-w-0">
                         <BrandWordmark className="block h-5 w-auto max-w-[9rem] object-contain object-left   " />
-                        <span className="block truncate text-[11px] font-semibold text-gray-700 dark:text-gray-300">{workspaceTitle}</span>
+                        <span className={`block truncate text-[11px] ${isUser ? 'font-extrabold text-gray-600 dark:text-gray-300' : 'font-semibold text-gray-700 dark:text-gray-300'}`}>{workspaceTitle}</span>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -867,7 +922,11 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                             aria-label="Buka menu akun"
                             aria-controls="mobile-account-menu"
                             aria-expanded={mobileAccountOpen}
-                            className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-sm font-black text-white shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
+                            className={`flex h-11 w-11 items-center justify-center overflow-hidden rounded-full text-sm font-black text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 ${
+                                isUser
+                                    ? 'border-2 border-[#46A302] bg-[#58CC02] shadow-[0_2px_0_0_#46A302] active:translate-y-[1px] active:shadow-none'
+                                    : 'bg-brand-600 shadow-md'
+                            }`}
                         >
                             {user?.avatar ? (
                                 <img src={user.avatar} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
@@ -894,9 +953,13 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             )}
 
             {/* ====== SIDEBAR VERTIKAL ====== */}
-            <aside ref={sidebarRef} id="main-sidebar" role={isUser && mobileOpen ? 'dialog' : undefined} aria-modal={isUser && mobileOpen ? true : undefined} aria-label="Navigasi utama" className={`fixed inset-y-0 left-0 z-[80] flex w-[calc(100vw-3rem)] max-w-[20rem] flex-col border-r border-gray-200 bg-gray-100 transition-[transform,width] duration-300 ease-in-out dark:border-gray-800 dark:bg-gray-900 ${isExpanded ? 'lg:w-[224px]' : 'lg:w-[80px]'} ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
+            <aside ref={sidebarRef} id="main-sidebar" role={isUser && mobileOpen ? 'dialog' : undefined} aria-modal={isUser && mobileOpen ? true : undefined} aria-label="Navigasi utama" className={`fixed inset-y-0 left-0 z-[80] flex w-[calc(100vw-3rem)] max-w-[20rem] flex-col transition-[transform,width] duration-300 ease-in-out ${
+                isUser
+                    ? 'border-r-2 border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950'
+                    : 'border-r border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-gray-900'
+            } ${isExpanded ? 'lg:w-[224px]' : 'lg:w-[80px]'} ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
                 
-                <div className="relative mb-4 border-b border-gray-100 dark:border-gray-800">
+                <div className={`relative mb-4 ${isUser ? 'border-b-2 border-gray-100 dark:border-gray-800' : 'border-b border-gray-100 dark:border-gray-800'}`}>
                     <div className="flex h-14 items-center justify-between px-3 lg:hidden">
                         <div className="flex min-w-0 items-center gap-2.5">
                             <BrandWordmark className="h-8 w-auto max-w-[10rem] shrink-0 object-contain object-left   " />
@@ -922,7 +985,11 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                         aria-label={isExpanded ? 'Ciutkan sidebar' : 'Perluas sidebar'}
                         aria-expanded={isExpanded}
                         title={isExpanded ? 'Ciutkan sidebar' : 'Perluas sidebar'}
-                        className={`absolute ${isUser ? '-right-5 top-[10px] h-11 w-11' : '-right-3 top-[18px] h-7 w-7'} hidden items-center justify-center rounded-full border border-[var(--toku-border)] bg-white text-[#55616D] shadow-sm transition hover:border-[var(--toku-brand-border)] hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-brand-500/50 dark:hover:text-brand-300 lg:flex`}
+                        className={`absolute ${
+                            isUser
+                                ? '-right-5 top-[10px] h-11 w-11 border-2 border-gray-200 bg-white text-gray-600 shadow-[0_2px_0_0_#e5e7eb] hover:border-sky-300 hover:text-sky-600 active:translate-y-[1px] active:shadow-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:shadow-[0_2px_0_0_#111827] dark:hover:border-sky-500/50 dark:hover:text-sky-300'
+                                : '-right-3 top-[18px] h-7 w-7 border border-[var(--toku-border)] bg-white text-[#55616D] shadow-sm hover:border-[var(--toku-brand-border)] hover:text-brand-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-brand-500/50 dark:hover:text-brand-300'
+                        } hidden items-center justify-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:flex`}
                     >
                         <KeyboardArrowRightIcon
                             sx={{ fontSize: 18 }}
@@ -931,13 +998,13 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                     </button>
                 </div>
 
-                <nav className={`hide-scrollbar min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain pb-3 ${navigationExpanded ? 'px-3' : 'px-2'}`}>
+                <nav className={`hide-scrollbar min-h-0 flex-1 ${isUser ? 'space-y-1' : 'space-y-2'} overflow-y-auto overscroll-contain pb-3 ${navigationExpanded ? 'px-3' : 'px-2'}`}>
                     {activeMenu.map((item) => (
                         item.type === 'heading' ? (
                             navigationExpanded ? (
-                                <p key={item.label} className="px-3 pb-1 pt-3 text-xs font-medium text-gray-500 dark:text-gray-400">{item.label}</p>
+                                <p key={item.label} className={isUser ? 'px-2.5 pb-1 pt-3 text-[11px] font-black uppercase tracking-widest text-gray-400 dark:text-gray-500' : 'px-3 pb-1 pt-3 text-xs font-medium text-gray-500 dark:text-gray-400'}>{item.label}</p>
                             ) : isUser ? (
-                                <div key={item.label} role="separator" aria-label={item.label} className="mx-3 border-t border-gray-200 dark:border-gray-700" />
+                                <div key={item.label} role="separator" aria-label={item.label} className="mx-3 my-1.5 border-t-2 border-gray-100 dark:border-gray-800" />
                             ) : null
                         ) : item.type === 'group' ? renderAdminGroup(item) : (
                             <SidebarLink 
@@ -949,6 +1016,8 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                                 isExpanded={navigationExpanded}
                                 variant={isUser ? 'user' : 'default'}
                                 activeTone={isUser ? 'learning' : 'brand'}
+                                iconTileClassName={isUser ? item.iconTileClassName : undefined}
+                                className={isUser && !isActiveItem(item) ? (item.className || '') : ''}
                                 badge={item.badge}
                                 onNavigate={handleNavigation}
                             >
@@ -958,7 +1027,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                     ))}
                 </nav>
 
-                <div className={`relative mt-auto flex flex-col border-t border-gray-200/60 p-3 dark:border-gray-800 ${navigationExpanded ? 'gap-2 px-4' : 'items-center'}`} ref={menuRef}>
+                <div className={`relative mt-auto flex flex-col p-3 ${isUser ? 'border-t-2 border-gray-100 dark:border-gray-800' : 'border-t border-gray-200/60 dark:border-gray-800'} ${navigationExpanded ? 'gap-2 px-3' : 'items-center'}`} ref={menuRef}>
                     {/* Lonceng Notifikasi */}
                     <Tooltip title={!navigationExpanded ? notificationContext.label : ''} placement="right" arrow>
                     <button
@@ -970,12 +1039,21 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                         aria-label={unreadCount > 0 ? `${notificationContext.label}, ${unreadCount} belum dibaca` : notificationContext.label}
                         aria-controls="sidebar-notification-menu"
                         aria-expanded={notificationOpen}
-                        className={`relative mb-2 flex min-h-11 w-full items-center rounded-xl text-[#55616D] transition-colors hover:bg-gray-200 hover:text-[#2D3742] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white ${navigationExpanded ? 'justify-start px-3' : 'justify-center'}`}
+                        className={isUser
+                            ? `relative mb-1 flex min-h-[46px] w-full items-center rounded-2xl border-2 border-transparent text-gray-600 transition-all hover:border-gray-200 hover:bg-gray-100/80 hover:text-gray-900 active:translate-y-[1px] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:border-gray-800 dark:hover:bg-gray-900 dark:hover:text-white ${navigationExpanded ? 'justify-start px-2.5' : 'justify-center px-1.5'}`
+                            : `relative mb-2 flex min-h-11 w-full items-center rounded-xl text-[#55616D] transition-colors hover:bg-gray-200 hover:text-[#2D3742] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white ${navigationExpanded ? 'justify-start px-3' : 'justify-center'}`
+                        }
                     >
-                        <NotificationsOutlinedIcon sx={{ fontSize: 24 }} />
-                        {navigationExpanded && <span className="ml-3 text-sm font-semibold animate-in">{notificationContext.label}</span>}
+                        {isUser ? (
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
+                                <NotificationsOutlinedIcon sx={{ fontSize: 20 }} />
+                            </span>
+                        ) : (
+                            <NotificationsOutlinedIcon sx={{ fontSize: 24 }} />
+                        )}
+                        {navigationExpanded && <span className={`${isUser ? 'ml-3 text-[13.5px] font-extrabold tracking-tight' : 'ml-3 text-sm font-semibold'} animate-in`}>{notificationContext.label}</span>}
                         {unreadCount > 0 && (
-                            <span className={`absolute inline-flex min-w-5 items-center justify-center rounded-full border-2 border-white px-1 leading-4 dark:border-gray-900 ${isUser ? 'bg-green-100 text-xs font-semibold text-green-900 dark:bg-green-900 dark:text-green-100' : 'bg-brand-600 text-[9px] font-black text-white'} ${navigationExpanded ? 'right-2 top-2' : 'right-0.5 top-0.5'}`}>
+                            <span className={`absolute inline-flex min-w-5 items-center justify-center rounded-full border-2 border-white px-1 leading-4 dark:border-gray-900 ${isUser ? 'bg-[#58CC02] text-[11px] font-black text-white' : 'bg-brand-600 text-[9px] font-black text-white'} ${navigationExpanded ? 'right-2 top-2' : 'right-0.5 top-0.5'}`}>
                                 {unreadCount > 99 ? '99+' : unreadCount}
                             </span>
                         )}
@@ -985,7 +1063,11 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
 
                     {/* Popup Notifikasi */}
                     {notificationOpen && (
-                        <div id="sidebar-notification-menu" className={`fixed inset-x-3 bottom-3 z-[70] max-h-[75dvh] origin-bottom overflow-hidden rounded-xl border border-gray-200 bg-white text-left shadow-2xl animate-in dark:border-gray-700 dark:bg-gray-950 lg:absolute lg:inset-x-auto lg:bottom-[110px] lg:max-h-[420px] lg:w-[340px] lg:origin-bottom-left ${desktopPopoverPosition}`}>
+                        <div id="sidebar-notification-menu" className={`fixed inset-x-3 bottom-3 z-[70] max-h-[75dvh] origin-bottom overflow-hidden bg-white text-left animate-in dark:bg-gray-950 lg:absolute lg:inset-x-auto lg:bottom-[110px] lg:max-h-[420px] lg:w-[340px] lg:origin-bottom-left ${
+                            isUser
+                                ? 'rounded-2xl border-2 border-gray-200 shadow-[0_8px_0_0_rgba(229,231,235,0.9)] dark:border-gray-800 dark:shadow-[0_8px_0_0_rgba(17,24,39,0.9)]'
+                                : 'rounded-xl border border-gray-200 shadow-2xl dark:border-gray-700'
+                        } ${desktopPopoverPosition}`}>
                             <div className="flex items-start justify-between gap-3 border-b border-gray-200 p-4 dark:border-gray-800">
                                 <div>
                                     <h3 className="font-black text-gray-950 dark:text-white">{notificationContext.title}</h3>
@@ -1051,13 +1133,19 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                         aria-label="Buka menu akun"
                         aria-controls="sidebar-profile-menu"
                         aria-expanded={profileMenuOpen}
-                        className={`relative flex ${isUser ? 'min-h-11' : 'min-h-[42px]'} w-full items-center overflow-hidden rounded-2xl ring-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
-                            navigationExpanded
-                                ? 'gap-2.5 border border-gray-200 bg-white px-2 py-1 shadow-sm dark:border-gray-700 dark:bg-gray-800'
-                                : 'justify-center'
-                        } ${profileMenuOpen ? 'ring-gray-300 ring-offset-2 dark:ring-gray-600 dark:ring-offset-gray-900' : 'ring-transparent'}`}
+                        className={`relative flex ${isUser ? 'min-h-[48px]' : 'min-h-[42px]'} w-full items-center overflow-hidden rounded-2xl ring-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+                            isUser
+                                ? navigationExpanded
+                                    ? 'gap-2.5 border-2 border-gray-200 bg-white px-2.5 py-1.5 shadow-[0_3px_0_0_#e5e7eb] hover:border-sky-300 active:translate-y-[1px] active:shadow-none dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_3px_0_0_#111827]'
+                                    : 'justify-center'
+                                : navigationExpanded
+                                    ? 'gap-2.5 border border-gray-200 bg-white px-2 py-1 shadow-sm dark:border-gray-700 dark:bg-gray-800'
+                                    : 'justify-center'
+                        } ${profileMenuOpen ? 'ring-sky-300 ring-offset-2 dark:ring-sky-700 dark:ring-offset-gray-950' : 'ring-transparent'}`}
                     >
-                        <div className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-600 font-black text-white shadow-sm transition-all ${navigationExpanded ? 'h-7 w-7 text-xs' : 'h-[36px] w-[36px] text-lg'}`}>
+                        <div className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full font-black text-white shadow-sm transition-all ${
+                            isUser ? 'bg-[#58CC02]' : 'bg-brand-600'
+                        } ${navigationExpanded ? 'h-8 w-8 text-xs' : 'h-[36px] w-[36px] text-lg'}`}>
                             {user?.avatar ? (
                                 <img src={user.avatar} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
                             ) : (
@@ -1072,10 +1160,10 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                         {navigationExpanded && (
                             <div className="min-w-0 flex-1 text-left animate-in">
                                 <div className="flex min-w-0 items-center gap-1">
-                                    <p className={`truncate leading-tight text-gray-900 dark:text-white ${isUser ? 'text-sm font-semibold' : 'text-xs font-bold'}`}>{user?.username || user?.name || 'User'}</p>
-                                    {isUser && isPremiumUser && <span className="shrink-0 text-amber-700 dark:text-amber-300" role="img" aria-label="Premium"><WorkspacePremiumIcon sx={{ fontSize: 16 }} /></span>}
+                                    <p className={`truncate leading-tight text-gray-900 dark:text-white ${isUser ? 'text-sm font-extrabold' : 'text-xs font-bold'}`}>{user?.username || user?.name || 'User'}</p>
+                                    {isUser && isPremiumUser && <span className="shrink-0 text-amber-600 dark:text-amber-300" role="img" aria-label="Premium"><WorkspacePremiumIcon sx={{ fontSize: 16 }} /></span>}
                                 </div>
-                                <p className={`mt-0.5 truncate text-gray-700 dark:text-gray-300 ${isUser ? 'text-xs font-normal' : 'text-[11px] font-medium'}`}>{isUser ? 'Akun saya' : 'Pengaturan akun'}</p>
+                                <p className={`mt-0.5 truncate ${isUser ? 'text-xs font-semibold text-gray-500 dark:text-gray-400' : 'text-[11px] font-medium text-gray-700 dark:text-gray-300'}`}>{isUser ? 'Akun saya' : 'Pengaturan akun'}</p>
                             </div>
                         )}
                         {isUser && navigationExpanded && <KeyboardArrowDownIcon aria-hidden="true" sx={{ fontSize: 18 }} className={`shrink-0 text-gray-500 transition-transform dark:text-gray-400 ${profileMenuOpen ? '' : 'rotate-180'}`} />}
@@ -1090,21 +1178,29 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             </aside>
 
             <div className={`flex-1 w-full transition-all duration-300 ${isExpanded ? 'lg:ml-[224px]' : 'lg:ml-[80px]'}`}>
-                <header className="sticky top-0 z-20 hidden min-h-[56px] items-center justify-between border-b border-gray-200/80 bg-white/85 px-5 shadow-sm backdrop-blur-xl transition-colors duration-300 dark:border-gray-800 dark:bg-gray-950/80 lg:flex">
+                <header className={`sticky top-0 z-20 hidden min-h-[56px] items-center justify-between px-5 transition-colors duration-300 lg:flex ${
+                    isUser
+                        ? 'border-b-2 border-gray-200 bg-white/95 backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950/95'
+                        : 'border-b border-gray-200/80 bg-white/85 shadow-sm backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950/80'
+                }`}>
                     <div className="min-w-0">
                         <BrandWordmark className="h-4 w-auto max-w-[7.5rem] object-contain object-left   " />
-                        <p className="truncate text-sm font-semibold text-slate-600 dark:text-slate-300">
+                        <p className={`truncate text-sm ${isUser ? 'font-extrabold text-gray-800 dark:text-gray-100' : 'font-semibold text-slate-600 dark:text-slate-300'}`}>
                             {workspaceTitle}
                         </p>
                     </div>
                     {renderUtilityControls(false)}
                 </header>
-                <main className={`min-h-screen bg-slate-50 dark:bg-[#0b1121] text-slate-900 dark:text-slate-100 shadow-[-5px_0_30px_-10px_rgba(0,0,0,0.05)] relative z-0 transition-colors duration-300 ${isAdminSection ? 'font-inter' : ''}`}>
+                <main className={`min-h-screen relative z-0 transition-colors duration-300 ${
+                    isUser
+                        ? 'bg-[#f7f9f8] dark:bg-gray-950 text-gray-900 dark:text-gray-100'
+                        : `bg-slate-50 dark:bg-[#0b1121] text-slate-900 dark:text-slate-100 shadow-[-5px_0_30px_-10px_rgba(0,0,0,0.05)] ${isAdminSection ? 'font-inter' : ''}`
+                }`}>
                     {children}
                 </main>
                 {feedbackInline && <div className="flex justify-end px-4 pb-6 sm:px-6 lg:px-8"><ProductFeedbackButton floating={false} /></div>}
                 {isUser && (
-                    <footer className="border-t border-gray-200/80 bg-white px-4 py-2 text-xs font-medium text-gray-700 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300">
+                    <footer className="border-t-2 border-gray-200 bg-white px-4 py-2 text-xs font-semibold text-gray-600 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300">
                         <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-1 text-center sm:flex-row sm:justify-between sm:gap-4 sm:text-left">
                             <span>© {new Date().getFullYear()} TOKU-UP</span>
                             <Link href={route('about')} className="inline-flex min-h-11 items-center px-2 font-semibold text-gray-600 transition-colors hover:text-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 dark:text-gray-300 dark:hover:text-brand-400 dark:focus-visible:ring-offset-gray-950">
