@@ -25,6 +25,13 @@ class FlashcardController extends Controller
             'day.module.programPembelajaran',
         ]);
 
+        if ($flashcardSet->day && $flashcardSet->day->status === 'published' && $flashcardSet->flashcards()->exists()) {
+            $hasKanji = $flashcardSet->flashcards()->whereHas('vocabulary', fn ($q) => $q->where('content_type', 'kanji'))->exists();
+            return redirect()
+                ->route('user.moji-goi.show', ['moduleDay' => $flashcardSet->day->id, 'focus' => $hasKanji ? 'kanji' : 'kotoba'])
+                ->with('info', 'Flashcard dan soal sekarang dipelajari selang-seling di sesi Moji-Goi.');
+        }
+
         $quiz = Kuis::query()
             ->whereKey($flashcardSet->day?->checkpoint_quiz_id)
             ->where('status', 'published')
@@ -65,6 +72,7 @@ class FlashcardController extends Controller
             'action' => ['required', 'in:known,learning'],
             'skill' => ['nullable', 'in:recognition,writing'],
             'completed' => ['nullable', 'boolean'],
+            'focus' => ['nullable', 'in:kanji,kosakata,kotoba'],
         ]);
 
         $user = Auth::user();
@@ -78,13 +86,26 @@ class FlashcardController extends Controller
 
         $completion = null;
         if ($request->boolean('completed')) {
-            $xpService->awardXP(
-                $user,
-                10,
-                'flashcard',
-                $flashcard->flashcard_set_id,
-                'Menyelesaikan sesi flashcard.'
-            );
+            $normalizedFocus = \App\Services\PembelajaranPenggunaService::normalizeFocus($validated['focus'] ?? null);
+            $rewardSourceType = match ($normalizedFocus) {
+                'kanji' => 'flashcard_kanji',
+                'kosakata' => 'flashcard_kosakata',
+                default => 'flashcard',
+            };
+            $alreadyRewarded = \App\Models\LogReward::where('user_id', $user->id)
+                ->whereIn('source_type', array_values(array_unique(['flashcard', $rewardSourceType])))
+                ->where('source_id', $flashcard->flashcard_set_id)
+                ->exists();
+
+            if (! $alreadyRewarded) {
+                $xpService->awardXP(
+                    $user,
+                    10,
+                    $rewardSourceType,
+                    $flashcard->flashcard_set_id,
+                    'Menyelesaikan sesi flashcard.'
+                );
+            }
 
             $flashcard->loadMissing('set.day.module.programPembelajaran');
             if ($flashcard->set) {

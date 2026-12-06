@@ -341,6 +341,17 @@ class BerandaController extends Controller
             ->orderBy('id')
             ->first();
         $quizAccess = $quiz ? $aksesKuis->status($user, $quiz) : null;
+        $firstPublishedDay = \App\Models\HariModul::query()
+            ->where('module_id', $module->id)
+            ->where('status', 'published')
+            ->whereHas('flashcardSets', fn ($q) => $q->where('status', 'published')->whereHas('flashcards'))
+            ->orderBy('day_number')
+            ->first();
+        $quizHref = ($quizAccess['allowed'] ?? false)
+            ? ($firstPublishedDay
+                ? route('user.moji-goi.show', ['moduleDay' => $firstPublishedDay->id, 'focus' => 'kotoba'])
+                : route('user.quizzes.show', $quiz->id))
+            : null;
 
         return [
             [
@@ -364,7 +375,7 @@ class BerandaController extends Controller
                 'title' => 'Kuis',
                 'description' => 'Evaluasi pemahaman setelah materi selesai.',
                 'available' => (bool) ($quizAccess['allowed'] ?? false),
-                'href' => ($quizAccess['allowed'] ?? false) ? route('user.quizzes.show', $quiz->id) : null,
+                'href' => $quizHref,
                 'message' => $quiz
                     ? ($quizAccess['message'] ?? 'Kuis belum dapat dibuka.')
                     : 'Kuis belum tersedia untuk minggu ini.',
@@ -400,6 +411,13 @@ class BerandaController extends Controller
             ? 'Week '.($module->week_number ?? '-').' - '.$module->title
             : 'Kuis Terakhir';
 
+        $attemptUrl = ($quiz->module_day_id && in_array($attempt->focus, ['kanji', 'kosakata'], true))
+            ? route('user.moji-goi.show', [
+                'moduleDay' => $quiz->module_day_id,
+                'focus' => $attempt->focus === 'kanji' ? 'kanji' : 'kotoba',
+            ])
+            : route('user.quizzes.show', $quiz->id);
+
         return [
             'id' => $quiz->id,
             'title' => $title,
@@ -407,7 +425,7 @@ class BerandaController extends Controller
             'xp_earned' => $attempt->xp_earned,
             'attempted_at' => optional($attempt->attempted_at)->toIso8601String(),
             'questions_count' => $quiz->questions_count,
-            'url' => route('user.quizzes.show', $quiz->id),
+            'url' => $attemptUrl,
         ];
     }
 

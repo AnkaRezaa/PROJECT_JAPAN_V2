@@ -14,12 +14,14 @@ class KuisSelesai
     public $quizId;
     public $score;
     public $xpEarned;
+    public ?string $focus;
 
-    public function __construct(Pengguna $user, int $quizId, int $score, int $xpEarned)
+    public function __construct(Pengguna $user, int $quizId, int $score, int $xpEarned, ?string $focus = null)
     {
         $this->user = $user;
         $this->quizId = $quizId;
         $this->score = $score;
         $this->xpEarned = $xpEarned;
+        $this->focus = $focus;
     }
 }

@@ -40,11 +40,9 @@ class ProgresController extends Controller
     ) {
         $validated = $request->validate([
             'submission_token' => ['required', 'uuid'],
-            'focus' => ['nullable', 'in:kanji,kosakata'],
+            'focus' => ['nullable', 'in:kanji,kosakata,kotoba'],
         ]);
-        $normalizedFocus = in_array($validated['focus'] ?? null, ['kanji', 'kosakata'], true)
-            ? $validated['focus']
-            : null;
+        $normalizedFocus = \App\Services\PembelajaranPenggunaService::normalizeFocus($validated['focus'] ?? null);
         $user = Auth::user();
         $quiz->loadMissing(['module', 'questions']);
 
@@ -165,6 +163,10 @@ class ProgresController extends Controller
             'module_flow' => ['nullable', 'boolean'],
             'focus' => ['nullable', 'in:kanji,kosakata,kotoba'],
             'finished_by_timeout' => ['nullable', 'boolean'],
+            'interleaved_mastery' => ['nullable', 'boolean'],
+            'first_try_results' => ['nullable', 'array'],
+            'first_try_results.*.question_id' => ['required', 'integer'],
+            'first_try_results.*.is_correct' => ['required', 'boolean'],
             'attempt_id' => ['nullable', 'integer', 'exists:attempts,id'],
             'submission_token' => ['nullable', 'uuid'],
         ]);
@@ -181,13 +183,27 @@ class ProgresController extends Controller
         $module = $quiz->module;
         $isGrammar = $quiz->isGrammar();
         $normalizedFocus = \App\Services\PembelajaranPenggunaService::normalizeFocus($validated['focus'] ?? null);
-        $activeQuestions = $normalizedFocus !== null
-            ? \App\Services\PembelajaranPenggunaService::filterQuestionsByFocus(
-                $quiz->questions->where('type', '!=', 'handwriting')->values(),
+        $nonHandwritingQuestions = $quiz->questions->where('type', '!=', 'handwriting')->values();
+        if ($normalizedFocus !== null) {
+            $strictFocusQuestions = \App\Services\PembelajaranPenggunaService::filterQuestionsByFocus(
+                $nonHandwritingQuestions,
                 $normalizedFocus,
-                false
-            )
-            : $quiz->questions;
+                true
+            );
+            if ($strictFocusQuestions->isNotEmpty()) {
+                $activeQuestions = $strictFocusQuestions;
+            } else {
+                $otherFocus = $normalizedFocus === 'kanji' ? 'kosakata' : 'kanji';
+                $otherCount = \App\Services\PembelajaranPenggunaService::filterQuestionsByFocus(
+                    $nonHandwritingQuestions,
+                    $otherFocus,
+                    true
+                )->count();
+                $activeQuestions = $otherCount === 0 ? $nonHandwritingQuestions : collect();
+            }
+        } else {
+            $activeQuestions = $quiz->questions;
+        }
         $scoredQuestionIds = $activeQuestions
             ->where('type', '!=', 'handwriting')
             ->pluck('id');
@@ -210,14 +226,39 @@ class ProgresController extends Controller
         $completedModule = false;
         $completedDay = false;
         $attemptAlreadyCompleted = false;
+        $interleavedMastery = (bool) ($validated['interleaved_mastery'] ?? false);
+        $firstTryMap = collect($validated['first_try_results'] ?? [])
+            ->keyBy(fn (array $item) => (int) $item['question_id']);
+        $firstTryAccuracy = null;
+
+        $rewardSourceType = match ($normalizedFocus) {
+            'kanji' => 'quiz_kanji',
+            'kosakata' => 'quiz_kosakata',
+            default => 'quiz',
+        };
         $rewardAlreadyGranted = LogReward::where('user_id', $user->id)
-            ->where('source_type', 'quiz')
+            ->whereIn('source_type', array_values(array_unique(['quiz', $rewardSourceType])))
             ->where('source_id', $quiz->id)
             ->exists();
 
-        $attempt = DB::transaction(function () use ($validated, $quiz, $user, $repetisi, $gamifikasiConfig, $isGrammar, $normalizedFocus, $activeQuestions, $rewardAlreadyGranted, &$wrongAttemptCount, &$answeredUniqueCount, &$attemptAlreadyCompleted) {
+        $attempt = DB::transaction(function () use ($validated, $quiz, $user, $repetisi, $gamifikasiConfig, $isGrammar, $normalizedFocus, $activeQuestions, $rewardAlreadyGranted, $interleavedMastery, $firstTryMap, &$firstTryAccuracy, &$wrongAttemptCount, &$answeredUniqueCount, &$attemptAlreadyCompleted, $passingScore) {
             $lockedQuiz = Kuis::query()->whereKey($quiz->id)->lockForUpdate()->firstOrFail();
             $attempt = null;
+
+            if (! $isGrammar && ! empty($validated['submission_token'])) {
+                $existingByToken = PengerjaanKuis::query()
+                    ->where('user_id', $user->id)
+                    ->where('quiz_id', $quiz->id)
+                    ->where('submission_token', $validated['submission_token'])
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($existingByToken && $existingByToken->status === 'completed') {
+                    $attemptAlreadyCompleted = true;
+
+                    return $existingByToken;
+                }
+            }
 
             if ($isGrammar) {
                 $attempt = PengerjaanKuis::query()
@@ -285,6 +326,24 @@ class ProgresController extends Controller
                     : 0;
             });
             $score = $totalPoints > 0 ? (int) round(($earnedPoints / $totalPoints) * 100) : 0;
+            if ($interleavedMastery && $totalPoints > 0) {
+                $firstTryEarnedPoints = (int) $scoredAnswers->sum(function ($answer) use ($scoredQuestionMap, $firstTryMap) {
+                    $questionId = (int) $answer['question_id'];
+                    $question = $scoredQuestionMap->get($questionId);
+                    if (! $question) {
+                        return 0;
+                    }
+                    $isFirstCorrect = $firstTryMap->has($questionId)
+                        ? (bool) $firstTryMap->get($questionId)['is_correct']
+                        : $this->penilaian->benar($question, $answer['answer_text'] ?? '', $answer['answer_payload'] ?? []);
+
+                    return $isFirstCorrect ? max(1, (int) ($question->points ?? 1)) : 0;
+                });
+                $firstTryAccuracy = (int) round(($firstTryEarnedPoints / $totalPoints) * 100);
+                $score = $answeredUniqueCount >= $totalQuestions
+                    ? max($passingScore, $firstTryAccuracy)
+                    : $firstTryAccuracy;
+            }
             $xpEarned = $rewardAlreadyGranted
                 ? 0
                 : $gamifikasiConfig->quizXpForScore($score);
@@ -300,6 +359,7 @@ class ProgresController extends Controller
 
             $attemptPayload = [
                 'focus' => $normalizedFocus,
+                'submission_token' => $validated['submission_token'] ?? null,
                 'status' => 'completed',
                 'score' => $score,
                 'xp_earned' => $xpEarned,
@@ -319,7 +379,7 @@ class ProgresController extends Controller
             }
 
             if (! $isGrammar) {
-                $answers->each(function ($answer) use ($attempt, $questionMap) {
+                $answers->each(function ($answer) use ($attempt, $questionMap, $interleavedMastery, $firstTryMap) {
                     $question = $questionMap->get((int) $answer['question_id']);
 
                     if (! $question) {
@@ -328,29 +388,36 @@ class ProgresController extends Controller
 
                     $answerText = $answer['answer_text'] ?? '';
                     $isPractice = $this->penilaian->soalLatihan($question);
-                    $isCorrect = $this->penilaian->benar($question, $answerText, $answer['answer_payload'] ?? []);
+                    $isFinalCorrect = $this->penilaian->benar($question, $answerText, $answer['answer_payload'] ?? []);
+                    $isAnalyticsCorrect = ($interleavedMastery && $firstTryMap->has($question->id))
+                        ? (bool) $firstTryMap->get($question->id)['is_correct']
+                        : $isFinalCorrect;
 
                     $attempt->answers()->create([
                         'question_id' => $question->id,
                         'answer_text' => $answerText,
                         'answer_payload' => $answer['answer_payload'] ?? null,
-                        'is_correct' => $isCorrect,
-                        'earned_points' => ! $isPractice && $isCorrect ? max(1, (int) ($question->points ?? 1)) : 0,
+                        'is_correct' => $isAnalyticsCorrect,
+                        'earned_points' => ! $isPractice && $isFinalCorrect ? max(1, (int) ($question->points ?? 1)) : 0,
                     ]);
                 });
             }
 
-            $answerEvents->each(function ($answer) use ($questionMap, $user, $quiz, $repetisi) {
+            $answerEvents->each(function ($answer) use ($questionMap, $user, $quiz, $repetisi, $interleavedMastery, $firstTryMap) {
                 $question = $questionMap->get((int) $answer['question_id']);
 
                 if (! $question) {
                     return;
                 }
 
+                $isCorrectForSrs = ($interleavedMastery && $firstTryMap->has($question->id))
+                    ? (bool) $firstTryMap->get($question->id)['is_correct']
+                    : $this->penilaian->benar($question, $answer['answer_text'] ?? '', $answer['answer_payload'] ?? []);
+
                 $repetisi->catatJawabanSoal(
                     $user,
                     $question,
-                    $this->penilaian->benar($question, $answer['answer_text'] ?? '', $answer['answer_payload'] ?? []),
+                    $isCorrectForSrs,
                     $quiz
                 );
             });
@@ -398,7 +465,7 @@ class ProgresController extends Controller
                     $scoredQuestionCount > 0
                     &&
                     $attempt->score >= $passingScore
-                    && $wrongAttemptCount < $maxLives
+                    && ($interleavedMastery || $wrongAttemptCount < $maxLives)
                     && $answeredUniqueCount >= $scoredQuestionCount
                     && ! ($validated['finished_by_timeout'] ?? false)
                 );
@@ -412,9 +479,10 @@ class ProgresController extends Controller
         }
 
         if ($scoredQuestionCount > 0) {
-            event(new KuisSelesai($user, $quiz->id, $attempt->score, $attempt->xp_earned));
+            event(new KuisSelesai($user, $quiz->id, $attempt->score, $attempt->xp_earned, $normalizedFocus));
         }
         $summary->forget($user);
+        $freshUser = $user->fresh();
 
         if ($request->expectsJson()) {
             $finishUrl = $module?->programPembelajaran
@@ -424,7 +492,11 @@ class ProgresController extends Controller
             return response()->json([
                 'attempt_id' => $attempt->id,
                 'score' => $attempt->score,
+                'accuracy' => $firstTryAccuracy ?? $attempt->score,
                 'xp_earned' => $rewardAlreadyGranted ? 0 : $attempt->xp_earned,
+                'streak_count' => (int) ($freshUser?->streak_count ?? 0),
+                'user_xp' => (int) ($freshUser?->xp ?? 0),
+                'user_level' => (int) ($freshUser?->level ?? 1),
                 'passed' => $passed,
                 'completed_day' => $completedDay,
                 'completed_module' => $completedModule,

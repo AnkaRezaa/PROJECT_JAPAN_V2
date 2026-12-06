@@ -41,7 +41,11 @@ class RingkasanProgresPenggunaService
             ->distinct()
             ->pluck('module_id')
             ->all();
-        $attemptedQuizIds = PengerjaanKuis::where('user_id', $user->id)->distinct()->pluck('quiz_id')->all();
+        $attemptedQuizIds = PengerjaanKuis::where('user_id', $user->id)
+            ->where('status', 'completed')
+            ->distinct()
+            ->pluck('quiz_id')
+            ->all();
         $modulesDone = count($completedModuleIds);
         $quizzesDone = count($attemptedQuizIds);
         $completedModules = empty($completedModuleIds)
@@ -302,7 +306,7 @@ class RingkasanProgresPenggunaService
 
         // 5. Hitung tingkat akurasi / penguasaan riil dari riwayat jawaban pengguna
         $vocabStats = JawabanPengerjaanKuis::query()
-            ->whereHas('attempt', fn ($q) => $q->where('user_id', $user->id))
+            ->whereHas('attempt', fn ($q) => $q->where('user_id', $user->id)->where('status', 'completed'))
             ->whereHas('question.quiz', fn ($q) => $q->where('type', '!=', 'grammar'))
             ->selectRaw('COUNT(*) as total, SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) as correct')
             ->first();
@@ -313,7 +317,7 @@ class RingkasanProgresPenggunaService
             : ($failedKosakataCount > 0 ? max(20, 100 - ($failedKosakataCount * 10)) : 100);
 
         $grammarStats = JawabanPengerjaanKuis::query()
-            ->whereHas('attempt', fn ($q) => $q->where('user_id', $user->id))
+            ->whereHas('attempt', fn ($q) => $q->where('user_id', $user->id)->where('status', 'completed'))
             ->whereHas('question.quiz', fn ($q) => $q->where('type', 'grammar'))
             ->selectRaw('COUNT(*) as total, SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) as correct')
             ->first();

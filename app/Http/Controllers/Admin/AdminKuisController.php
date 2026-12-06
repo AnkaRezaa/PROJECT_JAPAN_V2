@@ -11,6 +11,7 @@ use App\Models\SetFlashcard;
 use App\Models\Soal;
 use App\Services\ImportSpreadsheetService;
 use App\Services\KloterBelajarService;
+use App\Services\MojiGoiSessionService;
 use App\Services\NotifikasiPenggunaService;
 use App\Services\QuizGenerator\QuizGeneratorDraft;
 use App\Services\QuizGenerator\QuizGeneratorManager;
@@ -211,6 +212,14 @@ class AdminKuisController extends Controller
             ];
         }
 
+        $nonHandwritingQuestions = $quiz->questions
+            ->where('type', '!=', 'handwriting')
+            ->values();
+        $dayFlashcards = $flashcardWorkspace
+            ? collect($flashcardWorkspace['sets'])->flatMap(fn ($set) => $set->flashcards)->unique('id')->values()
+            : collect();
+        $cardLinks = MojiGoiSessionService::resolveCardLinks($nonHandwritingQuestions, $dayFlashcards);
+
         return Inertia::render('Admin/Kuis/BuilderKuisKosakata', [
             'quiz' => [
                 'id' => $quiz->id,
@@ -231,9 +240,7 @@ class AdminKuisController extends Controller
                 'day' => $quiz->day,
                 'lesson' => null,
             ],
-            'questions' => $quiz->questions
-                ->where('type', '!=', 'handwriting')
-                ->values()
+            'questions' => $nonHandwritingQuestions
                 ->map(fn ($question) => [
                     'id' => $question->id,
                     'type' => $question->type ?: ($quiz->type ?: 'multiple_choice'),
@@ -242,6 +249,7 @@ class AdminKuisController extends Controller
                     'source_id' => $question->source_id,
                     'generation_mode' => $question->generation_mode,
                     'content_type' => $question->content_type,
+                    'matched_card' => $cardLinks[$question->id] ?? null,
                     'question_text' => $question->question_text,
                     'highlight_text' => $question->highlight_text,
                     'question_reading' => $question->question_reading,
@@ -281,9 +289,9 @@ class AdminKuisController extends Controller
             'questions' => 'present|array',
             'questions.*.id' => 'nullable|integer',
             'questions.*.type' => ['required', Rule::in(['multiple_choice', 'fill_blank', 'listening'])],
-            'questions.*.stage' => 'nullable|string|max:30',
-            'questions.*.source_type' => 'nullable|string|max:50',
-            'questions.*.source_id' => 'nullable|integer',
+            'questions.*.stage' => ['nullable', Rule::in(['word_to_reading', 'sentence_kanji', 'word_to_meaning', 'meaning_to_word', 'reading_to_word', 'transformation', 'sentence_builder', 'context_choice'])],
+            'questions.*.source_type' => ['nullable', Rule::in(['vocabulary', 'flashcard'])],
+            'questions.*.source_id' => 'nullable|integer|min:1',
             'questions.*.generation_mode' => 'nullable|string|max:50',
             'questions.*.content_type' => ['nullable', Rule::in(['kanji', 'kosakata', 'bunpo'])],
             'questions.*.question_text' => 'required|string|max:5000',

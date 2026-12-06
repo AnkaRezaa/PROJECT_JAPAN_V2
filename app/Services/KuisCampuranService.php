@@ -62,7 +62,7 @@ class KuisCampuranService
         // 3. Fallback kuota ke Kosakata
         $targetKosakata = 10 - (count($sampledDokkaiIds) + count($sampledBunpoIds));
         $kosakataPool = Soal::query()
-            ->whereHas('quiz', fn ($q) => $q->where('module_day_id', $day->id)->where('type', '!=', 'grammar')->where('status', 'published'))
+            ->whereHas('quiz', fn ($q) => $q->where('module_day_id', $day->id)->whereNotIn('type', ['grammar', 'dokkai'])->where('status', 'published'))
             ->pluck('id')
             ->all();
         $sampledKosakataIds = $this->sampleWeightedIds($kosakataPool, $targetKosakata, $weakspotIds);
@@ -183,6 +183,7 @@ class KuisCampuranService
             if ($passed) {
                 $todayAttemptsCount = PengerjaanKuis::where('user_id', $user->id)
                     ->where('quiz_id', $quiz->id)
+                    ->whereNull('focus')
                     ->whereDate('created_at', now()->toDateString())
                     ->count();
 
@@ -281,7 +282,7 @@ class KuisCampuranService
         if ((! $normCategory || in_array($normCategory, ['vocab', 'kosakata', 'kanji'])) && ! empty($allFailedSoalIds)) {
             $kosakataItems = Soal::query()
                 ->whereIn('id', $allFailedSoalIds)
-                ->whereHas('quiz', fn ($q) => $q->where('type', '!=', 'grammar'))
+                ->whereHas('quiz', fn ($q) => $q->whereNotIn('type', ['grammar', 'dokkai']))
                 ->get()
                 ->map(fn (Soal $s) => $this->normalizeSoal($s, 'kosakata', 'Kosakata'))
                 ->all();
@@ -538,7 +539,7 @@ class KuisCampuranService
         $targetKosakata = 10 - (count($sampledDokkaiIds) + count($sampledBunpoIds));
         $kosakataPool = Soal::query()
             ->whereIn('quiz_id', $allowedQuizIds)
-            ->whereHas('quiz', fn ($q) => $q->where('type', '!=', 'grammar')->where('status', 'published'))
+            ->whereHas('quiz', fn ($q) => $q->whereNotIn('type', ['grammar', 'dokkai'])->where('status', 'published'))
             ->pluck('id')
             ->all();
         $sampledKosakataIds = $this->sampleWeightedIds($kosakataPool, $targetKosakata, $weakspotIds);
@@ -699,6 +700,7 @@ class KuisCampuranService
                 $todayAttemptsCount = PengerjaanKuis::where('user_id', $user->id)
                     ->whereDate('created_at', now()->toDateString())
                     ->where('quiz_id', $quizId)
+                    ->whereNull('focus')
                     ->count();
 
                 $xpEarned = ($todayAttemptsCount <= 1) ? 30 : 5;

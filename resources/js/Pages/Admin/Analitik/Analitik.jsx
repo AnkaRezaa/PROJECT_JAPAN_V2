@@ -137,10 +137,22 @@ export default function Analitik({ adminScope = 'global', kloters = [], filters 
                         <h2 className="text-lg font-black text-gray-900 dark:text-white">Quiz dengan Skor Rendah</h2>
                         <div className="mt-4 space-y-3">
                             {lowScoreQuizzes.map((item) => (
-                                <div key={item.quiz_id} className="rounded-2xl border border-gray-100 dark:border-gray-800 p-4">
+                                <div key={`${item.quiz_id}-${item.focus || 'all'}`} className="rounded-2xl border border-gray-100 dark:border-gray-800 p-4">
                                     <div className="flex justify-between gap-4">
                                         <div>
-                                            <p className="text-sm font-black text-gray-900 dark:text-white">{item.lesson || item.quiz_type}</p>
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <p className="text-sm font-black text-gray-900 dark:text-white">{item.lesson || item.quiz_type}</p>
+                                                {item.focus_label && (
+                                                    <span className={`rounded px-1.5 py-0.5 text-[10px] font-black uppercase ${item.focus === 'kanji' ? 'bg-violet-50 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300' : 'bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300'}`}>
+                                                        {item.focus_label}
+                                                    </span>
+                                                )}
+                                                {item.day_number && (
+                                                    <span className="text-[11px] font-bold text-gray-500 dark:text-gray-400">
+                                                        Hari {item.day_number}
+                                                    </span>
+                                                )}
+                                            </div>
                                             <p className="text-xs font-medium text-gray-700 dark:text-gray-300">{item.module || 'Tanpa modul'} - {item.attempts_count} attempt</p>
                                         </div>
                                         <span className="shrink-0 text-right text-xs text-gray-600 dark:text-gray-300">Rata-rata <strong className="text-sm text-brand-700 dark:text-brand-300">{item.average_score}</strong></span>

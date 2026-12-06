@@ -365,6 +365,7 @@ class AdminBerandaController extends Controller
     private function attemptsInPrograms(Builder $studentIds, ?Collection $programIds): Builder
     {
         return PengerjaanKuis::query()
+            ->where('status', 'completed')
             ->whereIn('user_id', clone $studentIds)
             ->when($programIds !== null, fn (Builder $query) => $query
                 ->whereHas('quiz.module', fn (Builder $module) => $module->whereIn('program_pembelajaran_id', $programIds)));

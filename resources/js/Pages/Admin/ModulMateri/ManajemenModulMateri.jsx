@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import ConfirmActionDialog, { useConfirmAction } from '@/Components/UI/ConfirmActionDialog';
 import AdminDialog from '@/Components/UI/AdminDialog';
@@ -27,6 +27,9 @@ import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 const focusLabels = {
     roadmap: 'Roadmap',
     flashcard: 'Kuis Harian & Grammar',
+    moji_goi: 'Moji-Goi (Kanji & Kotoba)',
+    grammar: 'Kuis Grammar (Bunpo)',
+    dokkai: 'Kuis Dokkai (Bacaan)',
     presentation: 'Presentasi Mingguan',
 };
 
@@ -43,8 +46,23 @@ const focusPageCopy = {
     },
     flashcard: {
         title: 'Kuis Harian & Grammar',
-        description: 'Kelola materi kuis kosakata, kanji, repetisi flashcard, dan latihan grammar untuk setiap Hari.',
+        description: 'Kelola materi Moji-Goi (Kanji & Kotoba), Grammar (Bunpo), dan Dokkai (Bacaan) untuk setiap Hari.',
         emptyProgram: 'Kelola latihan harian kelas ini.',
+    },
+    moji_goi: {
+        title: 'Moji-Goi (Kanji & Kotoba)',
+        description: 'Kelola kartu repetisi Kanji & Kotoba, sesi selang-seling, handwriting, dan soal kuis per Hari.',
+        emptyProgram: 'Kelola materi Moji-Goi kelas ini.',
+    },
+    grammar: {
+        title: 'Kuis Grammar (Bunpo)',
+        description: 'Susun pola tata bahasa, transformasi kalimat, dan susun kata untuk setiap Hari.',
+        emptyProgram: 'Kelola latihan grammar kelas ini.',
+    },
+    dokkai: {
+        title: 'Kuis Dokkai (Bacaan)',
+        description: 'Kelola teks bacaan JLPT beserta soal pemahaman untuk setiap Hari.',
+        emptyProgram: 'Kelola latihan dokkai kelas ini.',
     },
 };
 
@@ -89,8 +107,24 @@ function DailyPracticeRow({ module, day, onCreate, onGenerate, focused = false }
         (total, set) => total + Number(set.item_count || 0),
         0,
     );
+    const kanjiCardCount = flashcardSets.reduce(
+        (total, set) => total + Number(set.kanji_count || 0),
+        0,
+    );
+    const kotobaCardCount = flashcardSets.reduce(
+        (total, set) => total + Number(set.kotoba_count ?? Math.max(0, Number(set.item_count || 0) - Number(set.kanji_count || 0))),
+        0,
+    );
     const questionCount = quizzes.reduce(
         (total, quiz) => total + Number(quiz.item_count || 0),
+        0,
+    );
+    const kanjiQuestionCount = quizzes.reduce(
+        (total, quiz) => total + Number(quiz.kanji_questions_count || 0),
+        0,
+    );
+    const kotobaQuestionCount = quizzes.reduce(
+        (total, quiz) => total + Number(quiz.kotoba_questions_count || 0),
         0,
     );
     const publishedQuizzes = quizzes.filter((item) => item.status === 'published').length;
@@ -113,10 +147,15 @@ function DailyPracticeRow({ module, day, onCreate, onGenerate, focused = false }
                     <QuizOutlinedIcon sx={{ fontSize: 19 }} />
                 </span>
                 <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-black text-gray-900 dark:text-white">Kuis & Repetisi</span>
-                    <span className="text-xs font-bold text-gray-500 dark:text-gray-400">
+                    <span className="block text-sm font-black text-gray-900 dark:text-white">Kuis & Repetisi (Moji-Goi)</span>
+                    <span className="block text-xs font-bold text-gray-500 dark:text-gray-400">
                         {flashcardCount} kartu repetisi / {questionCount} soal • {totalPublished} terbit
                     </span>
+                    {(flashcardCount > 0 || questionCount > 0) && (
+                        <span className="mt-0.5 block text-[11px] font-semibold text-gray-500 dark:text-gray-400">
+                            Kanji: {kanjiCardCount} kartu · {kanjiQuestionCount} soal | Kotoba: {kotobaCardCount} kartu · {kotobaQuestionCount} soal
+                        </span>
+                    )}
                 </span>
                 <div className="flex flex-wrap gap-2">
                     {onGenerate && (
@@ -346,12 +385,17 @@ export default function ModulesIndex({ modules, levels = [], programs = [], filt
     const [dayGenerator, setDayGenerator] = useState(null);
     const { confirmState, openConfirm, closeConfirm } = useConfirmAction();
 
+    const { auth } = usePage().props;
+    const isAdminGlobal = auth?.user?.admin_scope !== 'kloter';
     const selectedProgram = programs.find((program) => String(program.id) === String(selectedProgramId));
     const focus = filters.focus || 'roadmap';
     const pageCopy = focusPageCopy[focus] || focusPageCopy.roadmap;
     const isRoadmapFocus = focus === 'roadmap';
     const isPresentationFocus = focus === 'presentation';
-    const isPracticeFocus = focus === 'flashcard';
+    const isMojiGoiFocus = focus === 'moji_goi';
+    const isGrammarFocus = focus === 'grammar';
+    const isDokkaiFocus = focus === 'dokkai';
+    const isPracticeFocus = ['flashcard', 'moji_goi', 'grammar', 'dokkai'].includes(focus);
 
     const moduleForm = useForm({
         program_pembelajaran_id: selectedProgramId || '',
@@ -596,6 +640,37 @@ export default function ModulesIndex({ modules, levels = [], programs = [], filt
                                 )}
                             </div>
                         </div>
+
+                        {selectedProgramId && (
+                            <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-gray-100 pt-3 dark:border-gray-800">
+                                {[
+                                    { key: 'roadmap', label: 'Roadmap' },
+                                    { key: 'moji_goi', label: 'Moji-Goi (Kanji & Kotoba)' },
+                                    { key: 'grammar', label: 'Kuis Grammar' },
+                                    { key: 'dokkai', label: 'Kuis Dokkai' },
+                                    ...(isAdminGlobal ? [{ key: 'presentation', label: 'Presentasi' }] : []),
+                                ].map((tab) => {
+                                    const active = focus === tab.key || (focus === 'flashcard' && tab.key === 'moji_goi');
+                                    return (
+                                        <Link
+                                            key={tab.key}
+                                            href={route('admin.modules.index', {
+                                                program_id: selectedProgramId,
+                                                focus: tab.key,
+                                                week_id: openModuleId || undefined,
+                                            })}
+                                            className={`rounded-xl px-3 py-1.5 text-xs font-black transition ${
+                                                active
+                                                    ? 'bg-orange-600 text-white shadow-xs'
+                                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                                            }`}
+                                        >
+                                            {tab.label}
+                                        </Link>
+                                    );
+                                })}
+                            </div>
+                        )}
                     </section>
 
                     {!selectedProgramId && (
@@ -833,8 +908,18 @@ export default function ModulesIndex({ modules, levels = [], programs = [], filt
                                                  {isPracticeFocus && (
                                                      <div className="space-y-3">
                                                          <div>
-                                                             <p className="text-xs font-black uppercase tracking-[0.18em] text-gray-400">Latihan per Hari</p>
-                                                             <p className="mt-1 text-sm font-medium text-gray-500 dark:text-gray-400">Buka builder atau lengkapi materi latihan tanpa masuk ke pengaturan Roadmap.</p>
+                                                             <p className="text-xs font-black uppercase tracking-[0.18em] text-gray-400">
+                                                                 {isMojiGoiFocus
+                                                                     ? 'Moji-Goi (Kanji & Kotoba) per Hari'
+                                                                     : isGrammarFocus
+                                                                         ? 'Kuis Grammar (Bunpo) per Hari'
+                                                                         : isDokkaiFocus
+                                                                             ? 'Kuis Dokkai (Bacaan) per Hari'
+                                                                             : 'Latihan per Hari'}
+                                                             </p>
+                                                             <p className="mt-1 text-sm font-medium text-gray-500 dark:text-gray-400">
+                                                                 {pageCopy.description}
+                                                             </p>
                                                          </div>
 
                                                          {(module.days || []).map((day) => (
@@ -847,19 +932,25 @@ export default function ModulesIndex({ modules, levels = [], programs = [], filt
                                                                      </span>
                                                                      <StatusBadge status={day.status} />
                                                                  </div>
-                                                                 <DailyPracticeRow
-                                                                     module={module}
-                                                                     day={day}
-                                                                     onCreate={openResourceCreate}
-                                                                     onGenerate={setDayGenerator}
-                                                                     focused
-                                                                 />
-                                                                  <div className="mt-2">
-                                                                      <GrammarPracticeRow module={module} day={day} onOpen={setGrammarBuilder} focused />
-                                                                   </div>
-                                                                   <div className="mt-2">
-                                                                       <DokkaiPracticeRow module={module} day={day} onOpen={setDokkaiBuilder} focused />
-                                                                  </div>
+                                                                 {(focus === 'flashcard' || isMojiGoiFocus) && (
+                                                                     <DailyPracticeRow
+                                                                         module={module}
+                                                                         day={day}
+                                                                         onCreate={openResourceCreate}
+                                                                         onGenerate={setDayGenerator}
+                                                                         focused
+                                                                     />
+                                                                 )}
+                                                                 {(focus === 'flashcard' || isGrammarFocus) && (
+                                                                     <div className={focus === 'flashcard' ? 'mt-2' : ''}>
+                                                                         <GrammarPracticeRow module={module} day={day} onOpen={setGrammarBuilder} focused />
+                                                                     </div>
+                                                                 )}
+                                                                 {(focus === 'flashcard' || isDokkaiFocus) && (
+                                                                     <div className={focus === 'flashcard' ? 'mt-2' : ''}>
+                                                                         <DokkaiPracticeRow module={module} day={day} onOpen={setDokkaiBuilder} focused />
+                                                                     </div>
+                                                                 )}
                                                              </div>
                                                          ))}
 

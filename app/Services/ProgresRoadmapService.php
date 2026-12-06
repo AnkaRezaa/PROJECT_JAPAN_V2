@@ -111,6 +111,31 @@ class ProgresRoadmapService
         $requiresBothMojiFocuses = PembelajaranPenggunaService::filterQuestionsByFocus($checkpointNonHandwriting, 'kanji', true)->isNotEmpty()
             && PembelajaranPenggunaService::filterQuestionsByFocus($checkpointNonHandwriting, 'kosakata', true)->isNotEmpty();
 
+        // Check if the day also has flashcard-only focuses (e.g., Kanji has DB quiz while Kotoba only has flashcards)
+        $publishedCardIdsByFocus = Flashcard::query()
+            ->with('vocabulary:id,content_type')
+            ->whereHas('set', fn ($q) => $q->where('module_day_id', $day->id)->where('status', 'published'))
+            ->get()
+            ->groupBy(fn (Flashcard $c) => $c->vocabulary?->content_type === 'kanji' ? 'kanji' : 'kosakata');
+        $kanjiCardIds = $publishedCardIdsByFocus->get('kanji', collect())->pluck('id');
+        $kotobaCardIds = $publishedCardIdsByFocus->get('kosakata', collect())->pluck('id');
+        $missingFlashcardFocus = false;
+        if ($kanjiCardIds->isNotEmpty() && PembelajaranPenggunaService::filterQuestionsByFocus($checkpointNonHandwriting, 'kanji', true)->isEmpty()) {
+            $reviewed = ReviewFlashcard::query()->where('user_id', $user->id)->where('skill', 'recognition')->whereIn('flashcard_id', $kanjiCardIds)->completed()->distinct()->count('flashcard_id');
+            if ($reviewed < $kanjiCardIds->count()) {
+                $missingFlashcardFocus = true;
+            }
+        }
+        if ($kotobaCardIds->isNotEmpty() && PembelajaranPenggunaService::filterQuestionsByFocus($checkpointNonHandwriting, 'kosakata', true)->isEmpty()) {
+            $reviewed = ReviewFlashcard::query()->where('user_id', $user->id)->where('skill', 'recognition')->whereIn('flashcard_id', $kotobaCardIds)->completed()->distinct()->count('flashcard_id');
+            if ($reviewed < $kotobaCardIds->count()) {
+                $missingFlashcardFocus = true;
+            }
+        }
+        if ($missingFlashcardFocus) {
+            return ['day_completed' => false, 'module_completed' => false, 'was_module_completed' => false];
+        }
+
         $required = Kuis::query()
             ->where('module_day_id', $day->id)
             ->where('type', 'grammar')

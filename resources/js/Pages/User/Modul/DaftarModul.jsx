@@ -560,6 +560,14 @@ function dayCompletionPercent(day) {
     if (day.status === 'done') return 100;
     if (day.status !== 'active') return 0;
 
+    if (day.moji_goi && (day.moji_goi.kanji_count > 0 || day.moji_goi.kotoba_count > 0)) {
+        const steps = [];
+        if (day.moji_goi.kanji_count > 0) steps.push(Boolean(day.moji_goi.kanji_done));
+        if (day.moji_goi.kotoba_count > 0) steps.push(Boolean(day.moji_goi.kotoba_done));
+        (day.grammar_lessons || []).forEach((lesson) => steps.push(lesson.progress_status === 'passed'));
+        return steps.length > 0 ? progressPercent(100 * steps.filter(Boolean).length / steps.length) : 0;
+    }
+
     if (day.checkpoint_summary) {
         const required = [day.checkpoint_summary, ...(day.grammar_lessons || [])];
         return progressPercent(100 * required.filter((quiz) => quiz.progress_status === 'passed').length / required.length);

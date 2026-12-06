@@ -53,9 +53,91 @@ class AdminModulController extends Controller
             $query->where('learning_type', $request->type);
         }
 
-        $programs = $query->paginate(12)->through(function ($program) {
+        $programs = $query->paginate(12);
+        $programIds = $programs->getCollection()->pluck('id')->all();
+
+        $weeksByProgram = collect();
+        $daysStatsByProgram = collect();
+        $cardStatsByProgram = collect();
+        $quizStatsByProgram = collect();
+        $questionStatsByProgram = collect();
+        $dokkaiQuestionStatsByProgram = collect();
+        $presentationsByProgram = collect();
+
+        if (! empty($programIds)) {
+            $weeksByProgram = DB::table('modules')
+                ->whereIn('program_pembelajaran_id', $programIds)
+                ->selectRaw('program_pembelajaran_id, COUNT(*) as total')
+                ->groupBy('program_pembelajaran_id')
+                ->pluck('total', 'program_pembelajaran_id');
+
+            $daysStatsByProgram = DB::table('module_days')
+                ->join('modules', 'modules.id', '=', 'module_days.module_id')
+                ->whereIn('modules.program_pembelajaran_id', $programIds)
+                ->selectRaw('modules.program_pembelajaran_id, COUNT(module_days.id) as days_count, SUM(CASE WHEN module_days.exam_id IS NOT NULL THEN 1 ELSE 0 END) as exams_count')
+                ->groupBy('modules.program_pembelajaran_id')
+                ->get()
+                ->keyBy('program_pembelajaran_id');
+
+            $cardStatsByProgram = DB::table('flashcards')
+                ->join('flashcard_sets', 'flashcard_sets.id', '=', 'flashcards.flashcard_set_id')
+                ->join('modules', 'modules.id', '=', 'flashcard_sets.module_id')
+                ->leftJoin('vocabulary_bank', 'vocabulary_bank.id', '=', 'flashcards.vocabulary_id')
+                ->whereIn('modules.program_pembelajaran_id', $programIds)
+                ->selectRaw("modules.program_pembelajaran_id, SUM(CASE WHEN vocabulary_bank.content_type = 'kanji' THEN 1 ELSE 0 END) as kanji_cards, SUM(CASE WHEN vocabulary_bank.content_type IS NULL OR vocabulary_bank.content_type != 'kanji' THEN 1 ELSE 0 END) as kotoba_cards")
+                ->groupBy('modules.program_pembelajaran_id')
+                ->get()
+                ->keyBy('program_pembelajaran_id');
+
+            $quizStatsByProgram = DB::table('quizzes')
+                ->join('modules', 'modules.id', '=', 'quizzes.module_id')
+                ->whereIn('modules.program_pembelajaran_id', $programIds)
+                ->selectRaw("modules.program_pembelajaran_id, SUM(CASE WHEN quizzes.type = 'grammar' THEN 1 ELSE 0 END) as grammar_lessons, SUM(CASE WHEN quizzes.type = 'dokkai' THEN 1 ELSE 0 END) as dokkai_passages")
+                ->groupBy('modules.program_pembelajaran_id')
+                ->get()
+                ->keyBy('program_pembelajaran_id');
+
+            $questionStatsByProgram = DB::table('questions')
+                ->join('quizzes', 'quizzes.id', '=', 'questions.quiz_id')
+                ->join('modules', 'modules.id', '=', 'quizzes.module_id')
+                ->whereIn('modules.program_pembelajaran_id', $programIds)
+                ->selectRaw("modules.program_pembelajaran_id, SUM(CASE WHEN quizzes.type NOT IN ('grammar', 'dokkai') THEN 1 ELSE 0 END) as moji_goi_questions, SUM(CASE WHEN quizzes.type = 'grammar' THEN 1 ELSE 0 END) as grammar_questions")
+                ->groupBy('modules.program_pembelajaran_id')
+                ->get()
+                ->keyBy('program_pembelajaran_id');
+
+            $dokkaiQuestionStatsByProgram = DB::table('dokkai_questions')
+                ->join('dokkai_passages', 'dokkai_passages.id', '=', 'dokkai_questions.dokkai_passage_id')
+                ->join('quizzes', 'quizzes.id', '=', 'dokkai_passages.quiz_id')
+                ->join('modules', 'modules.id', '=', 'quizzes.module_id')
+                ->whereIn('modules.program_pembelajaran_id', $programIds)
+                ->selectRaw('modules.program_pembelajaran_id, COUNT(dokkai_questions.id) as total')
+                ->groupBy('modules.program_pembelajaran_id')
+                ->pluck('total', 'program_pembelajaran_id');
+
+            $presentationsByProgram = DB::table('presentation_decks')
+                ->join('modules', 'modules.id', '=', 'presentation_decks.module_id')
+                ->whereIn('modules.program_pembelajaran_id', $programIds)
+                ->selectRaw('modules.program_pembelajaran_id, COUNT(presentation_decks.id) as total')
+                ->groupBy('modules.program_pembelajaran_id')
+                ->pluck('total', 'program_pembelajaran_id');
+        }
+
+        $programs = $programs->through(function ($program) use (
+            $weeksByProgram,
+            $daysStatsByProgram,
+            $cardStatsByProgram,
+            $quizStatsByProgram,
+            $questionStatsByProgram,
+            $dokkaiQuestionStatsByProgram,
+            $presentationsByProgram,
+        ) {
             $isMentor = $program->isMentor();
             $lockReason = $program->learningTypeLockReason();
+            $dayStats = $daysStatsByProgram->get($program->id);
+            $cardStats = $cardStatsByProgram->get($program->id);
+            $quizStats = $quizStatsByProgram->get($program->id);
+            $questionStats = $questionStatsByProgram->get($program->id);
 
             return [
                 ...$program->toArray(),
@@ -65,6 +147,21 @@ class AdminModulController extends Controller
                 'learning_type' => $isMentor ? 'mentor' : 'mandiri',
                 'learning_type_label' => $isMentor ? 'Kelas Mentor (Bimbingan Guru)' : 'Kelas Mandiri (Self-Paced)',
                 'kloters_count' => (int) $program->kloter_belajar_count,
+                'content_summary' => [
+                    'weeks_count' => (int) ($weeksByProgram->get($program->id) ?? 0),
+                    'published_weeks_count' => (int) $program->modules_count,
+                    'days_count' => (int) ($dayStats->days_count ?? 0),
+                    'exams_count' => (int) ($dayStats->exams_count ?? 0),
+                    'kanji_cards_count' => (int) ($cardStats->kanji_cards ?? 0),
+                    'kotoba_cards_count' => (int) ($cardStats->kotoba_cards ?? 0),
+                    'moji_goi_questions_count' => (int) ($questionStats->moji_goi_questions ?? 0),
+                    'grammar_lessons_count' => (int) ($quizStats->grammar_lessons ?? 0),
+                    'grammar_questions_count' => (int) ($questionStats->grammar_questions ?? 0),
+                    'dokkai_passages_count' => (int) ($quizStats->dokkai_passages ?? 0),
+                    'dokkai_questions_count' => (int) ($dokkaiQuestionStatsByProgram->get($program->id) ?? 0),
+                    'presentations_count' => (int) ($presentationsByProgram->get($program->id) ?? 0),
+                    'live_sessions_count' => (int) $program->live_class_sessions_count,
+                ],
             ];
         })->withQueryString();
 
@@ -137,7 +234,7 @@ class AdminModulController extends Controller
 
     public function index(Request $request)
     {
-        $focus = in_array($request->string('focus')->toString(), ['roadmap', 'flashcard', 'presentation'], true)
+        $focus = in_array($request->string('focus')->toString(), ['roadmap', 'flashcard', 'moji_goi', 'grammar', 'dokkai', 'presentation'], true)
             ? $request->string('focus')->toString()
             : 'roadmap';
 
@@ -207,7 +304,10 @@ class AdminModulController extends Controller
                         ->with('level:id,level_name'),
                     'flashcardSets' => fn ($resourceQuery) => $resourceQuery
                         ->select(['id', 'module_id', 'module_day_id', 'title', 'status'])
-                        ->withCount('flashcards'),
+                        ->withCount([
+                            'flashcards',
+                            'flashcards as kanji_cards_count' => fn ($cardQuery) => $cardQuery->whereHas('vocabulary', fn ($v) => $v->where('content_type', 'kanji')),
+                        ]),
                     'quizzes' => fn ($resourceQuery) => $resourceQuery
                         ->select(['id', 'module_id', 'module_day_id', 'type', 'passing_score', 'status'])
                         ->with([
@@ -216,7 +316,11 @@ class AdminModulController extends Controller
                                 ->select(['id', 'quiz_id', 'title', 'jlpt_level'])
                                 ->withCount('questions'),
                         ])
-                        ->withCount('questions'),
+                        ->withCount([
+                            'questions',
+                            'questions as kanji_questions_count' => fn ($qQuery) => $qQuery->where('content_type', 'kanji'),
+                            'questions as kotoba_questions_count' => fn ($qQuery) => $qQuery->where('content_type', 'kosakata'),
+                        ]),
                     'presentationDecks' => fn ($resourceQuery) => $resourceQuery
                         ->select(['id', 'module_id', 'module_day_id', 'title', 'status'])
                         ->withCount('slides'),
@@ -305,6 +409,8 @@ class AdminModulController extends Controller
                         'title' => $set->title,
                         'status' => $set->status,
                         'item_count' => $set->flashcards_count,
+                        'kanji_count' => (int) ($set->kanji_cards_count ?? 0),
+                        'kotoba_count' => max(0, (int) $set->flashcards_count - (int) ($set->kanji_cards_count ?? 0)),
                     ]),
                     'quizzes' => $day->quizzes->whereNotIn('type', ['grammar', 'dokkai'])->map(fn ($quiz) => [
                         'id' => $quiz->id,
@@ -313,6 +419,8 @@ class AdminModulController extends Controller
                         'status' => $quiz->status,
                         'passing_score' => $quiz->passing_score,
                         'item_count' => $quiz->questions_count,
+                        'kanji_questions_count' => (int) ($quiz->kanji_questions_count ?? 0),
+                        'kotoba_questions_count' => (int) ($quiz->kotoba_questions_count ?? 0),
                     ])->values(),
                     'grammar_lesson_count' => $day->quizzes->where('type', 'grammar')->count(),
                     'grammar_quizzes' => $day->quizzes->where('type', 'grammar')->map(fn ($quiz) => [

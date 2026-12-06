@@ -14,6 +14,11 @@ export default function KanjiWritingStage({
     soundEnabled,
     onToggleSound,
     backUrl,
+    preview = false,
+    onExit = null,
+    disabled = false,
+    errorMessage = '',
+    onChange,
     onJumpToBlank,
     onSkip,
     onComplete,
@@ -23,11 +28,17 @@ export default function KanjiWritingStage({
 
     return (
         <div className="flex min-h-[100dvh] flex-col items-center bg-gradient-to-br from-violet-50 via-white to-indigo-50 px-4 py-4 font-sans dark:from-gray-950 dark:via-gray-950 dark:to-slate-900 sm:py-6">
-            <Head title={isBlankPhase ? 'Uji Menulis Kanji dari Ingatan' : `Latihan Menulis ${activeChar.character}`} />
+            {!preview && <Head title={isBlankPhase ? 'Uji Menulis Kanji dari Ingatan' : `Latihan Menulis ${activeChar.character}`} />}
             <header className="mb-4 flex w-full max-w-4xl items-center gap-3">
-                <Link href={backUrl} aria-label="Kembali ke roadmap" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-600 hover:bg-white dark:text-gray-300 dark:hover:bg-gray-800">
-                    <CloseIcon />
-                </Link>
+                {onExit ? (
+                    <button type="button" onClick={onExit} aria-label="Keluar dari sesi" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-600 hover:bg-white dark:text-gray-300 dark:hover:bg-gray-800">
+                        <CloseIcon />
+                    </button>
+                ) : (
+                    <Link href={backUrl} aria-label="Kembali ke roadmap" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-600 hover:bg-white dark:text-gray-300 dark:hover:bg-gray-800">
+                        <CloseIcon />
+                    </Link>
+                )}
                 <div className="min-w-0 flex-1">
                     <p className="text-[10px] font-black uppercase tracking-[0.2em] text-violet-600 dark:text-violet-300">
                         {isBlankPhase ? 'Uji Menulis dari Ingatan' : 'Latihan Menulis Kanji'}
@@ -68,6 +79,9 @@ export default function KanjiWritingStage({
                     mode="quiz"
                     selfEvaluation
                     forcedBlankMode={isBlankPhase}
+                    disabled={disabled}
+                    errorMessage={errorMessage}
+                    onChange={onChange}
                     onJumpToBlank={handwritingMode === 'guided_then_blank' && !isBlankPhase ? onJumpToBlank : null}
                     strokeWidth={strokeWidth}
                     onStrokeWidthChange={onStrokeWidthChange}

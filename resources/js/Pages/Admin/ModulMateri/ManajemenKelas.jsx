@@ -21,6 +21,9 @@ import QuizOutlinedIcon from '@mui/icons-material/QuizOutlined';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import VideoCameraFrontIcon from '@mui/icons-material/VideoCameraFront';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import StyleOutlinedIcon from '@mui/icons-material/StyleOutlined';
+import AutoStoriesIcon from '@mui/icons-material/AutoStories';
+import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
 
 const emptyForm = {
     learning_type: 'mandiri',
@@ -57,34 +60,55 @@ function Field({ label, tooltip, hint, error, required = false, children, wide =
 
 const optionCardTones = {
     orange: {
-        card: 'hover:border-orange-300 hover:bg-orange-50 dark:hover:border-orange-800 dark:hover:bg-orange-950/20',
+        card: 'hover:border-orange-300 hover:bg-orange-50/70 dark:hover:border-orange-800 dark:hover:bg-orange-950/20',
         icon: 'bg-orange-600',
+        badge: 'bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300',
     },
     charcoal: {
         card: 'hover:border-gray-400 hover:bg-gray-50 dark:hover:border-gray-600 dark:hover:bg-gray-800',
         icon: 'bg-gray-900 dark:bg-gray-700',
+        badge: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
     },
     sky: {
-        card: 'hover:border-sky-300 hover:bg-sky-50 dark:hover:border-sky-800 dark:hover:bg-sky-950/20',
+        card: 'hover:border-sky-300 hover:bg-sky-50/70 dark:hover:border-sky-800 dark:hover:bg-sky-950/20',
         icon: 'bg-sky-600',
+        badge: 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300',
     },
     teal: {
-        card: 'hover:border-teal-300 hover:bg-teal-50 dark:hover:border-teal-800 dark:hover:bg-teal-950/20',
+        card: 'hover:border-teal-300 hover:bg-teal-50/70 dark:hover:border-teal-800 dark:hover:bg-teal-950/20',
         icon: 'bg-teal-600',
+        badge: 'bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300',
+    },
+    indigo: {
+        card: 'hover:border-indigo-300 hover:bg-indigo-50/70 dark:hover:border-indigo-800 dark:hover:bg-indigo-950/20',
+        icon: 'bg-indigo-600',
+        badge: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300',
+    },
+    violet: {
+        card: 'hover:border-violet-300 hover:bg-violet-50/70 dark:hover:border-violet-800 dark:hover:bg-violet-950/20',
+        icon: 'bg-violet-600',
+        badge: 'bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300',
     },
 };
 
-function OptionCard({ href, icon, label, description, tone = 'orange' }) {
+function OptionCard({ href, icon, label, description, badge = null, tone = 'orange' }) {
     const colors = optionCardTones[tone] || optionCardTones.orange;
-    const className = `group flex min-h-16 w-full cursor-pointer items-center justify-start rounded-lg border border-gray-200 bg-white p-3 text-left transition duration-200 dark:border-gray-700 dark:bg-gray-900 sm:p-4 ${colors.card}`;
+    const className = `group flex min-h-16 w-full cursor-pointer items-center justify-start rounded-xl border border-gray-200 bg-white p-3 text-left transition duration-200 dark:border-gray-700 dark:bg-gray-900 sm:p-3.5 ${colors.card}`;
     const content = (
         <>
             <span className={`mr-3 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-white ${colors.icon}`}>
                 {icon}
             </span>
             <span className="min-w-0 flex-1">
-                <span className="block text-sm font-black text-gray-900 dark:text-white">{label}</span>
-                <span className="mt-0.5 block text-xs font-medium leading-5 text-gray-500 dark:text-gray-400">{description}</span>
+                <span className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-sm font-black text-gray-900 dark:text-white">{label}</span>
+                    {badge && (
+                        <span className={`rounded-md px-2 py-0.5 text-[10px] font-black tracking-wide ${colors.badge}`}>
+                            {badge}
+                        </span>
+                    )}
+                </span>
+                <span className="mt-0.5 block text-xs font-medium leading-4 text-gray-500 dark:text-gray-400">{description}</span>
             </span>
             <ChevronRightIcon className="shrink-0 text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-gray-600 dark:text-gray-600" sx={{ fontSize: 20 }} />
         </>
@@ -474,120 +498,197 @@ export default function ManajemenKelas({ programs = {}, tracks = [], levels = []
             </div>
 
             <AnimatePresence>
-                {managingProgram && (
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="fixed inset-x-0 bottom-0 top-16 z-[75] flex items-stretch justify-end bg-gray-950/55 backdrop-blur-sm"
-                    onMouseDown={(event) => {
-                        if (event.target === event.currentTarget) {
-                            setManagingProgram(null);
-                        }
-                    }}
-                >
-                    <motion.section
-                        initial={{ x: '100%' }}
-                        animate={{ x: 0 }}
-                        exit={{ x: '100%' }}
-                        transition={{ type: 'tween', duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="manage-class-title"
-                        className="flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-gray-200 bg-white p-5 shadow-2xl dark:border-gray-800 dark:bg-gray-900 sm:p-6"
-                    >
-                        <div className="sticky top-0 z-10 -mx-5 -mt-5 flex items-start justify-between gap-4 border-b border-gray-100 bg-white/95 px-5 py-4 backdrop-blur dark:border-gray-800 dark:bg-gray-900/95 sm:-mx-6 sm:-mt-6 sm:px-6">
-                            <div className="min-w-0">
-                                <p className="text-xs font-black uppercase tracking-[0.2em] text-brand-700">Kelola Isi Kelas</p>
-                                <h2 id="manage-class-title" className="mt-1 truncate text-xl font-black text-gray-900 dark:text-white">
-                                    {managingProgram.title}
-                                </h2>
-                                <div className="mt-1.5 flex items-center gap-2">
-                                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${
-                                        managingProgram.is_mentor
-                                            ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                                            : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                    }`}>
-                                        {managingProgram.is_mentor ? `🎓 Kelas Mentor (${managingProgram.kloters_count || 0} Kloter)` : '📖 Belajar Mandiri (Self-Paced)'}
-                                    </span>
+                {managingProgram && (() => {
+                    const summary = managingProgram.content_summary || {};
+                    const weeksCount = Number(summary.weeks_count ?? managingProgram.modules_count ?? 0);
+                    const daysCount = Number(summary.days_count ?? 0);
+                    const examsCount = Number(summary.exams_count ?? 0);
+                    const kanjiCardsCount = Number(summary.kanji_cards_count ?? 0);
+                    const kotobaCardsCount = Number(summary.kotoba_cards_count ?? 0);
+                    const mojiGoiQuestionsCount = Number(summary.moji_goi_questions_count ?? 0);
+                    const grammarLessonsCount = Number(summary.grammar_lessons_count ?? 0);
+                    const grammarQuestionsCount = Number(summary.grammar_questions_count ?? 0);
+                    const dokkaiPassagesCount = Number(summary.dokkai_passages_count ?? 0);
+                    const dokkaiQuestionsCount = Number(summary.dokkai_questions_count ?? 0);
+                    const presentationsCount = Number(summary.presentations_count ?? 0);
+                    const liveSessionsCount = Number(summary.live_sessions_count ?? 0);
+
+                    return (
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className="fixed inset-x-0 bottom-0 top-16 z-[75] flex items-stretch justify-end bg-gray-950/55 backdrop-blur-sm"
+                            onMouseDown={(event) => {
+                                if (event.target === event.currentTarget) {
+                                    setManagingProgram(null);
+                                }
+                            }}
+                        >
+                            <motion.section
+                                initial={{ x: '100%' }}
+                                animate={{ x: 0 }}
+                                exit={{ x: '100%' }}
+                                transition={{ type: 'tween', duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="manage-class-title"
+                                className="flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-gray-200 bg-white p-5 shadow-2xl dark:border-gray-800 dark:bg-gray-900 sm:p-6"
+                            >
+                                <div className="sticky top-0 z-10 -mx-5 -mt-5 flex items-start justify-between gap-4 border-b border-gray-100 bg-white/95 px-5 py-4 backdrop-blur dark:border-gray-800 dark:bg-gray-900/95 sm:-mx-6 sm:-mt-6 sm:px-6">
+                                    <div className="min-w-0">
+                                        <p className="text-xs font-black uppercase tracking-[0.2em] text-brand-700">Kelola Isi Kelas</p>
+                                        <h2 id="manage-class-title" className="mt-1 truncate text-xl font-black text-gray-900 dark:text-white">
+                                            {managingProgram.title}
+                                        </h2>
+                                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${
+                                                managingProgram.is_mentor
+                                                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                                                    : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                            }`}>
+                                                {managingProgram.is_mentor ? `🎓 Kelas Mentor (${managingProgram.kloters_count || 0} Kloter)` : '📖 Belajar Mandiri (Self-Paced)'}
+                                            </span>
+                                            <StatusBadge status={managingProgram.status} />
+                                            {managingProgram.level?.level_name && (
+                                                <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                                                    {managingProgram.level.level_name}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setManagingProgram(null)}
+                                        aria-label="Tutup panel kelola kelas"
+                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600 transition hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                                    >
+                                        <CloseIcon sx={{ fontSize: 19 }} />
+                                    </button>
                                 </div>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setManagingProgram(null)}
-                                aria-label="Tutup panel kelola kelas"
-                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600 transition hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                            >
-                                <CloseIcon sx={{ fontSize: 19 }} />
-                            </button>
-                        </div>
 
-                        <div className="mt-6 space-y-2">
-                            <OptionCard
-                                href={route('admin.modules.index', { program_id: managingProgram.id, focus: 'roadmap' })}
-                                icon={<AccountTreeIcon sx={{ fontSize: 20 }} />}
-                                label="Roadmap Kelas"
-                                description="Susun Week, Day, urutan belajar, dan ujian."
-                                tone="orange"
-                            />
+                                <div className="mt-5 grid grid-cols-2 gap-2">
+                                    <div className="rounded-xl border border-gray-100 bg-gray-50/70 px-3 py-2 dark:border-gray-800 dark:bg-gray-950/50">
+                                        <p className="text-[10px] font-black uppercase tracking-wider text-gray-400">Roadmap</p>
+                                        <p className="mt-0.5 text-xs font-black text-gray-900 dark:text-white">
+                                            {weeksCount} Minggu · {daysCount} Hari
+                                        </p>
+                                    </div>
+                                    <div className="rounded-xl border border-teal-100 bg-teal-50/50 px-3 py-2 dark:border-teal-900/40 dark:bg-teal-950/20">
+                                        <p className="text-[10px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400">Moji-Goi</p>
+                                        <p className="mt-0.5 text-xs font-black text-gray-900 dark:text-white">
+                                            Kanji {kanjiCardsCount} · Kotoba {kotobaCardsCount}
+                                        </p>
+                                    </div>
+                                    <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 px-3 py-2 dark:border-indigo-900/40 dark:bg-indigo-950/20">
+                                        <p className="text-[10px] font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Bunpo &amp; Dokkai</p>
+                                        <p className="mt-0.5 text-xs font-black text-gray-900 dark:text-white">
+                                            {grammarLessonsCount} Bunpo · {dokkaiPassagesCount} Dokkai
+                                        </p>
+                                    </div>
+                                    <div className="rounded-xl border border-sky-100 bg-sky-50/50 px-3 py-2 dark:border-sky-900/40 dark:bg-sky-950/20">
+                                        <p className="text-[10px] font-black uppercase tracking-wider text-sky-600 dark:text-sky-400">PPT &amp; Ujian</p>
+                                        <p className="mt-0.5 text-xs font-black text-gray-900 dark:text-white">
+                                            {presentationsCount} PPT · {examsCount} Ujian
+                                        </p>
+                                    </div>
+                                </div>
 
-                            {managingProgram.is_mentor && (
-                                <OptionCard
-                                    href={route('admin.live-classes.create', { program_id: managingProgram.id })}
-                                    icon={<VideoCameraFrontIcon sx={{ fontSize: 20 }} />}
-                                    label="Ruang Kelas & Sesi Live"
-                                    description="Jadwalkan atau mulai sesi live tatap muka bersama kloter."
-                                    tone="charcoal"
-                                />
-                            )}
+                                <div className="mt-5 space-y-4">
+                                    <div className="space-y-2">
+                                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Struktur &amp; Pembelajaran</p>
+                                        <OptionCard
+                                            href={route('admin.modules.index', { program_id: managingProgram.id, focus: 'roadmap' })}
+                                            icon={<AccountTreeIcon sx={{ fontSize: 20 }} />}
+                                            label="Roadmap Kelas"
+                                            badge={`${weeksCount} Minggu · ${daysCount} Hari`}
+                                            description="Susun Week, Day, urutan belajar, dan tautan ujian evaluasi."
+                                            tone="orange"
+                                        />
 
-                            {isAdminGlobal && <OptionCard
-                                href={route('admin.modules.index', { program_id: managingProgram.id, focus: 'presentation' })}
-                                icon={<SlideshowIcon sx={{ fontSize: 20 }} />}
-                                label="Materi Presentasi"
-                                description="Kelola PPT resmi yang tampil pada materi kelas."
-                                tone="sky"
-                            />}
+                                        {managingProgram.is_mentor && (
+                                            <OptionCard
+                                                href={route('admin.live-classes.create', { program_id: managingProgram.id })}
+                                                icon={<VideoCameraFrontIcon sx={{ fontSize: 20 }} />}
+                                                label="Ruang Kelas & Sesi Live"
+                                                badge={`${managingProgram.kloters_count || 0} Kloter · ${liveSessionsCount} Sesi`}
+                                                description="Jadwalkan atau mulai sesi live tatap muka bersama kloter."
+                                                tone="charcoal"
+                                            />
+                                        )}
 
-                            <OptionCard
-                                href={route('admin.modules.index', { program_id: managingProgram.id, focus: 'flashcard' })}
-                                icon={<QuizOutlinedIcon sx={{ fontSize: 20 }} />}
-                                label="Kuis Harian & Grammar"
-                                description="Kelola kuis kosakata, kanji, flashcard, dan latihan grammar per hari."
-                                tone="teal"
-                            />
-                        </div>
+                                        {isAdminGlobal && (
+                                            <OptionCard
+                                                href={route('admin.modules.index', { program_id: managingProgram.id, focus: 'presentation' })}
+                                                icon={<SlideshowIcon sx={{ fontSize: 20 }} />}
+                                                label="Materi Presentasi"
+                                                badge={`${presentationsCount} Deck`}
+                                                description="Kelola deck PPT pembuka, sela hari, dan penutup mingguan."
+                                                tone="sky"
+                                            />
+                                        )}
+                                    </div>
 
-                        <div className="sticky bottom-0 z-10 -mx-5 -mb-5 mt-auto grid grid-cols-2 gap-3 border-t border-gray-100 bg-white/95 px-5 pb-5 pt-4 backdrop-blur dark:border-gray-800 dark:bg-gray-900/95 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    const program = managingProgram;
-                                    setManagingProgram(null);
-                                    openEdit(program);
-                                }}
-                                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-xs font-black text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
-                            >
-                                <EditOutlinedIcon sx={{ fontSize: 16 }} />
-                                Edit Info
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    const program = managingProgram;
-                                    setManagingProgram(null);
-                                    setDeleteTarget(program);
-                                }}
-                                className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-100 px-3 py-2 text-xs font-black text-brand-600 transition hover:bg-brand-50 dark:border-brand-900/40 dark:hover:bg-brand-950/20"
-                            >
-                                <DeleteOutlineIcon sx={{ fontSize: 16 }} />
-                                Hapus Kelas
-                            </button>
-                        </div>
-                    </motion.section>
-                </motion.div>
-                )}
+                                    <div className="space-y-2 border-t border-gray-100 pt-4 dark:border-gray-800">
+                                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Kuis &amp; Latihan Harian</p>
+                                        <OptionCard
+                                            href={route('admin.modules.index', { program_id: managingProgram.id, focus: 'moji_goi' })}
+                                            icon={<StyleOutlinedIcon sx={{ fontSize: 20 }} />}
+                                            label="Moji-Goi (Kanji & Kotoba)"
+                                            badge={`Kanji ${kanjiCardsCount} · Kotoba ${kotobaCardsCount} · ${mojiGoiQuestionsCount} Soal`}
+                                            description="Kelola flashcard repetisi, sesi selang-seling Kanji & Kotoba, handwriting, dan soal kuis."
+                                            tone="teal"
+                                        />
+                                        <OptionCard
+                                            href={route('admin.modules.index', { program_id: managingProgram.id, focus: 'grammar' })}
+                                            icon={<AutoStoriesIcon sx={{ fontSize: 20 }} />}
+                                            label="Kuis Grammar (Bunpo)"
+                                            badge={`${grammarLessonsCount} Lesson · ${grammarQuestionsCount} Soal`}
+                                            description="Susun pola tata bahasa, transformasi kalimat, dan susun kata per hari."
+                                            tone="indigo"
+                                        />
+                                        <OptionCard
+                                            href={route('admin.modules.index', { program_id: managingProgram.id, focus: 'dokkai' })}
+                                            icon={<ArticleOutlinedIcon sx={{ fontSize: 20 }} />}
+                                            label="Kuis Dokkai (Bacaan)"
+                                            badge={`${dokkaiPassagesCount} Wacana · ${dokkaiQuestionsCount} Soal`}
+                                            description="Kelola teks wacana bacaan JLPT beserta soal pemahaman per hari."
+                                            tone="violet"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="sticky bottom-0 z-10 -mx-5 -mb-5 mt-auto grid grid-cols-2 gap-3 border-t border-gray-100 bg-white/95 px-5 pb-5 pt-4 backdrop-blur dark:border-gray-800 dark:bg-gray-900/95 sm:-mx-6 sm:-mb-6 sm:px-6 sm:pb-6">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            const program = managingProgram;
+                                            setManagingProgram(null);
+                                            openEdit(program);
+                                        }}
+                                        className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-xs font-black text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                                    >
+                                        <EditOutlinedIcon sx={{ fontSize: 16 }} />
+                                        Edit Info
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            const program = managingProgram;
+                                            setManagingProgram(null);
+                                            setDeleteTarget(program);
+                                        }}
+                                        className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-100 px-3 py-2 text-xs font-black text-brand-600 transition hover:bg-brand-50 dark:border-brand-900/40 dark:hover:bg-brand-950/20"
+                                    >
+                                        <DeleteOutlineIcon sx={{ fontSize: 16 }} />
+                                        Hapus Kelas
+                                    </button>
+                                </div>
+                            </motion.section>
+                        </motion.div>
+                    );
+                })()}
             </AnimatePresence>
 
             {showForm && (
