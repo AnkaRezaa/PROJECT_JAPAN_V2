@@ -564,5 +564,20 @@ class AdminKosakataController extends Controller
             'example_meaning' => $vocabulary->example_meaning,
             'audio_url' => $vocabulary->audio_url,
         ]);
+
+        if (! empty($vocabulary->content_type)) {
+            \App\Models\Soal::query()
+                ->where('source_type', 'vocabulary')
+                ->where('source_id', $vocabulary->id)
+                ->update(['content_type' => $vocabulary->content_type]);
+
+            $flashcardIds = $vocabulary->flashcards()->pluck('id');
+            if ($flashcardIds->isNotEmpty()) {
+                \App\Models\Soal::query()
+                    ->where('source_type', 'flashcard')
+                    ->whereIn('source_id', $flashcardIds)
+                    ->update(['content_type' => $vocabulary->content_type]);
+            }
+        }
     }
 }

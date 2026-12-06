@@ -573,7 +573,10 @@ class HalamanController extends Controller
 
         $programs = ProgramPembelajaran::with(['level', 'modules' => fn ($query) => $query
             ->where('status', 'published')
-            ->withCount(['flashcardSets', 'quizzes'])
+            ->withCount([
+                'flashcardSets' => fn ($setQuery) => $setQuery->where('status', 'published'),
+                'quizzes' => fn ($quizQuery) => $quizQuery->where('status', 'published'),
+            ])
             ->with(['days' => fn ($dQuery) => $dQuery->where('status', 'published')->select(['id', 'module_id'])])
             ->orderBy('week_number')
             ->orderBy('id')])

@@ -37,6 +37,13 @@ class SubscriptionMiddleware
                 : Kuis::with('module.level')->find($quizParam);
 
             $module = $quiz?->module;
+        } elseif ($request->routeIs('user.moji-goi.show')) {
+            $dayParam = $request->route('moduleDay');
+            $day = $dayParam instanceof \App\Models\HariModul
+                ? $dayParam->loadMissing('module.level')
+                : \App\Models\HariModul::with('module.level')->find($dayParam);
+
+            $module = $day?->module;
         }
 
         if ($module && ! $this->aksesPremium->bolehAksesModul($user, $module)) {

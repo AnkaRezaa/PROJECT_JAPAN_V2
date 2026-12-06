@@ -18,6 +18,7 @@ class MojiGoiController extends Controller
         HariModul $moduleDay,
         string $focus,
         AksesFlashcardPenggunaService $aksesFlashcard,
+        \App\Services\ProgresRoadmapService $roadmapProgress,
         MojiGoiSessionService $mojiGoiSession
     ) {
         abort_unless(in_array($focus, ['kanji', 'kotoba'], true), 404);
@@ -35,6 +36,9 @@ class MojiGoiController extends Controller
 
         if ($sets->isNotEmpty()) {
             $aksesFlashcard->abortJikaTerkunci($user, $sets->first());
+        } else {
+            $access = $roadmapProgress->statusAksesHari($user, $moduleDay);
+            abort_unless($access['allowed'], 403, $access['message'] ?? 'Materi hari ini belum dapat diakses.');
         }
 
         $allCards = $sets->flatMap(fn (SetFlashcard $set) => $set->flashcards)->unique('id')->values();

@@ -10,6 +10,7 @@ use App\Models\Pengguna;
 use App\Models\ReviewFlashcard;
 use App\Models\SetFlashcard;
 use App\Models\Soal;
+use App\Models\UmpanBalikPembelajaran;
 use Illuminate\Support\Collection;
 
 class MojiGoiSessionService
@@ -345,6 +346,7 @@ class MojiGoiSessionService
                 'reading' => $card->reading,
                 'audio_reading_override' => $metadata['audio_reading_override'] ?? null,
                 'back_text' => $card->back_text,
+                'meaning_en' => $vocabulary?->meaning_en,
                 'hint' => $card->hint,
                 'example_sentence' => $card->example_sentence,
                 'example_reading' => $vocabulary?->example_reading,
@@ -385,6 +387,17 @@ class MojiGoiSessionService
                 ->count()
             : 0;
 
+        $attemptsRemaining = ($checkpointQuiz && $checkpointQuiz->max_attempts !== null)
+            ? max(0, (int) $checkpointQuiz->max_attempts - $attemptsUsed)
+            : null;
+        $learningFeedback = $checkpointQuiz
+            ? UmpanBalikPembelajaran::query()
+                ->where('user_id', $user->id)
+                ->where('quiz_id', $checkpointQuiz->id)
+                ->whereDate('feedback_date', today())
+                ->first(['rating', 'continue_learning'])
+            : null;
+
         $dayPayload = [
             'id' => $moduleDay->id,
             'day_number' => $moduleDay->day_number,
@@ -413,12 +426,15 @@ class MojiGoiSessionService
                 'title' => 'Kuis '.($moduleDay->title ?: ($moduleDay->module?->title ?: '')),
                 'focus' => $mappedQuizFocus,
                 'passing_score' => (int) ($checkpointQuiz->passing_score ?? 70),
+                'time_limit' => $checkpointQuiz->time_limit ? (int) $checkpointQuiz->time_limit : null,
                 'max_attempts' => $checkpointQuiz->max_attempts !== null ? (int) $checkpointQuiz->max_attempts : null,
                 'attempts_used' => $attemptsUsed,
+                'attempts_remaining' => $attemptsRemaining,
                 'explanation_display' => $checkpointQuiz->explanation_display ?: 'after_answer',
                 'shuffle_options' => (bool) ($checkpointQuiz->shuffle_options ?? true),
                 'db_question_count' => $dbQuestionCount,
             ] : null,
+            'learning_feedback' => $learningFeedback,
             'quiz_url' => $quizUrl,
             'quiz_question_count' => $dbQuestionCount,
             'back_url' => $roadmapUrl,
@@ -446,11 +462,16 @@ class MojiGoiSessionService
             'question_text' => $question->question_text,
             'highlight_text' => $question->highlight_text,
             'question_reading' => $disableNarration ? null : $question->questionReadingForStudent(),
+            'question_tts_reading' => $disableNarration
+                ? null
+                : ($link['audio_reading_override'] ?? $question->questionReadingForStudent()),
             'disable_question_narration' => $disableNarration,
+            'audio_url' => $question->audio_url,
             'options' => is_array($question->options) ? array_values($question->options) : [],
             'option_readings' => is_array($question->option_readings) ? array_values($question->option_readings) : [],
             'correct_answer' => $question->correct_answer,
             'explanation' => $question->explanation,
+            'explanation_reading' => $question->explanation_reading,
             'points' => max(1, (int) ($question->points ?? 1)),
         ];
     }

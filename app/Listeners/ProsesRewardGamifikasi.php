@@ -24,13 +24,34 @@ class ProsesRewardGamifikasi
     public function handleQuizCompleted(KuisSelesai $event)
     {
         $streakInfo = $this->streakService->updateStreak($event->user);
-        
-        $totalXp = $event->xpEarned + $streakInfo['bonus_xp'];
-        $this->xpService->awardXP($event->user, $totalXp, 'quiz', $event->quizId, 'Penyelesaian Kuis');
+        $sourceType = match ($event->focus) {
+            'kanji' => 'quiz_kanji',
+            'kosakata' => 'quiz_kosakata',
+            default => 'quiz',
+        };
+        $description = match ($event->focus) {
+            'kanji' => 'Penyelesaian Kuis Kanji',
+            'kosakata' => 'Penyelesaian Kuis Kotoba',
+            default => 'Penyelesaian Kuis',
+        };
+
+        if ($event->xpEarned > 0) {
+            $this->xpService->awardXP($event->user, $event->xpEarned, $sourceType, $event->quizId, $description);
+        }
+
+        if (($streakInfo['bonus_xp'] ?? 0) > 0) {
+            $this->xpService->awardXP(
+                $event->user,
+                (int) $streakInfo['bonus_xp'],
+                'streak',
+                null,
+                'Bonus Streak Harian'
+            );
+        }
 
         $newAchievements = $this->achievementService->evaluateAchievements($event->user, 'quiz');
 
-        if (!empty($newAchievements)) {
+        if (! empty($newAchievements)) {
             session()->flash('newAchievements', $newAchievements);
         }
     }
