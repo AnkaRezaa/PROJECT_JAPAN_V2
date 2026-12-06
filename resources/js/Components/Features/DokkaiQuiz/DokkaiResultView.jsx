@@ -24,7 +24,7 @@ export default function DokkaiResultView({
 
     return (
         <div className="mx-auto max-w-2xl w-full">
-            <div className="rounded-3xl border border-gray-200/90 bg-white p-6 sm:p-10 shadow-sm dark:border-gray-800 dark:bg-gray-900 text-center transition-all animate-in fade-in duration-300">
+            <div className="rounded-3xl border-2 border-gray-200 bg-white p-6 text-center shadow-[0_6px_0_0_#e5e7eb] transition-all animate-in fade-in duration-300 dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#1f2937] sm:p-10">
                 <div className={`mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl border transition-colors ${
                     isPassed
                         ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300'
@@ -52,7 +52,7 @@ export default function DokkaiResultView({
                 </p>
 
                 <div className="mb-8 grid grid-cols-3 gap-3 sm:gap-4 animate-in slide-in-from-bottom-2 duration-300">
-                    <div className="rounded-2xl bg-gray-50/90 p-4 dark:bg-gray-800/60 border border-gray-200/80 dark:border-gray-800">
+                    <div className="rounded-2xl border-2 border-gray-200 bg-white p-4 shadow-[0_4px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_4px_0_0_#1f2937]">
                         <div className="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1">
                             Skor Akhir
                         </div>
@@ -61,7 +61,7 @@ export default function DokkaiResultView({
                         </div>
                     </div>
 
-                    <div className="rounded-2xl bg-gray-50/90 p-4 dark:bg-gray-800/60 border border-gray-200/80 dark:border-gray-800">
+                    <div className="rounded-2xl border-2 border-gray-200 bg-white p-4 shadow-[0_4px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_4px_0_0_#1f2937]">
                         <div className="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1">
                             Akurasi
                         </div>
@@ -70,7 +70,7 @@ export default function DokkaiResultView({
                         </div>
                     </div>
 
-                    <div className="rounded-2xl bg-gray-50/90 p-4 dark:bg-gray-800/60 border border-gray-200/80 dark:border-gray-800">
+                    <div className="rounded-2xl border-2 border-gray-200 bg-white p-4 shadow-[0_4px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_4px_0_0_#1f2937]">
                         <div className="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400 mb-1">
                             {preview ? 'Penyimpanan' : 'XP Reward'}
                         </div>
@@ -84,7 +84,7 @@ export default function DokkaiResultView({
                     <button
                         type="button"
                         onClick={onReviewAnswers}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-6 py-3.5 text-xs font-bold text-white shadow-md hover:bg-emerald-700 active:scale-[0.99] transition"
+                        className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-[#58CC02] px-6 py-3 text-xs font-black uppercase tracking-wider text-white shadow-[0_5px_0_#46A302] transition hover:bg-[#61E002] active:translate-y-1 active:shadow-none sm:w-auto"
                     >
                         <span>Lihat Pembahasan & Eviden</span>
                         <ArrowForwardIcon sx={{ fontSize: 16 }} />
@@ -93,7 +93,7 @@ export default function DokkaiResultView({
                     <button
                         type="button"
                         onClick={onFinish || onProceedToGlossary}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white px-6 py-3.5 text-xs font-bold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 transition"
+                        className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-gray-200 bg-white px-6 py-3 text-xs font-black text-gray-700 shadow-[0_4px_0_0_#e5e7eb] transition hover:bg-gray-50 active:translate-y-1 active:shadow-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:shadow-[0_4px_0_0_#374151] dark:hover:bg-gray-800 sm:w-auto"
                     >
                         <CheckCircleIcon sx={{ fontSize: 16 }} className="text-emerald-600" />
                         <span>Selesai & Kembali</span>
@@ -103,10 +103,10 @@ export default function DokkaiResultView({
                         <button
                             type="button"
                             onClick={onRetry}
-                            className={`w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-2xl px-5 py-3.5 text-xs font-bold transition cursor-pointer ${
+                            className={`inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 px-5 py-3 text-xs font-black transition active:translate-y-1 active:shadow-none sm:w-auto ${
                                 !isPassed
-                                    ? 'border-2 border-amber-500 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-200 shadow-xs active:scale-[0.99]'
-                                    : 'border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                                    ? 'border-amber-300 bg-amber-100 text-amber-950 shadow-[0_4px_0_0_#f59e0b] hover:bg-amber-200 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200'
+                                    : 'border-gray-200 bg-white text-gray-700 shadow-[0_4px_0_0_#e5e7eb] hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:shadow-[0_4px_0_0_#374151]'
                             }`}
                         >
                             <ReplayIcon sx={{ fontSize: 16 }} />

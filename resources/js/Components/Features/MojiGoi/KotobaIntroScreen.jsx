@@ -4,14 +4,14 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import JapaneseSpeechButton from '@/Components/UI/JapaneseSpeechButton';
-import { QuizActionButton, QuizSurface } from '@/Components/UI/QuizUI';
+import { QuizSurface } from '@/Components/UI/QuizUI';
 
 export default function KotobaIntroScreen({ day, cards, backUrl, quizQuestionCount = 0, onStart, preview = false, onClose = null }) {
     const introTitle = day?.kotoba_intro_title || `Pengantar Kotoba — Hari ${day?.day_number}`;
     const introBody = day?.kotoba_intro_body || day?.description || 'Pelajari arti dan cara baca kosakata tema hari ini. Fokus pada pemahaman kata dan pelafalan tanpa latihan menulis kanji.';
 
     return (
-        <div className="flex min-h-[100dvh] flex-col bg-gradient-to-br from-pink-50 via-white to-rose-50 px-4 py-6 font-sans dark:from-gray-950 dark:via-gray-950 dark:to-slate-900 sm:px-7 sm:py-8">
+        <div className="flex min-h-[100dvh] flex-col bg-[#f7f9f8] px-4 py-6 font-sans dark:bg-gray-950 sm:px-7 sm:py-8">
             {!preview && <Head title={`Kotoba — Hari ${day?.day_number}`} />}
             <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col">
                 <div className="flex items-center justify-between gap-3">
@@ -24,13 +24,13 @@ export default function KotobaIntroScreen({ day, cards, backUrl, quizQuestionCou
                             <ArrowBackIcon sx={{ fontSize: 19 }} /> Kembali ke Roadmap
                         </Link>
                     )}
-                    <span className="rounded-full bg-pink-100 px-3 py-1 text-xs font-black text-pink-800 dark:bg-pink-950/60 dark:text-pink-300">
+                    <span className="rounded-full border border-pink-200 bg-pink-100 px-3 py-1 text-xs font-black text-pink-800 dark:border-pink-800 dark:bg-pink-950/60 dark:text-pink-300">
                         言葉 • Kotoba ({cards.length} Kata)
                     </span>
                 </div>
 
                 <div className="mt-6 grid flex-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-center">
-                    <QuizSurface as="section" className="p-5 sm:p-7">
+                    <QuizSurface as="section" className="rounded-3xl border-2 border-gray-200 p-5 shadow-[0_5px_0_0_#e5e7eb] dark:border-gray-800 dark:shadow-[0_5px_0_0_#1f2937] sm:p-7">
                         <p className="text-xs font-black uppercase tracking-wider text-pink-600 dark:text-pink-400">
                             Hari {day?.day_number} • {day?.title}
                         </p>
@@ -38,7 +38,7 @@ export default function KotobaIntroScreen({ day, cards, backUrl, quizQuestionCou
                         <p className="mt-3 whitespace-pre-line text-sm font-medium leading-6 text-gray-700 dark:text-gray-300">{introBody}</p>
                     </QuizSurface>
 
-                    <QuizSurface as="aside" className="p-5">
+                    <QuizSurface as="aside" className="rounded-3xl border-2 border-gray-200 p-5 shadow-[0_5px_0_0_#e5e7eb] dark:border-gray-800 dark:shadow-[0_5px_0_0_#1f2937]">
                         <div className="flex items-center gap-2 text-sm font-black text-gray-900 dark:text-white">
                             <AutoStoriesIcon className="text-pink-600 dark:text-pink-400" sx={{ fontSize: 20 }} /> Gambaran Kata Hari Ini
                         </div>
@@ -61,9 +61,13 @@ export default function KotobaIntroScreen({ day, cards, backUrl, quizQuestionCou
                 </div>
 
                 <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-end">
-                    <QuizActionButton onClick={onStart} className="flex min-h-12 w-full items-center justify-center gap-2 sm:w-auto">
+                    <button
+                        type="button"
+                        onClick={onStart}
+                        className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#58CC02] px-6 text-sm font-black uppercase tracking-wider text-white shadow-[0_5px_0_#46A302] transition hover:bg-[#61E002] active:translate-y-1 active:shadow-none sm:w-auto"
+                    >
                         Mulai Sesi Kotoba ({cards.length} Kartu{quizQuestionCount > 0 ? ` · ${quizQuestionCount} Soal` : ''}) <ArrowForwardIcon sx={{ fontSize: 19 }} />
-                    </QuizActionButton>
+                    </button>
                 </div>
             </div>
         </div>

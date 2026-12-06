@@ -84,7 +84,8 @@ function buildRecallRounds(cards, unmatchedQuestions = []) {
 
 export default function SesiMojiGoi({
     focus = 'kanji',
-    mapped_quiz_focus = null,
+    mapped_quiz_focus = undefined,
+    session_label = null,
     day,
     cards = [],
     unmatched_questions = [],
@@ -98,7 +99,11 @@ export default function SesiMojiGoi({
 }) {
     const prefersReducedMotion = useReducedMotion();
     const isKanjiSession = focus === 'kanji';
-    const effectiveQuizFocus = mapped_quiz_focus || (isKanjiSession ? 'kanji' : 'kosakata');
+    const sessionTitle = session_label || (isKanjiSession ? 'Kanji' : 'Kotoba');
+    const effectiveQuizFocus = mapped_quiz_focus === undefined
+        ? (isKanjiSession ? 'kanji' : 'kosakata')
+        : mapped_quiz_focus;
+    const hasOnlyUnmatchedQuestions = cards.length === 0 && unmatched_questions.length > 0;
     const handwritingMode = day?.handwriting_mode || 'guided_then_blank';
     const hasDbQuiz = Boolean(quiz?.id && Number(quiz?.db_question_count ?? quiz_question_count) > 0);
     const isAttemptBlocked = !preview && Boolean(quiz?.max_attempts && quiz?.attempts_remaining === 0);
@@ -108,13 +113,13 @@ export default function SesiMojiGoi({
     ), [cards, unmatched_questions]);
 
     const recallRoundsTemplate = useMemo(
-        () => (hasAnyQuizQuestions ? buildRecallRounds(cards, unmatched_questions) : []),
-        [cards, unmatched_questions, hasAnyQuizQuestions],
+        () => (hasAnyQuizQuestions && !hasOnlyUnmatchedQuestions ? buildRecallRounds(cards, unmatched_questions) : []),
+        [cards, unmatched_questions, hasAnyQuizQuestions, hasOnlyUnmatchedQuestions],
     );
     const totalMainRounds = hasAnyQuizQuestions ? 1 + recallRoundsTemplate.length : 1;
 
     const [soundEnabled, setSoundEnabled] = useQuizSoundPreference();
-    const [showIntro, setShowIntro] = useState(!isKanjiSession && cards.length > 0);
+    const [showIntro, setShowIntro] = useState(!isKanjiSession && !session_label && cards.length > 0);
 
     const [cardIndex, setCardIndex] = useState(0);
     const [knownIds, setKnownIds] = useState(() => new Set(cards.filter((c) => c.is_known).map((c) => c.id)));
@@ -124,10 +129,14 @@ export default function SesiMojiGoi({
     const [handwritingReviewError, setHandwritingReviewError] = useState('');
 
     // phase: 'card' | 'card_quiz' | 'recall_quiz' | 'completed'
-    const [phase, setPhase] = useState(cards.length === 0 ? 'completed' : 'card');
+    const [phase, setPhase] = useState(
+        hasOnlyUnmatchedQuestions ? 'recall_quiz' : (cards.length === 0 ? 'completed' : 'card'),
+    );
     const [roundNumber, setRoundNumber] = useState(1);
     const [isRetryRound, setIsRetryRound] = useState(false);
-    const [activeQuizQueue, setActiveQuizQueue] = useState([]);
+    const [activeQuizQueue, setActiveQuizQueue] = useState(
+        hasOnlyUnmatchedQuestions ? unmatched_questions : [],
+    );
     const [activeQuizIndex, setActiveQuizIndex] = useState(0);
     const [roundTransitionNotice, setRoundTransitionNotice] = useState(null);
 
@@ -167,9 +176,9 @@ export default function SesiMojiGoi({
         clearCheckpoint,
         dismissResume,
     } = useQuizCheckpoint({
-        quizType: `moji_goi_${focus}`,
-        quizId: day?.id,
-        enabled: !preview && Boolean(day?.id) && cards.length > 0 && !isAttemptBlocked,
+        quizType: effectiveQuizFocus ? `moji_goi_${focus}` : 'moji_goi_standalone',
+        quizId: day?.id || quiz?.id,
+        enabled: !preview && Boolean(day?.id || quiz?.id) && (cards.length > 0 || unmatched_questions.length > 0) && !isAttemptBlocked,
     });
 
     const isResumeModalOpen = hasCheckpoint && phase !== 'completed';
@@ -190,6 +199,15 @@ export default function SesiMojiGoi({
         if (!hasAnyQuizQuestions) {
             return totalUnique > 0 ? Math.min(100, Math.round((masteredCount / totalUnique) * 100)) : 100;
         }
+        if (hasOnlyUnmatchedQuestions) {
+            if (isRetryRound) {
+                const retryFrac = activeQuizQueue.length > 0 ? activeQuizIndex / activeQuizQueue.length : 0;
+                return Math.min(99, Math.round(90 + retryFrac * 9));
+            }
+            return activeQuizQueue.length > 0
+                ? Math.min(98, Math.round((activeQuizIndex / activeQuizQueue.length) * 100))
+                : 0;
+        }
         if (roundNumber === 1) {
             const cardFraction = totalUnique > 0 ? (cardIndex + (phase === 'card_quiz' ? 0.5 : 0)) / totalUnique : 1;
             return Math.min(95, Math.round((cardFraction / totalMainRounds) * 100));
@@ -203,10 +221,10 @@ export default function SesiMojiGoi({
             ? (activeQuizIndex / activeQuizQueue.length) / totalMainRounds
             : 0;
         return Math.min(98, Math.round((completedRoundsFrac + currentRoundFrac) * 100));
-    }, [phase, hasAnyQuizQuestions, totalUnique, masteredCount, roundNumber, cardIndex, totalMainRounds, isRetryRound, activeQuizQueue.length, activeQuizIndex]);
+    }, [phase, hasAnyQuizQuestions, hasOnlyUnmatchedQuestions, totalUnique, masteredCount, roundNumber, cardIndex, totalMainRounds, isRetryRound, activeQuizQueue.length, activeQuizIndex]);
 
     const persistCheckpointState = (overrides = {}) => {
-        if (preview || !day?.id || cards.length === 0) return;
+        if (preview || !(day?.id || quiz?.id) || (cards.length === 0 && unmatched_questions.length === 0)) return;
         saveCheckpoint({
             showIntro,
             phase,
@@ -252,11 +270,11 @@ export default function SesiMojiGoi({
     const handleRestartFromScratch = () => {
         clearCheckpoint();
         dismissResume();
-        setShowIntro(!isKanjiSession && cards.length > 0);
+        setShowIntro(!isKanjiSession && !session_label && cards.length > 0);
         setCardIndex(0);
         setRoundNumber(1);
         setIsRetryRound(false);
-        setActiveQuizQueue([]);
+        setActiveQuizQueue(hasOnlyUnmatchedQuestions ? unmatched_questions : []);
         setActiveQuizIndex(0);
         setRoundTransitionNotice(null);
         wrongInRoundRef.current = [];
@@ -270,7 +288,7 @@ export default function SesiMojiGoi({
         setFinishedByTimeout(false);
         setAttemptResult(null);
         setAttemptError('');
-        setPhase(cards.length === 0 ? 'completed' : 'card');
+        setPhase(hasOnlyUnmatchedQuestions ? 'recall_quiz' : (cards.length === 0 ? 'completed' : 'card'));
     };
 
     const resolveInitialWritingPhase = () => (handwritingMode === 'blank_only' ? 'blank' : 'guided');
@@ -333,7 +351,7 @@ export default function SesiMojiGoi({
         try {
             const response = await window.axios.post(route('user.attempts.store'), {
                 quiz_id: quiz.id,
-                focus: effectiveQuizFocus,
+                ...(effectiveQuizFocus ? { focus: effectiveQuizFocus } : {}),
                 submission_token: submissionTokenRef.current,
                 answers: answersPayload,
                 first_try_results: firstTryPayload,
@@ -342,7 +360,7 @@ export default function SesiMojiGoi({
             });
             setAttemptResult(response.data || null);
             pushAnalyticsEvent('quiz_completed', {
-                quiz_type: effectiveQuizFocus,
+                quiz_type: effectiveQuizFocus || 'standalone',
                 passed: Boolean(response.data?.passed),
             });
             if (response.data?.completed_module || response.data?.completed_day) {
@@ -708,9 +726,11 @@ export default function SesiMojiGoi({
             cancelLabel: 'Lanjutkan sesi',
             confirmLabel: 'Keluar sesi',
             details: [
-                { label: 'Sesi', value: `${isKanjiSession ? 'Kanji' : 'Kotoba'} · Hari ${day?.day_number || '-'}` },
+                { label: 'Sesi', value: day?.day_number ? `${sessionTitle} · Hari ${day.day_number}` : sessionTitle },
                 { label: 'Putaran', value: `${roundNumber}/${totalMainRounds}` },
-                { label: 'Kartu', value: `${Math.min(cardIndex + 1, totalUnique)}/${totalUnique}` },
+                totalUnique > 0
+                    ? { label: 'Kartu', value: `${Math.min(cardIndex + 1, totalUnique)}/${totalUnique}` }
+                    : { label: 'Soal', value: `${Math.min(activeQuizIndex + 1, Math.max(1, activeQuizQueue.length))}/${activeQuizQueue.length}` },
             ],
             onConfirm: () => {
                 if (onClose) {
@@ -753,14 +773,14 @@ export default function SesiMojiGoi({
 
     if (isAttemptBlocked) {
         return (
-            <div className="flex min-h-[100dvh] items-center justify-center bg-gradient-to-br from-violet-50 via-white to-pink-50 px-4 py-8 dark:from-gray-950 dark:via-gray-950 dark:to-gray-900">
+            <div className="flex min-h-[100dvh] items-center justify-center bg-[#f7f9f8] px-4 py-8 dark:bg-gray-950">
                 {!preview && <Head title="Batas Percobaan Tercapai" />}
-                <div className="max-w-md rounded-2xl border border-amber-200 bg-white p-6 text-center shadow-sm dark:border-amber-900/60 dark:bg-gray-900">
+                <div className="max-w-md rounded-3xl border-2 border-amber-200 bg-white p-6 text-center shadow-[0_6px_0_0_#fde68a] dark:border-amber-900/60 dark:bg-gray-900 dark:shadow-none">
                     <p className="mb-2 text-xl font-black text-gray-900 dark:text-white">Batas Percobaan Tercapai</p>
                     <p className="mb-6 text-sm font-medium text-gray-600 dark:text-gray-300">
                         Kamu sudah menyelesaikan {quiz.attempts_used} dari {quiz.max_attempts} percobaan maksimal untuk sesi {isKanjiSession ? 'Kanji' : 'Kotoba'} ini.
                     </p>
-                    <Link href={back_url} className="inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-6 py-3 text-sm font-black text-white shadow-sm hover:bg-emerald-700">
+                    <Link href={back_url} className="inline-flex min-h-12 items-center rounded-2xl bg-[#58CC02] px-6 py-3 text-sm font-black uppercase tracking-wider text-white shadow-[0_5px_0_#46A302] transition hover:bg-[#61E002] active:translate-y-1 active:shadow-none">
                         Kembali ke Roadmap
                     </Link>
                 </div>
@@ -800,7 +820,7 @@ export default function SesiMojiGoi({
             : (!finishedByTimeout && !hasUnmastered);
 
         return (
-            <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-violet-50 px-4 py-8 font-sans dark:from-gray-950 dark:via-gray-950 dark:to-slate-900">
+            <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[#f7f9f8] px-4 py-8 font-sans dark:bg-gray-950">
                 {!preview && <Head title={`Sesi ${isKanjiSession ? 'Kanji' : 'Kotoba'} Selesai`} />}
                 {isSuccess && !prefersReducedMotion && <Confetti width={windowSize.width} height={windowSize.height} recycle={false} numberOfPieces={160} />}
 
@@ -901,21 +921,21 @@ export default function SesiMojiGoi({
                                 <ArrowForwardIcon sx={{ fontSize: 18 }} />
                             </Link>
                         )}
-                        {totalUnique > 0 && (
+                        {(totalUnique > 0 || hasOnlyUnmatchedQuestions) && (
                             <button
                                 type="button"
                                 onClick={handleRestartFromScratch}
-                                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white px-5 text-sm font-bold text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
+                                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-gray-200 bg-white px-5 text-sm font-black text-gray-700 shadow-[0_4px_0_0_#e5e7eb] transition hover:bg-gray-50 active:translate-y-1 active:shadow-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:shadow-[0_4px_0_0_#374151] dark:hover:bg-gray-800"
                             >
                                 <ReplayIcon sx={{ fontSize: 18 }} />
-                                Ulangi Sesi {isKanjiSession ? 'Kanji' : 'Kotoba'}
+                                Ulangi Sesi {sessionTitle}
                             </button>
                         )}
                         <button
                             type="button"
                             disabled={attemptSubmitting || feedbackSubmitting}
                             onClick={() => continueAfterResult(true)}
-                            className="inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-emerald-600 px-5 text-sm font-black text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50"
+                            className="inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl bg-[#58CC02] px-5 text-sm font-black uppercase tracking-wider text-white shadow-[0_5px_0_#46A302] transition hover:bg-[#61E002] active:translate-y-1 active:shadow-none disabled:opacity-50"
                         >
                             {preview ? 'Tutup Pratinjau' : (feedbackRating && !learningFeedback ? 'Simpan Feedback & Kembali ke Roadmap' : 'Kembali ke Roadmap')}
                         </button>
@@ -952,13 +972,9 @@ export default function SesiMojiGoi({
 
     if (roundTransitionNotice) {
         return (
-            <div className={`flex min-h-[100dvh] flex-col items-center justify-center px-4 py-8 font-sans ${
-                isKanjiSession
-                    ? 'bg-gradient-to-br from-violet-50 via-white to-indigo-50 dark:from-gray-950 dark:via-gray-950 dark:to-slate-900'
-                    : 'bg-gradient-to-br from-pink-50 via-white to-rose-50 dark:from-gray-950 dark:via-gray-950 dark:to-slate-900'
-            }`}>
+            <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#f7f9f8] px-4 py-8 font-sans dark:bg-gray-950">
                 {!preview && <Head title={`${roundTransitionNotice.title} — Hari ${day?.day_number}`} />}
-                <QuizSurface className="w-full max-w-md p-6 text-center sm:p-8">
+                <QuizSurface className="w-full max-w-md rounded-3xl border-2 border-gray-200 p-6 text-center shadow-[0_6px_0_0_#e5e7eb] dark:border-gray-800 dark:shadow-[0_6px_0_0_#1f2937] sm:p-8">
                     <span className={`inline-flex rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider ${
                         isRetryRound
                             ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
@@ -980,7 +996,7 @@ export default function SesiMojiGoi({
                     <button
                         type="button"
                         onClick={() => setRoundTransitionNotice(null)}
-                        className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 text-sm font-black text-white shadow-sm transition hover:bg-emerald-700"
+                        className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#58CC02] px-5 text-sm font-black uppercase tracking-wider text-white shadow-[0_5px_0_#46A302] transition hover:bg-[#61E002] active:translate-y-1 active:shadow-none"
                     >
                         Mulai Putaran {roundNumber}
                         <ArrowForwardIcon sx={{ fontSize: 18 }} />
@@ -992,40 +1008,52 @@ export default function SesiMojiGoi({
 
     const headerRoundText = isRetryRound
         ? 'Putaran Tambahan'
-        : hasAnyQuizQuestions
-            ? `Putaran ${roundNumber}/${totalMainRounds}`
-            : `${masteredCount}/${totalUnique}`;
+        : hasOnlyUnmatchedQuestions
+            ? `Soal ${Math.min(activeQuizIndex + 1, Math.max(1, activeQuizQueue.length))}/${activeQuizQueue.length}`
+            : hasAnyQuizQuestions
+                ? `Putaran ${roundNumber}/${totalMainRounds}`
+                : `${masteredCount}/${totalUnique}`;
 
     return (
-        <div className={`flex min-h-[100dvh] flex-col items-center px-4 pb-8 pt-4 font-sans ${isKanjiSession ? 'bg-gradient-to-br from-violet-50 via-white to-indigo-50 dark:from-gray-950 dark:via-gray-950 dark:to-slate-900' : 'bg-gradient-to-br from-pink-50 via-white to-rose-50 dark:from-gray-950 dark:via-gray-950 dark:to-slate-900'}`}>
-            {!preview && <Head title={`${isKanjiSession ? 'Kanji' : 'Kotoba'} — Hari ${day?.day_number}`} />}
-            <header className="mb-4 flex w-full max-w-4xl items-center gap-3" data-tour="quiz-header">
+        <div className="flex min-h-[100dvh] flex-col items-center bg-[#f7f9f8] px-4 pb-8 pt-4 font-sans dark:bg-gray-950">
+            {!preview && <Head title={day?.day_number ? `${sessionTitle} — Hari ${day.day_number}` : sessionTitle} />}
+            <header className="mb-5 flex w-full max-w-4xl items-center gap-3" data-tour="quiz-header">
                 <button
                     type="button"
                     onClick={confirmExit}
                     aria-label="Keluar dari sesi"
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-500 hover:bg-white dark:text-gray-300 dark:hover:bg-gray-800"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-white hover:text-gray-800 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
                     <CloseIcon />
                 </button>
-                <div className="h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
+                <div className="relative h-4 min-w-0 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
                     <motion.div
-                        className="h-full rounded-full"
-                        style={{ backgroundColor: isKanjiSession ? '#7C3AED' : '#DB2777' }}
+                        className="relative h-full rounded-full bg-[#58CC02]"
                         initial={false}
-                        animate={{ width: `${progressPercent}%` }}
-                        transition={{ duration: 0.4 }}
-                    />
+                        animate={{ width: `${Math.max(4, progressPercent)}%` }}
+                        transition={{ duration: 0.4, ease: 'easeOut' }}
+                    >
+                        <div className="mx-2 mt-1 h-1 rounded-full bg-white/35" />
+                    </motion.div>
                 </div>
                 {hasTimeLimit && hasDbQuiz && (
-                    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-black shadow-xs ${
-                        secondsLeft <= 30 ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300' : 'bg-white text-gray-800 dark:bg-gray-900 dark:text-gray-200'
+                    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-xs font-black shadow-2xs ${
+                        secondsLeft <= 30 ? 'border-red-200 bg-red-100 text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300' : 'border-gray-200 bg-white text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200'
                     }`}>
                         <TimerOutlinedIcon sx={{ fontSize: 15 }} />
                         {formatTime(secondsLeft)}
                     </span>
                 )}
-                <span className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-black text-gray-800 shadow-xs dark:bg-gray-900 dark:text-gray-200">
+                <span className={`hidden shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-black uppercase tracking-wider sm:inline-flex ${
+                    effectiveQuizFocus === null
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        : isKanjiSession
+                            ? 'border-violet-200 bg-violet-100 text-violet-800 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300'
+                            : 'border-pink-200 bg-pink-100 text-pink-800 dark:border-pink-800 dark:bg-pink-950/60 dark:text-pink-300'
+                }`}>
+                    {effectiveQuizFocus === null ? 'Kuis' : isKanjiSession ? '漢字 Kanji' : '言葉 Kotoba'}
+                </span>
+                <span className="shrink-0 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-black text-gray-800 shadow-2xs dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
                     {headerRoundText}
                 </span>
                 <QuizSoundToggle enabled={soundEnabled} onToggle={() => setSoundEnabled((v) => !v)} />
@@ -1063,16 +1091,20 @@ export default function SesiMojiGoi({
                         initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                        className="w-full overflow-hidden rounded-[2rem] border-2 border-gray-100 bg-white shadow-xl dark:border-gray-800 dark:bg-gray-900"
+                        className="w-full overflow-hidden rounded-3xl border-2 border-gray-200 bg-white shadow-[0_6px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#1f2937]"
                     >
-                        <div className={`flex items-center justify-between border-b px-6 py-4 dark:border-gray-800 ${isKanjiSession ? 'bg-violet-50/80 dark:bg-violet-950/30' : 'bg-pink-50/80 dark:bg-pink-950/30'}`}>
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 bg-white px-6 py-4 dark:border-gray-800 dark:bg-gray-900">
                             <div>
-                                <p className={`text-[10px] font-black uppercase tracking-[0.2em] ${isKanjiSession ? 'text-violet-700 dark:text-violet-300' : 'text-pink-700 dark:text-pink-300'}`}>
+                                <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.18em] ${
+                                    isKanjiSession
+                                        ? 'border-violet-200 bg-violet-100 text-violet-800 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300'
+                                        : 'border-pink-200 bg-pink-100 text-pink-800 dark:border-pink-800 dark:bg-pink-950/60 dark:text-pink-300'
+                                }`}>
                                     {isKanjiSession ? '漢字 • Sesi Kanji' : '言葉 • Sesi Kotoba'}
-                                </p>
-                                <h1 className="mt-1 text-lg font-black text-gray-900 dark:text-white">Hari {day?.day_number} — {day?.title}</h1>
+                                </span>
+                                {day?.day_number && <h1 className="mt-1.5 text-lg font-black text-gray-900 dark:text-white">Hari {day.day_number} — {day.title}</h1>}
                             </div>
-                            <span className="rounded-full bg-white px-3 py-1 text-xs font-black text-gray-700 shadow-xs dark:bg-gray-900 dark:text-gray-200">
+                            <span className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-black text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
                                 Kartu {cardIndex + 1} dari {totalUnique}
                             </span>
                         </div>
@@ -1144,7 +1176,7 @@ export default function SesiMojiGoi({
                                 type="button"
                                 disabled={submitting}
                                 onClick={() => handleCardReview('learning')}
-                                className="flex min-h-[56px] items-center justify-center rounded-2xl bg-orange-500 px-4 py-3 text-sm font-black text-gray-950 shadow-[0_5px_0_#C2410C] transition hover:bg-orange-400 active:translate-y-1 active:shadow-none disabled:opacity-60 sm:text-base"
+                                className="flex min-h-[56px] items-center justify-center rounded-2xl border-2 border-amber-300 bg-amber-100 px-4 py-3 text-sm font-black text-amber-950 shadow-[0_5px_0_#f59e0b] transition hover:bg-amber-200 active:translate-y-1 active:shadow-none disabled:opacity-60 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200 dark:shadow-[0_5px_0_#b45309] sm:text-base"
                             >
                                 ? Belum Paham
                             </button>
@@ -1152,7 +1184,7 @@ export default function SesiMojiGoi({
                                 type="button"
                                 disabled={submitting}
                                 onClick={() => handleCardReview('known')}
-                                className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-black text-white shadow-[0_5px_0_#047857] transition hover:bg-emerald-500 active:translate-y-1 active:shadow-none disabled:opacity-60 sm:text-base"
+                                className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-[#58CC02] px-4 py-3 text-sm font-black uppercase tracking-wider text-white shadow-[0_5px_0_#46A302] transition hover:bg-[#61E002] active:translate-y-1 active:shadow-none disabled:opacity-60 sm:text-base"
                             >
                                 Lanjut
                                 <ArrowForwardIcon sx={{ fontSize: 18 }} />

@@ -212,7 +212,7 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
 
     if (!isWeakspotQuiz && showResumeModal && initialCheckpointData?.answers) {
         return (
-            <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors items-center justify-center p-4">
+            <div className="min-h-screen bg-[#f7f9f8] dark:bg-gray-950 text-gray-900 dark:text-gray-100 flex flex-col font-sans transition-colors items-center justify-center p-4">
                 <Head title={`Lanjutkan ${quiz?.title || 'Kuis'}`} />
                 <ResumeQuizModal
                     isOpen={true}
@@ -229,22 +229,22 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
 
     if (quiz?.has_weakspot === false || questions.length === 0) {
         return (
-            <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4">
+            <div className="min-h-screen bg-[#f7f9f8] font-sans dark:bg-gray-950 flex flex-col items-center justify-center p-4">
                 <Head title={quiz?.title || 'Kuis Titik Lemah'} />
-                <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-lg dark:border-slate-800 dark:bg-slate-900">
+                <div className="w-full max-w-md rounded-3xl border-2 border-gray-200 bg-white p-8 text-center shadow-[0_6px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#1f2937]">
                     <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
                         <CheckCircleIcon sx={{ fontSize: 36 }} />
                     </div>
-                    <h2 className="mt-4 text-xl font-black text-slate-900 dark:text-white">
+                    <h2 className="mt-4 text-xl font-black text-gray-900 dark:text-white">
                         {quiz?.title || 'Kuis Titik Lemah'}
                     </h2>
-                    <p className="mt-2 text-sm font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <p className="mt-2 text-sm font-medium text-gray-600 dark:text-gray-300 leading-relaxed">
                         {quiz?.message || 'Luar biasa! Belum ada titik lemah yang perlu dilatih. Kuis ini khusus untuk melatih kembali materi dan soal yang pernah kamu jawab salah.'}
                     </p>
                     <div className="mt-6">
                         <Link
                             href={backUrl || route('user.progress')}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 py-3 px-4 text-sm font-bold text-white shadow-md hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition"
+                            className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-[#58CC02] py-3 px-4 text-sm font-black uppercase tracking-wider text-white shadow-[0_5px_0_#46A302] hover:bg-[#61E002] active:translate-y-1 active:shadow-none transition"
                         >
                             <ArrowBackIcon sx={{ fontSize: 18 }} />
                             <span>{backUrl?.includes('beranda') ? 'Kembali ke Beranda' : 'Kembali ke Progres'}</span>
@@ -347,16 +347,16 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors">
+        <div className="min-h-screen bg-[#f7f9f8] dark:bg-gray-950 text-gray-900 dark:text-gray-100 flex flex-col font-sans transition-colors">
             <Head title={quiz?.title || 'Kuis Campuran 10 Soal'} />
 
             {/* Top Navigation Bar */}
-            <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/95 px-4 py-3">
+            <header className="sticky top-0 z-30 border-b border-gray-200/80 bg-[#f7f9f8]/95 backdrop-blur-md dark:border-gray-800/80 dark:bg-gray-950/95 px-4 py-3">
                 <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
                     <button
                         type="button"
                         onClick={handleRequestExit}
-                        className="p-2 -ml-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition"
+                        className="flex h-10 w-10 -ml-1 items-center justify-center rounded-full text-gray-500 hover:text-gray-800 hover:bg-white dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-800 transition"
                         title="Kembali"
                     >
                         <ArrowBackIcon sx={{ fontSize: 22 }} />
@@ -384,16 +384,19 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
                                 </>
                             )}
                         </div>
-                        <h1 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                        <h1 className="text-sm font-extrabold text-gray-900 dark:text-white truncate">
                             {quiz?.title || '10 Soal Campuran'}
                         </h1>
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                        <span className={`text-xs font-black px-2.5 py-1 rounded-full flex items-center gap-1 ${
+                        <span className="hidden rounded-full border border-amber-200 bg-amber-100 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300 sm:inline-flex">
+                            混合 Campuran
+                        </span>
+                        <span className={`text-xs font-black px-2.5 py-1 rounded-full flex items-center gap-1 border ${
                             quiz?.is_weakspot
-                                ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300'
-                                : 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300'
+                                ? 'border-rose-200 bg-rose-100 text-rose-800 dark:border-rose-800 dark:bg-rose-950/80 dark:text-rose-300'
+                                : 'border-amber-200 bg-amber-100 text-amber-800 dark:border-amber-800 dark:bg-amber-950/80 dark:text-amber-300'
                         }`}>
                             <FlashOnIcon sx={{ fontSize: 14 }} />
                             <span>{quiz?.is_weakspot ? '+20 XP' : '+30 XP'}</span>
@@ -401,7 +404,7 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
                     </div>
                 </div>
 
-                {/* 10-Pip Segmented Progress Bar */}
+                {/* 10-Pip Segmented Glossy Duolingo Progress Bar */}
                 {!resultData && (
                     <div className="max-w-3xl mx-auto mt-3">
                         <div className="grid grid-cols-10 gap-1.5 sm:gap-2">
@@ -417,12 +420,12 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
                                         type="button"
                                         onClick={() => setCurrentIndex(idx)}
                                         title={`Soal ${idx + 1} (${qConf.label})`}
-                                        className={`h-2 sm:h-2.5 rounded-full transition-all duration-300 relative ${
+                                        className={`h-3 rounded-full transition-all duration-300 relative overflow-hidden ${
                                             isCurrent
-                                                ? `ring-2 ring-offset-1 ring-amber-400 scale-105 ${qConf.pipDone}`
+                                                ? 'bg-[#58CC02] ring-2 ring-offset-2 ring-[#58CC02] scale-105'
                                                 : isAnswered
-                                                ? qConf.pipDone
-                                                : `bg-slate-200 dark:bg-slate-800 border ${qConf.pipBorder}`
+                                                ? 'bg-[#58CC02]'
+                                                : 'bg-gray-200 dark:bg-gray-800 border border-gray-300/70 dark:border-gray-700'
                                         }`}
                                     />
                                 );
@@ -473,14 +476,14 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
                         </div>
 
                         {/* Donut Gauge */}
-                        <div className="p-6 rounded-3xl border border-slate-200/90 bg-white dark:border-slate-800 dark:bg-slate-900 shadow-sm text-center">
+                        <div className="p-6 rounded-3xl border-2 border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900 shadow-[0_6px_0_0_#e5e7eb] dark:shadow-[0_6px_0_0_#1f2937] text-center">
                             <DonutScoreGauge
                                 score={resultData.score || 0}
                                 correctCount={resultData.correct_count || 0}
                                 totalQuestions={resultData.total_questions || 10}
                             />
 
-                            <div className="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 font-extrabold text-xs">
+                            <div className="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border-2 border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 font-extrabold text-xs">
                                 <FlashOnIcon sx={{ fontSize: 16 }} />
                                 <span>+{resultData.xp_earned || 0} XP Diperoleh</span>
                             </div>
@@ -488,7 +491,7 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
 
                         {/* Breakdown 3 Pilar */}
                         <div className="space-y-3">
-                            <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">
+                            <h3 className="text-xs font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 px-1">
                                 Rincian Perolehan per Pilar
                             </h3>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -499,7 +502,7 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
                                     return (
                                         <div
                                             key={key}
-                                            className="p-4 rounded-2xl border border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900 flex flex-col justify-between"
+                                            className="p-4 rounded-2xl border-2 border-gray-200 bg-white shadow-[0_4px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_4px_0_0_#1f2937] flex flex-col justify-between"
                                         >
                                             <div className="flex items-center justify-between mb-2">
                                                 <div className="flex items-center gap-2">
@@ -545,7 +548,7 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
                             {resultData.weakspot_category && (
                                 <Link
                                     href={typeof route !== 'undefined' && route().has('user.weakspot.show') ? route('user.weakspot.show', { category: resultData.weakspot_category }) : route('user.progress')}
-                                    className="flex-1 flex items-center justify-center gap-2 p-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-sm shadow-md hover:from-amber-600 hover:to-orange-600 active:scale-[0.98] transition"
+                                    className="flex-1 flex min-h-[50px] items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-amber-500 text-white font-black text-sm uppercase tracking-wider shadow-[0_5px_0_#d97706] hover:bg-amber-400 active:translate-y-1 active:shadow-none transition"
                                 >
                                     <span>Latih Titik Lemah ({PILLAR_CONFIG[resultData.weakspot_category]?.label || 'Kategori'})</span>
                                 </Link>
@@ -553,7 +556,7 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
 
                             <Link
                                 href={backUrl || route('user.dashboard')}
-                                className="flex-1 flex items-center justify-center gap-2 p-3.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.98] transition"
+                                className="flex-1 flex min-h-[50px] items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#58CC02] text-white font-black text-sm uppercase tracking-wider shadow-[0_5px_0_#46A302] hover:bg-[#61E002] active:translate-y-1 active:shadow-none transition"
                             >
                                 <span>{(isDashboard || quiz?.is_dashboard || backUrl?.includes('beranda')) ? 'Kembali ke Beranda' : (isWeakspot || quiz?.is_weakspot) ? 'Selesai' : 'Kembali ke Modul'}</span>
                             </Link>
@@ -561,7 +564,7 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
                             <button
                                 type="button"
                                 onClick={handleRestart}
-                                className="p-3.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center"
+                                className="min-h-[50px] px-4 py-3 rounded-2xl border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 shadow-[0_4px_0_0_#e5e7eb] dark:shadow-[0_4px_0_0_#374151] hover:bg-gray-50 dark:hover:bg-gray-800 active:translate-y-1 active:shadow-none transition flex items-center justify-center"
                                 title="Ulangi Kuis"
                             >
                                 <ReplayIcon sx={{ fontSize: 20 }} />
@@ -617,17 +620,17 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
                         )}
 
                         {/* Question Card */}
-                        <div className="p-6 sm:p-7 rounded-3xl border border-slate-200/80 bg-white dark:border-slate-800/80 dark:bg-slate-900 shadow-sm space-y-3">
+                        <div className="p-6 sm:p-7 rounded-3xl border-2 border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900 shadow-[0_5px_0_0_#e5e7eb] dark:shadow-[0_5px_0_0_#1f2937] space-y-3">
                             {currentQuestion?.show_question_reading !== false && currentQuestion?.question_reading && (
-                                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                <p className="text-xs font-semibold text-gray-500 dark:text-gray-400">
                                     {currentQuestion.question_reading}
                                 </p>
                             )}
-                            <h2 className="text-lg sm:text-xl font-black text-slate-950 dark:text-white leading-relaxed">
+                            <h2 className="text-lg sm:text-xl font-black text-gray-950 dark:text-white leading-relaxed">
                                 <HighlightedLearningText text={currentQuestion?.question_text || 'Pertanyaan tidak ditemukan'} term={currentQuestion?.highlight_text} variant="question" />
                             </h2>
                             {currentQuestion?.context && (
-                                <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+                                <p className="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400">
                                     {currentQuestion.context}
                                 </p>
                             )}
@@ -642,67 +645,71 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
                                 disabled={isSubmitting || sessionExpired || Boolean(resultData)}
                                 theme={currentCategory === 'bunpo' ? 'sky' : 'amber'}
                             />
-                        ) : (
-                            <div className="grid grid-cols-1 gap-2.5 sm:gap-3">
-                                {(currentQuestion?.options || []).map((option, idx) => {
-                                    const optionText = option.text || option;
-                                    const isSelected = userAnswers[currentQuestion?.id]?.answer === optionText;
-                                    const letter = String.fromCharCode(65 + idx); // A, B, C, D
+                        ) : (() => {
+                            const opts = currentQuestion?.options || [];
+                            const useTwoColumnOptions = opts.length > 1 && opts.length <= 4 && opts.every((o) => String(o?.text ?? o ?? '').length <= 28);
 
-                                    return (
-                                        <button
-                                            key={option.id || idx}
-                                            type="button"
-                                            onClick={() => handleSelectOption(optionText)}
-                                            disabled={isSubmitting || sessionExpired}
-                                            className={`w-full flex items-center gap-3.5 p-4 rounded-2xl border text-left font-semibold text-sm sm:text-base transition-all duration-150 active:scale-[0.99] ${
-                                                isSelected
-                                                    ? 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/40 text-amber-950 dark:text-amber-200 ring-2 ring-amber-400/50 shadow-sm'
-                                                    : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 text-slate-800 dark:text-slate-200'
-                                            }`}
-                                        >
-                                            <span className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 transition-colors ${
-                                                isSelected
-                                                    ? 'bg-amber-500 text-white'
-                                                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-                                            }`}>
-                                                {letter}
-                                            </span>
-                                            <span className="flex-1 leading-snug">{optionText}</span>
-                                            {isSelected && (
-                                                <CheckCircleIcon sx={{ fontSize: 20 }} className="text-amber-500 shrink-0" />
-                                            )}
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        )}
+                            return (
+                                <div className={`grid grid-cols-1 gap-3 ${useTwoColumnOptions ? 'sm:grid-cols-2' : ''}`}>
+                                    {opts.map((option, idx) => {
+                                        const optionText = option.text || option;
+                                        const isSelected = userAnswers[currentQuestion?.id]?.answer === optionText;
+
+                                        return (
+                                            <button
+                                                key={option.id || idx}
+                                                type="button"
+                                                onClick={() => handleSelectOption(optionText)}
+                                                disabled={isSubmitting || sessionExpired}
+                                                className={`min-h-[60px] w-full flex items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left font-black text-sm sm:text-base transition active:translate-y-1 active:shadow-none disabled:active:translate-y-0 ${
+                                                    isSelected
+                                                        ? 'border-sky-400 bg-sky-50 text-sky-950 shadow-[0_4px_0_0_#38bdf8] dark:border-sky-500 dark:bg-sky-950/50 dark:text-sky-100 dark:shadow-[0_4px_0_0_#0284c7]'
+                                                        : 'border-gray-200 bg-white text-gray-900 shadow-[0_4px_0_0_#e5e7eb] hover:border-sky-300 hover:bg-sky-50/40 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:shadow-[0_4px_0_0_#374151] dark:hover:border-sky-600'
+                                                }`}
+                                            >
+                                                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 text-xs font-black transition-colors ${
+                                                    isSelected
+                                                        ? 'border-sky-400 bg-sky-500 text-white'
+                                                        : 'border-gray-200 bg-gray-50 text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300'
+                                                }`}>
+                                                    {idx + 1}
+                                                </span>
+                                                <span className="flex-1 leading-snug font-japanese">{optionText}</span>
+                                                {isSelected && (
+                                                    <CheckCircleIcon sx={{ fontSize: 20 }} className="text-sky-500 shrink-0" />
+                                                )}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            );
+                        })()}
                     </div>
                 )}
             </main>
 
             {/* Bottom Sticky Action Dock (Saat Mengerjakan) */}
             {!resultData && (
-                <footer className="sticky bottom-0 z-30 border-t border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/95 px-4 py-3">
+                <footer className="sticky bottom-0 z-30 border-t-2 border-gray-200 bg-white/95 backdrop-blur-md dark:border-gray-800 dark:bg-gray-900/95 px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">
                     <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
                         <button
                             type="button"
                             onClick={handlePrev}
                             disabled={currentIndex === 0}
-                            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition ${
+                            className={`min-h-[46px] px-4 py-2 rounded-2xl border-2 text-xs font-black transition ${
                                 currentIndex === 0
-                                    ? 'text-slate-300 dark:text-slate-700 cursor-not-allowed'
-                                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                    ? 'border-gray-100 bg-gray-50 text-gray-300 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-700 cursor-not-allowed'
+                                    : 'border-gray-200 bg-white text-gray-700 shadow-[0_3px_0_0_#e5e7eb] hover:bg-gray-50 active:translate-y-0.5 active:shadow-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:shadow-[0_3px_0_0_#374151]'
                             }`}
                         >
                             Sebelumnya
                         </button>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2.5">
                             <button
                                 type="button"
                                 onClick={handleNext}
-                                className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition"
+                                className="px-3.5 py-2.5 rounded-xl text-xs font-black text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white transition"
                             >
                                 Lewati
                             </button>
@@ -711,7 +718,7 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
                                 type="button"
                                 onClick={handleNext}
                                 disabled={isSubmitting}
-                                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black text-xs sm:text-sm shadow-md active:scale-95 transition disabled:opacity-50"
+                                className="min-h-[48px] px-6 py-2.5 rounded-2xl bg-[#58CC02] hover:bg-[#61E002] text-white font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_5px_0_#46A302] active:translate-y-1 active:shadow-none transition disabled:opacity-50"
                             >
                                 {isSubmitting ? (
                                     'Mengirim...'

@@ -486,7 +486,7 @@ export default function DokkaiQuizRunner({
 
     if (isResumeModalOpen && initialCheckpointData) {
         return (
-            <div className="flex min-h-screen flex-col items-center justify-center p-4 bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white">
+            <div className="flex min-h-screen flex-col items-center justify-center bg-[#f7f9f8] p-4 font-sans text-gray-900 dark:bg-gray-950 dark:text-white">
                 <ResumeQuizModal
                     isOpen={true}
                     onResume={handleResumeCheckpoint}
@@ -500,9 +500,9 @@ export default function DokkaiQuizRunner({
     }
 
     return (
-        <div className="min-h-screen bg-gray-50/70 text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100 flex flex-col">
+        <div className="flex min-h-screen flex-col bg-[#f7f9f8] font-sans text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100">
             {/* Global Header Runner */}
-            <header className="sticky top-0 z-40 border-b border-gray-200/90 bg-white/95 backdrop-blur-md px-3 sm:px-5 py-2 sm:py-2.5 dark:border-gray-800 dark:bg-gray-900/95 shadow-2xs">
+            <header className="sticky top-0 z-40 border-b border-gray-200/80 bg-[#f7f9f8]/95 px-3 py-2.5 backdrop-blur-md dark:border-gray-800 dark:bg-gray-950/95 sm:px-5 sm:py-3">
                 <div className="mx-auto flex max-w-7xl 2xl:max-w-[1536px] items-center justify-between gap-3 sm:gap-4">
                     {/* Left: Close & Title */}
                     <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -520,8 +520,8 @@ export default function DokkaiQuizRunner({
                         )}
                         <div className="min-w-0">
                             <div className="flex items-center gap-1.5 sm:gap-2">
-                                <span className="font-extrabold text-sm sm:text-base tracking-tight text-gray-900 dark:text-white">
-                                    Dokkai
+                                <span className="inline-flex items-center rounded-full border border-sky-200 bg-sky-100 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
+                                    読解 Dokkai
                                 </span>
                                 {!persist && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900 dark:bg-emerald-900 dark:text-emerald-100">Pratinjau</span>}
                                 {quiz?.jlpt_level && (
@@ -625,12 +625,14 @@ export default function DokkaiQuizRunner({
                 </div>
             </header>
 
-            {/* Tactile Progress Bar (Ecosystem Standar Kuis Japanlingo) */}
-            <div className="z-30 h-1.5 w-full overflow-hidden bg-gray-200/60 dark:bg-gray-800 sm:sticky sm:top-[57px]">
+            {/* Glossy Duolingo Progress Bar */}
+            <div className="z-30 h-3 w-full overflow-hidden bg-gray-200 dark:bg-gray-800 sm:sticky sm:top-[61px]">
                 <div
-                    className="h-full bg-emerald-500 transition-all duration-500 ease-out shadow-[0_0_8px_rgba(16,185,129,0.5)]"
-                    style={{ width: `${currentProgressPercentage}%` }}
-                />
+                    className="relative h-full bg-[#58CC02] transition-all duration-500 ease-out"
+                    style={{ width: `${Math.max(4, currentProgressPercentage)}%` }}
+                >
+                    <div className="mx-2 pt-0.5 h-1 rounded-full bg-white/30" />
+                </div>
             </div>
 
             {/* Main Stage Content */}

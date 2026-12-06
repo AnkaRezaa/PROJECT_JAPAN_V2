@@ -4,7 +4,7 @@ import JapaneseReading from '@/Components/Features/Learning/JapaneseReading';
 import HighlightedLearningText from '@/Components/Features/Learning/HighlightedLearningText';
 import JapaneseSpeechButton, { isStreamableAudio } from '@/Components/UI/JapaneseSpeechButton';
 import QuizSoundToggle, { japaneseSpeechText, useQuizSoundPreference } from '@/Components/UI/QuizNarration';
-import { QuizActionButton, QuizErrorMessage, QuizOptionButton, QuizSurface } from '@/Components/UI/QuizUI';
+import { QuizErrorMessage, QuizSurface } from '@/Components/UI/QuizUI';
 import { playSoundEffect } from '@/Components/UI/SoundEffects';
 import ConfirmActionDialog, { useConfirmAction } from '@/Components/UI/ConfirmActionDialog';
 import useQuizCheckpoint from '@/Hooks/useQuizCheckpoint';
@@ -36,25 +36,30 @@ function ProgressHeader({ quiz, stageIndex, questionIndex, totalAnswered, totalQ
     const currentStage = quiz?.stages?.[stageIndex] || quiz?.stages?.[0];
 
     return (
-        <header className="shrink-0 border-b border-gray-200 bg-white px-3 py-3 shadow-xs dark:border-gray-800 dark:bg-gray-900 sm:px-6">
-            <div className="mx-auto flex max-w-4xl items-center gap-3">
+        <header className="shrink-0 bg-[#f7f9f8] px-4 py-4 dark:bg-gray-950">
+            <div className="mx-auto flex w-full max-w-4xl items-center gap-3">
                 <button
                     type="button"
                     onClick={onClose}
                     aria-label={persist ? 'Keluar dari kuis Grammar' : 'Tutup pratinjau Grammar'}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 transition fine-pointer:hover:bg-gray-100 fine-pointer:hover:text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:fine-pointer:hover:bg-gray-700 dark:fine-pointer:hover:text-white"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-white hover:text-gray-800 dark:text-gray-300 dark:hover:bg-gray-800"
                 >
-                    <CloseIcon sx={{ fontSize: 20 }} />
+                    <CloseIcon />
                 </button>
-                <div className="min-w-0 flex-1">
-                    <div className="mb-1.5 flex items-center justify-between gap-3 text-[11px] font-black text-gray-700 dark:text-gray-300">
-                        <span className="truncate">{[quiz?.pattern, currentStage?.label].filter(Boolean).join(' · ')}</span>
-                        <span>{questionIndex + 1}/{currentStage?.questions?.length ?? 0}</span>
-                    </div>
-                    <div className="h-2.5 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
-                        <div className="h-full rounded-full bg-emerald-500 transition-[width] duration-300" style={{ width: `${progress}%` }} />
+                <div className="relative h-4 min-w-0 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
+                    <div
+                        className="relative h-full rounded-full bg-[#58CC02] transition-[width] duration-300 ease-out"
+                        style={{ width: `${Math.max(4, progress)}%` }}
+                    >
+                        <div className="mx-2 mt-1 h-1 rounded-full bg-white/35" />
                     </div>
                 </div>
+                <span className="hidden shrink-0 rounded-full border border-indigo-200 bg-indigo-100 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 sm:inline-flex">
+                    文法 Grammar
+                </span>
+                <span className="shrink-0 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-black text-gray-800 shadow-2xs dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
+                    {questionIndex + 1}/{currentStage?.questions?.length ?? 0}
+                </span>
                 <QuizSoundToggle enabled={soundEnabled} onToggle={onToggleSound} />
             </div>
         </header>
@@ -140,15 +145,20 @@ function IntroScreen({ quiz, onStart, onClose }) {
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
             <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-5 sm:px-7 sm:py-8">
                 <div className="flex items-center justify-between gap-3">
-                    <button type="button" onClick={onClose} className="inline-flex h-10 items-center gap-2 rounded-xl px-2 text-sm font-extrabold text-gray-600 fine-pointer:hover:bg-gray-100 fine-pointer:hover:text-gray-900 dark:text-gray-400 dark:fine-pointer:hover:bg-gray-800 dark:fine-pointer:hover:text-white">
+                    <button type="button" onClick={onClose} className="inline-flex h-10 items-center gap-2 rounded-xl px-2 text-sm font-extrabold text-gray-600 hover:bg-white hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800">
                         <ArrowBackIcon sx={{ fontSize: 19 }} /> Kembali
                     </button>
-                    {quiz?.level && <span className="rounded-full bg-violet-100 px-3 py-1.5 text-[11px] font-black uppercase text-violet-800 dark:bg-violet-950/60 dark:text-violet-300">{quiz.level}</span>}
+                    <div className="flex items-center gap-2">
+                        <span className="rounded-full border border-indigo-200 bg-indigo-100 px-3 py-1 text-xs font-black text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+                            文法 • Grammar
+                        </span>
+                        {quiz?.level && <span className="rounded-full border border-gray-200 bg-white px-3 py-1 text-[11px] font-black uppercase text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">{quiz.level}</span>}
+                    </div>
                 </div>
 
                 <div className="mt-6 grid flex-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-center">
-                    <QuizSurface as="section" className="p-5 sm:p-6">
-                        {quiz?.pattern && <><p className="text-xs font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Pola hari ini</p><h1 lang="ja" className="mt-2 text-3xl font-black font-japanese tracking-normal text-gray-950 dark:text-white sm:text-4xl">{quiz.pattern}</h1></>}
+                    <QuizSurface as="section" className="rounded-3xl border-2 border-gray-200 p-5 shadow-[0_5px_0_0_#e5e7eb] dark:border-gray-800 dark:shadow-[0_5px_0_0_#1f2937] sm:p-7">
+                        {quiz?.pattern && <><p className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Pola hari ini</p><h1 lang="ja" className="mt-2 text-3xl font-black font-japanese tracking-normal text-gray-950 dark:text-white sm:text-4xl">{quiz.pattern}</h1></>}
                         {quiz?.title && <h2 className="mt-2 text-lg font-black text-gray-800 dark:text-gray-100">{quiz.title}</h2>}
                         {quiz?.intro?.explanation && (
                             <p className="mt-2 max-w-xl text-sm font-medium leading-6 text-gray-600 dark:text-gray-300">{quiz.intro.explanation}</p>
@@ -157,17 +167,17 @@ function IntroScreen({ quiz, onStart, onClose }) {
                         <GrammarFormulaDisplay formula={quiz?.intro?.formula} meaning={quiz?.intro?.meaning} />
                     </QuizSurface>
 
-                    <QuizSurface as="aside" className="p-5">
+                    <QuizSurface as="aside" className="rounded-3xl border-2 border-gray-200 p-5 shadow-[0_5px_0_0_#e5e7eb] dark:border-gray-800 dark:shadow-[0_5px_0_0_#1f2937]">
                         <div className="flex items-center gap-2 text-sm font-black text-gray-900 dark:text-white">
-                            <AutoStoriesIcon className="text-emerald-600 dark:text-emerald-400" sx={{ fontSize: 20 }} /> Contoh Kalimat
+                            <AutoStoriesIcon className="text-indigo-600 dark:text-indigo-400" sx={{ fontSize: 20 }} /> Contoh Kalimat
                         </div>
                         <div className="mt-3 space-y-2.5 max-h-80 overflow-y-auto pr-1">
                             {examples.length > 0 ? (
                                 examples.map((example, idx) => (
-                                    <div key={idx} className="flex items-start justify-between gap-2 rounded-xl border border-gray-100 bg-gray-50/80 p-3 dark:border-gray-800 dark:bg-gray-800/60">
+                                    <div key={idx} className="flex items-start justify-between gap-2 rounded-xl border border-gray-200/80 bg-gray-50/80 p-3 dark:border-gray-800 dark:bg-gray-800/60">
                                         <JapaneseReading {...example} className="text-sm font-extrabold leading-6 text-gray-900 dark:text-white" />
                                         {(example.reading || example.japanese) && (
-                                            <JapaneseSpeechButton text={example.reading || example.japanese} size="small" className="mt-0.5 shrink-0 text-gray-400 fine-pointer:hover:text-emerald-600 dark:fine-pointer:hover:text-emerald-400" />
+                                            <JapaneseSpeechButton text={example.reading || example.japanese} size="small" className="mt-0.5 shrink-0 text-gray-400 fine-pointer:hover:text-indigo-600 dark:fine-pointer:hover:text-indigo-400" />
                                         )}
                                     </div>
                                 ))
@@ -179,12 +189,13 @@ function IntroScreen({ quiz, onStart, onClose }) {
                 </div>
 
                 <div className="mt-6 flex justify-end">
-                    <QuizActionButton
+                    <button
+                        type="button"
                         onClick={onStart}
-                        className="flex min-h-12 w-full items-center gap-2 sm:w-auto"
+                        className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#58CC02] px-6 text-sm font-black uppercase tracking-wider text-white shadow-[0_5px_0_#46A302] transition hover:bg-[#61E002] active:translate-y-1 active:shadow-none sm:w-auto"
                     >
                         Mulai Lesson <ArrowForwardIcon sx={{ fontSize: 19 }} />
-                    </QuizActionButton>
+                    </button>
                 </div>
             </div>
         </div>
@@ -192,33 +203,46 @@ function IntroScreen({ quiz, onStart, onClose }) {
 }
 
 function ChoiceQuestion({ question, answer, feedback, disabled, onAnswer }) {
+    const useTwoColumnOptions = Array.isArray(question?.choices)
+        && question.choices.length > 1
+        && question.choices.length <= 4
+        && question.choices.every((c) => String(c || '').length <= 28);
+
     return (
-        <div className="grid gap-2.5">
+        <div className={`grid grid-cols-1 gap-3 ${useTwoColumnOptions ? 'sm:grid-cols-2' : ''}`}>
             {question.choices.map((choice, index) => {
                 const isSelected = answer === choice;
+                const isCorrect = isSelected && feedback?.correct === true;
                 const isWrong = isSelected && feedback?.correct === false;
-                const optionState = !isSelected ? 'idle' : !feedback ? 'selected' : isWrong ? 'wrong' : 'correct';
-                const letter = String.fromCharCode(65 + index);
+
+                let stateClass = 'border-gray-200 bg-white text-gray-900 shadow-[0_4px_0_0_#e5e7eb] hover:border-sky-300 hover:bg-sky-50/40 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:shadow-[0_4px_0_0_#374151] dark:hover:border-sky-600';
+                let badgeClass = 'border-gray-200 bg-gray-50 text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300';
+
+                if (isCorrect) {
+                    stateClass = 'border-green-500 bg-green-100 text-green-950 shadow-[0_4px_0_0_#22c55e] dark:border-green-500 dark:bg-green-950/60 dark:text-green-100 dark:shadow-[0_4px_0_0_#166534]';
+                    badgeClass = 'border-green-500 bg-green-600 text-white';
+                } else if (isWrong) {
+                    stateClass = 'border-red-500 bg-red-100 text-red-950 shadow-[0_4px_0_0_#ef4444] dark:border-red-500 dark:bg-red-950/60 dark:text-red-100 dark:shadow-[0_4px_0_0_#991b1b]';
+                    badgeClass = 'border-red-500 bg-red-600 text-white';
+                } else if (isSelected) {
+                    stateClass = 'border-sky-400 bg-sky-50 text-sky-950 shadow-[0_4px_0_0_#38bdf8] dark:border-sky-500 dark:bg-sky-950/50 dark:text-sky-100 dark:shadow-[0_4px_0_0_#0284c7]';
+                    badgeClass = 'border-sky-400 bg-sky-500 text-white';
+                }
+
                 return (
-                    <QuizOptionButton
+                    <button
                         key={index}
-                        state={optionState}
+                        type="button"
                         disabled={disabled}
                         aria-pressed={isSelected}
                         onClick={() => onAnswer(choice)}
-                        className="flex items-center gap-3 text-left text-sm max-sm:min-h-12 max-sm:rounded-xl max-sm:px-3 max-sm:py-2"
+                        className={`flex min-h-[60px] w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition active:translate-y-1 active:shadow-none disabled:active:translate-y-0 ${stateClass}`}
                     >
-                        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs font-black transition ${
-                            isWrong
-                                ? 'border-rose-700 bg-rose-700 !text-white shadow-sm'
-                                : isSelected
-                                ? 'border-emerald-700 bg-emerald-700 !text-white shadow-sm'
-                                : 'border-gray-300 bg-gray-100 text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300'
-                        }`}>
-                            {letter}
+                        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 text-xs font-black ${badgeClass}`}>
+                            {index + 1}
                         </span>
-                        <JapaneseReading japanese={choice} reading={question.choices_reading?.[index]} className="min-w-0 [overflow-wrap:anywhere] leading-6 font-japanese font-bold" />
-                    </QuizOptionButton>
+                        <JapaneseReading japanese={choice} reading={question.choices_reading?.[index]} className="min-w-0 [overflow-wrap:anywhere] leading-6 font-japanese font-black" />
+                    </button>
                 );
             })}
         </div>
@@ -317,26 +341,22 @@ function QuestionScreen({ stage, question, answer, feedback, onAnswer, onCheck, 
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -16 }}
                     transition={{ duration: 0.2, ease: 'easeOut' }}
-                    className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col px-3 py-3 max-sm:overflow-y-auto max-sm:overscroll-contain sm:px-6 sm:py-5"
+                    className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col px-4 py-4 max-sm:overflow-y-auto max-sm:overscroll-contain sm:px-6 sm:py-6"
                 >
-                    <div className={`mb-2 inline-flex w-fit shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-black uppercase sm:mb-4 ${meta.soft} ${meta.text}`}>
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full text-gray-950" style={{ backgroundColor: meta.color }}>{meta.short}</span>
-                        {stage?.label}
-                    </div>
-                    {stage?.instruction && <h1 className="[overflow-wrap:anywhere] text-lg font-black leading-snug text-gray-950 dark:text-white sm:text-2xl sm:leading-7">{stage.instruction}</h1>}
-                    <p className="mt-1 [overflow-wrap:anywhere] text-sm font-medium text-gray-600 dark:text-gray-400"><HighlightedLearningText text={question.prompt} term={question.highlight_text} variant="question" /></p>
+                    {stage?.instruction && <h1 className="[overflow-wrap:anywhere] text-center text-xl font-black leading-snug text-gray-950 dark:text-white sm:text-2xl sm:leading-8">{stage.instruction}</h1>}
+                    <p className="mt-1.5 text-center [overflow-wrap:anywhere] text-sm font-semibold text-gray-600 dark:text-gray-400 sm:text-base"><HighlightedLearningText text={question.prompt} term={question.highlight_text} variant="question" /></p>
 
                     {(question.japanese || question.context) && (
-                        <QuizSurface className="my-2 p-3 text-center max-sm:rounded-xl sm:my-4 sm:p-5">
+                        <QuizSurface className="my-4 rounded-3xl border-2 border-gray-200 p-4 text-center shadow-[0_5px_0_0_#e5e7eb] dark:border-gray-800 dark:shadow-[0_5px_0_0_#1f2937] sm:my-5 sm:p-5">
                             {question.japanese ? (
-                                <div className="flex items-center justify-center gap-2">
+                                <div className="flex items-center justify-center gap-2.5">
                                     <JapaneseReading
                                         japanese={question.japanese}
                                         reading={question.reading}
                                         translation={question.translation}
                                         className="min-w-0 items-center [overflow-wrap:anywhere] text-xl font-black font-japanese text-gray-950 dark:text-white sm:text-2xl"
                                     />
-                                    <JapaneseSpeechButton text={question.reading || question.japanese} audioUrl={narrationAudioUrl} playbackKey={narrationKey} size="small" className="shrink-0 text-gray-400 fine-pointer:hover:text-emerald-600 dark:fine-pointer:hover:text-emerald-400" />
+                                    <JapaneseSpeechButton text={question.reading || question.japanese} audioUrl={narrationAudioUrl} playbackKey={narrationKey} size="small" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-gray-200 bg-white text-sky-600 shadow-[0_3px_0_0_#e5e7eb] hover:border-sky-300 active:translate-y-0.5 active:shadow-none dark:border-gray-700 dark:bg-gray-900 dark:text-sky-400" />
                                 </div>
                             ) : (
                                 <>
@@ -349,7 +369,7 @@ function QuestionScreen({ stage, question, answer, feedback, onAnswer, onCheck, 
                         </QuizSurface>
                     )}
 
-                    <div className="pb-3">
+                    <div className="pb-4 pt-1">
                         {question.type === 'sentence_builder' ? (
                             <SentenceBuilderQuestion question={question} selectedIds={answer} disabled={Boolean(feedback) || processing} onChange={onAnswer} />
                         ) : (
@@ -359,49 +379,60 @@ function QuestionScreen({ stage, question, answer, feedback, onAnswer, onCheck, 
                 </motion.main>
             </AnimatePresence>
 
-            <footer className={`shrink-0 border-t px-3 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] sm:sticky sm:bottom-0 sm:px-6 sm:py-3 ${
+            <footer className={`shrink-0 border-t-2 px-4 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:sticky sm:bottom-0 sm:px-6 sm:py-4 ${
                 feedback?.correct
-                    ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-900/60 dark:bg-emerald-950'
+                    ? 'border-green-300 bg-green-100 dark:border-green-800 dark:bg-green-950'
                     : feedback
-                        ? 'border-rose-200 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950'
-                        : 'border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950'
+                        ? 'border-red-300 bg-red-100 dark:border-red-800 dark:bg-red-950'
+                        : 'border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900'
             }`}>
-                <div className="mx-auto flex max-w-2xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                <div className="mx-auto flex max-w-4xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
                     {feedback ? (
-                        <div className="min-w-0 flex-1 [overflow-wrap:anywhere] max-sm:max-h-[24dvh] max-sm:overflow-y-auto max-sm:overscroll-contain" aria-live="polite">
-                            <p className={`flex items-center gap-2 text-sm font-black ${feedback.correct ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-800 dark:text-rose-300'}`}>
-                                {feedback.correct ? <CheckCircleIcon sx={{ fontSize: 20 }} /> : <LightbulbOutlinedIcon sx={{ fontSize: 20 }} />}
-                                {feedback.correct ? 'Benar!' : 'Belum tepat'}
-                            </p>
-                            {!persist && targetSentence && (
-                                <div className="my-1.5 flex items-center justify-between gap-2 rounded-xl border border-gray-200/80 bg-white p-3 shadow-xs dark:border-gray-800 dark:bg-black/30">
-                                    <div className="min-w-0">
-                                        <p lang="ja" className="text-sm font-black font-japanese text-gray-900 dark:text-white">
-                                            {targetSentence}
-                                        </p>
-                                        {targetTranslation && (
-                                            <p className="text-xs font-medium text-gray-600 dark:text-gray-300">
-                                                {targetTranslation}
+                        <div className="flex min-w-0 flex-1 items-start gap-3 [overflow-wrap:anywhere] max-sm:max-h-[24dvh] max-sm:overflow-y-auto max-sm:overscroll-contain" aria-live="polite">
+                            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-xs dark:bg-gray-900 ${
+                                feedback.correct ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
+                            }`}>
+                                {feedback.correct ? <CheckCircleIcon sx={{ fontSize: 28 }} /> : <LightbulbOutlinedIcon sx={{ fontSize: 26 }} />}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                                <p className={`text-base font-black sm:text-lg ${feedback.correct ? 'text-green-900 dark:text-green-100' : 'text-red-900 dark:text-red-100'}`}>
+                                    {feedback.correct ? 'Benar!' : 'Belum tepat'}
+                                </p>
+                                {!persist && targetSentence && (
+                                    <div className="my-1.5 flex items-center justify-between gap-2 rounded-xl border border-current/15 bg-white/90 p-2.5 shadow-2xs dark:bg-black/30">
+                                        <div className="min-w-0">
+                                            <p lang="ja" className="text-sm font-black font-japanese text-gray-900 dark:text-white">
+                                                {targetSentence}
                                             </p>
-                                        )}
+                                            {targetTranslation && (
+                                                <p className="text-xs font-medium text-gray-600 dark:text-gray-300">
+                                                    {targetTranslation}
+                                                </p>
+                                            )}
+                                        </div>
+                                        <JapaneseSpeechButton text={targetSentence} size="small" className="shrink-0 text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400" />
                                     </div>
-                                    <JapaneseSpeechButton text={targetSentence} size="small" className="shrink-0 text-gray-400 fine-pointer:hover:text-emerald-600 dark:fine-pointer:hover:text-emerald-400" />
-                                </div>
-                            )}
-                            {(feedback?.explanation || question.explanation) && (
-                                <p className="mt-1 text-xs font-semibold leading-5 text-gray-600 dark:text-gray-300">{feedback?.explanation || question.explanation}</p>
-                            )}
+                                )}
+                                {(feedback?.explanation || question.explanation) && (
+                                    <p className={`mt-1 text-xs font-bold leading-5 sm:text-sm ${feedback.correct ? 'text-green-800 dark:text-green-200' : 'text-red-800 dark:text-red-200'}`}>{feedback?.explanation || question.explanation}</p>
+                                )}
+                            </div>
                         </div>
                     ) : (
                         <p className="hidden text-xs font-bold text-gray-500 dark:text-gray-400 sm:block">Pilih atau susun jawaban, lalu periksa hasilnya.</p>
                     )}
-                    <QuizActionButton
+                    <button
+                        type="button"
                         disabled={processing || (!feedback && !canCheck)}
                         onClick={feedback ? onContinue : onCheck}
-                        className="shrink-0 max-sm:bg-emerald-700 max-sm:text-white max-sm:fine-pointer:hover:bg-emerald-800"
+                        className={`flex min-h-[52px] w-full shrink-0 items-center justify-center rounded-2xl px-6 text-sm font-black uppercase tracking-wider text-white transition active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 disabled:shadow-none dark:disabled:bg-gray-800 dark:disabled:text-gray-500 sm:w-auto sm:min-w-[180px] ${
+                            feedback && !feedback.correct
+                                ? 'bg-red-500 shadow-[0_5px_0_#b91c1c] hover:bg-red-400'
+                                : 'bg-[#58CC02] shadow-[0_5px_0_#46A302] hover:bg-[#61E002]'
+                        }`}
                     >
                         {processing ? 'Memproses...' : feedback ? (feedback.correct ? 'Lanjut' : 'Coba Lagi') : 'Periksa'}
-                    </QuizActionButton>
+                    </button>
                 </div>
             </footer>
         </div>
@@ -438,7 +469,7 @@ function ResultScreen({ quiz, result, correctQuestionIds, onRestart, onClose, pe
                         ['Benar', result.correct],
                         ...(persist ? [['XP diperoleh', `+${result.xp}`]] : []),
                     ].map(([label, value]) => (
-                        <div key={label} className="rounded-2xl border border-gray-200 bg-white p-3 shadow-xs dark:border-gray-800 dark:bg-gray-900 sm:p-4">
+                        <div key={label} className="rounded-2xl border-2 border-gray-200 bg-white p-3 shadow-[0_4px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_4px_0_0_#1f2937] sm:p-4">
                             <p className="text-xl font-black text-gray-900 dark:text-white sm:text-2xl">{value}</p>
                             <p className="mt-1 text-[10px] font-black uppercase tracking-wider text-gray-500 dark:text-gray-400">{label}</p>
                         </div>
@@ -497,13 +528,19 @@ function ResultScreen({ quiz, result, correctQuestionIds, onRestart, onClose, pe
                 </div>
 
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                    {continuation?.status === 'error' && <QuizActionButton onClick={onRetryNext} className="min-h-12">Coba lagi</QuizActionButton>}
-                    {!continuation && <button type="button" onClick={onRestart} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-5 text-sm font-black text-gray-700 transition fine-pointer:hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:fine-pointer:hover:bg-gray-800">
-                        <RefreshIcon sx={{ fontSize: 19 }} /> Ulangi Lesson
-                    </button>}
-                    <QuizActionButton onClick={onClose} className="min-h-12">
+                    {continuation?.status === 'error' && (
+                        <button type="button" onClick={onRetryNext} className="flex min-h-[52px] items-center justify-center rounded-2xl bg-[#58CC02] px-5 text-sm font-black uppercase tracking-wider text-white shadow-[0_5px_0_#46A302] transition hover:bg-[#61E002] active:translate-y-1 active:shadow-none">
+                            Coba lagi
+                        </button>
+                    )}
+                    {!continuation && (
+                        <button type="button" onClick={onRestart} className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border-2 border-gray-200 bg-white px-5 text-sm font-black text-gray-700 shadow-[0_4px_0_0_#e5e7eb] transition hover:bg-gray-50 active:translate-y-1 active:shadow-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:shadow-[0_4px_0_0_#374151] dark:hover:bg-gray-800">
+                            <RefreshIcon sx={{ fontSize: 19 }} /> Ulangi Lesson
+                        </button>
+                    )}
+                    <button type="button" onClick={onClose} className="flex min-h-[52px] items-center justify-center rounded-2xl bg-[#58CC02] px-5 text-sm font-black uppercase tracking-wider text-white shadow-[0_5px_0_#46A302] transition hover:bg-[#61E002] active:translate-y-1 active:shadow-none">
                         {sequenceProgress ? 'Kembali ke Hari' : persist ? 'Kembali ke Roadmap' : 'Tutup Pratinjau'}
-                    </QuizActionButton>
+                    </button>
                 </div>
             </div>
         </div>
@@ -779,22 +816,22 @@ export default function GrammarQuizRunner({ quiz, onClose, persist = false, hasH
 
     if (totalQuestions === 0) {
         return (
-            <div className="flex h-full min-h-0 flex-col items-center justify-center bg-[#f7faf8] px-4 text-center dark:bg-gray-950">
+            <div className="flex h-full min-h-0 flex-col items-center justify-center bg-[#f7f9f8] px-4 text-center font-sans dark:bg-gray-950">
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
                     <AutoStoriesIcon sx={{ fontSize: 32 }} />
                 </div>
                 <h2 className="mt-4 text-lg font-black text-gray-950 dark:text-white">{persist ? 'Kuis Belum Tersedia' : 'Belum Ada Soal pada Draf'}</h2>
                 <p className="mt-1 max-w-sm text-xs font-medium text-gray-500 dark:text-gray-400">{persist ? 'Soal untuk kuis ini belum tersedia.' : 'Draf lesson ini belum memiliki butir soal. Silakan tambahkan soal manual atau generate otomatis terlebih dahulu di builder.'}</p>
-                <QuizActionButton onClick={onClose} className="mt-5 flex items-center gap-2 text-xs">
+                <button type="button" onClick={onClose} className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[#58CC02] px-5 text-xs font-black uppercase tracking-wider text-white shadow-[0_4px_0_#46A302] transition hover:bg-[#61E002] active:translate-y-1 active:shadow-none">
                     <ArrowBackIcon sx={{ fontSize: 16 }} /> {persist ? 'Kembali ke Roadmap' : 'Kembali ke Builder'}
-                </QuizActionButton>
+                </button>
             </div>
         );
     }
 
     if (isResumeModalOpen && initialCheckpointData) {
         return (
-            <div className="flex h-full min-h-0 flex-1 flex-col items-center justify-center p-4 bg-[#f5f8f6] dark:bg-gray-950 text-gray-900 dark:text-white">
+            <div className="flex h-full min-h-0 flex-1 flex-col items-center justify-center bg-[#f7f9f8] p-4 font-sans text-gray-900 dark:bg-gray-950 dark:text-white">
                 <ResumeQuizModal
                     isOpen={true}
                     onResume={handleResumeCheckpoint}
@@ -808,7 +845,7 @@ export default function GrammarQuizRunner({ quiz, onClose, persist = false, hasH
     }
 
     return (
-        <div className="flex h-full min-h-0 flex-col bg-[#f7faf8] text-gray-900 dark:bg-gray-950 dark:text-white">
+        <div className="flex h-full min-h-0 flex-col bg-[#f7f9f8] font-sans text-gray-900 dark:bg-gray-950 dark:text-white">
             {screen === 'intro' ? (
                 <IntroScreen quiz={quiz} onStart={startLesson} onClose={handleRequestExit} />
             ) : screen === 'result' ? (

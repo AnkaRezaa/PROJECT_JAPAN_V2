@@ -223,7 +223,7 @@ export default function DokkaiQuizView({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
                 {/* LEFT COLUMN: Sticky Reading Passage on Laptops & Desktops (lg:) */}
                 <div className="hidden lg:block lg:col-span-5 2xl:col-span-5 lg:sticky lg:top-20">
-                    <div className="rounded-3xl border border-gray-200/90 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900 max-h-[calc(100vh-7rem)] overflow-y-auto">
+                    <div className="rounded-3xl border-2 border-gray-200 bg-white p-5 shadow-[0_5px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_5px_0_0_#1f2937] max-h-[calc(100vh-7rem)] overflow-y-auto">
                         <div className="flex items-center justify-between pb-3 mb-3 border-b border-gray-100 dark:border-gray-800">
                             <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                                 <AutoStoriesIcon sx={{ fontSize: 16 }} />
@@ -252,7 +252,7 @@ export default function DokkaiQuizView({
                 {/* RIGHT COLUMN: Interactive Question Card (Full width on < lg, 7 cols on lg:) */}
                 <div className="flex w-full min-w-0 flex-col gap-2.5 lg:col-span-7 lg:gap-3.5">
                     {/* Navigation Bar / Question Selector */}
-                    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200/90 bg-white px-2.5 py-2 shadow-sm dark:border-gray-800 dark:bg-gray-900 lg:gap-2.5 lg:rounded-2xl lg:p-3">
+                    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-gray-200 bg-white px-3 py-2.5 shadow-[0_4px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_4px_0_0_#1f2937] lg:gap-2.5 lg:rounded-3xl lg:p-3.5">
                         <div className="flex min-w-0 max-w-full items-center gap-2 max-lg:basis-full">
                             <span className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider shrink-0">
                                 Soal:
@@ -308,7 +308,7 @@ export default function DokkaiQuizView({
                                     type="button"
                                     onClick={handleSubmitClick}
                                     disabled={isSubmitting || answersLocked}
-                                    className="hidden items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 active:scale-95 disabled:opacity-50 lg:inline-flex"
+                                    className="hidden items-center gap-1 rounded-xl bg-[#58CC02] px-3.5 py-1.5 text-xs font-black uppercase tracking-wider text-white shadow-[0_3px_0_#46A302] transition hover:bg-[#61E002] active:translate-y-0.5 active:shadow-none disabled:opacity-50 lg:inline-flex"
                                 >
                                     <CheckCircleIcon sx={{ fontSize: 13 }} />
                                     <span>{isSubmitting ? 'Mengirim...' : 'Kumpulkan'}</span>
@@ -319,7 +319,7 @@ export default function DokkaiQuizView({
 
                     {/* Active Question Canvas Card */}
                     {currentQuestion && (
-                        <div className="flex min-w-0 flex-col rounded-xl border border-gray-200/90 bg-white p-3 shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:rounded-3xl sm:p-5 lg:p-6">
+                        <div className="flex min-w-0 flex-col rounded-3xl border-2 border-gray-200 bg-white p-4 shadow-[0_6px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#1f2937] sm:p-5 lg:p-6">
                             {/* Question Header */}
                             <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-gray-100 pb-2 dark:border-gray-800 sm:mb-3 sm:pb-2.5">
                                 <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -366,9 +366,10 @@ export default function DokkaiQuizView({
                                 </p>
                             )}
 
-                            {/* Tactile 3D Duolingo-style Options: 2 Columns on sm/laptop */}
-                            <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-4">
-                                {(currentQuestion.options || []).map((opt) => {
+                            {/* Tactile 3D Duolingo-style Options */}
+                            <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                {(currentQuestion.options || []).map((option, optIdx) => {
+                                    const opt = option;
                                     const isSelected = selectedAnswers[currentQuestion.id] === opt.option_label;
 
                                     return (
@@ -378,27 +379,27 @@ export default function DokkaiQuizView({
                                             onClick={() => onSelectAnswer(currentQuestion.id, opt.option_label)}
                                             disabled={answersDisabled}
                                             aria-pressed={isSelected}
-                                            className={`group flex min-h-12 w-full min-w-0 cursor-pointer select-none items-start gap-2.5 rounded-xl border-2 p-2.5 text-left transition-all sm:gap-3.5 sm:rounded-2xl sm:p-4.5 ${
+                                            className={`group flex min-h-[60px] w-full min-w-0 cursor-pointer select-none items-start gap-3 rounded-2xl border-2 p-3.5 text-left transition active:translate-y-1 active:shadow-none disabled:active:translate-y-0 sm:p-4 ${
                                                 isSelected
-                                                    ? 'border-emerald-500 border-b-[4px] border-b-emerald-600 bg-emerald-50/80 text-emerald-950 dark:border-emerald-500 dark:border-b-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-100 shadow-xs ring-2 ring-emerald-500/20 active:border-b-2 active:translate-y-[2px]'
-                                                    : 'border-gray-200 border-b-[4px] border-b-gray-300 bg-white hover:border-gray-300 hover:bg-gray-50/60 dark:border-gray-700 dark:border-b-gray-900 dark:bg-gray-800/90 dark:hover:border-gray-600 dark:hover:bg-gray-800 dark:text-gray-100 active:border-b-2 active:translate-y-[2px]'
+                                                    ? 'border-sky-400 bg-sky-50 text-sky-950 shadow-[0_4px_0_0_#38bdf8] dark:border-sky-500 dark:bg-sky-950/50 dark:text-sky-100 dark:shadow-[0_4px_0_0_#0284c7]'
+                                                    : 'border-gray-200 bg-white text-gray-900 shadow-[0_4px_0_0_#e5e7eb] hover:border-sky-300 hover:bg-sky-50/40 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:shadow-[0_4px_0_0_#374151] dark:hover:border-sky-600'
                                             }`}
                                         >
                                             <span
-                                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-black transition ${
+                                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 text-xs font-black transition ${
                                                     isSelected
-                                                        ? 'bg-emerald-600 text-white shadow-xs'
-                                                        : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-100 group-hover:bg-gray-200 dark:group-hover:bg-gray-600'
+                                                        ? 'border-sky-400 bg-sky-500 text-white'
+                                                        : 'border-gray-200 bg-gray-50 text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300'
                                                 }`}
                                             >
-                                                {opt.option_label}
+                                                {opt.option_label || optIdx + 1}
                                             </span>
                                             <div className="flex-1 pt-0.5 min-w-0">
-                                                <p className="[overflow-wrap:anywhere] font-japanese text-base font-bold leading-relaxed text-gray-950 dark:text-gray-50 sm:text-lg sm:tracking-wide">
+                                                <p className="[overflow-wrap:anywhere] font-japanese text-base font-black leading-relaxed text-gray-950 dark:text-gray-50 sm:tracking-wide">
                                                     {opt.option_text}
                                                 </p>
                                                 {opt.option_translation && (
-                                                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-1 leading-normal font-medium">
+                                                    <p className="text-xs text-gray-600 dark:text-gray-300 mt-1 leading-normal font-medium">
                                                         {opt.option_translation}
                                                     </p>
                                                 )}
@@ -409,14 +410,14 @@ export default function DokkaiQuizView({
                             </div>
 
                             {/* Navigation Prev / Next & Submit */}
-                            <div className="mt-4 grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-start gap-2 border-t border-gray-100 pt-3 dark:border-gray-800 sm:mt-5 sm:flex sm:items-center sm:justify-between sm:gap-2.5 sm:pt-4">
+                            <div className="mt-5 grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-start gap-2 border-t border-gray-100 pt-4 dark:border-gray-800 sm:flex sm:items-center sm:justify-between sm:gap-2.5">
                                 <button
                                     type="button"
                                     onClick={handlePrev}
                                     disabled={currentQuestionIndex === 0}
                                     aria-label="Soal sebelumnya"
                                     title="Soal sebelumnya"
-                                    className="flex min-h-11 w-full min-w-0 items-center justify-center gap-1 rounded-lg border border-gray-200 px-2 py-2 text-xs font-bold text-gray-600 transition hover:bg-gray-50 disabled:pointer-events-none disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 sm:min-h-0 sm:w-auto sm:gap-1.5 sm:rounded-xl sm:px-4"
+                                    className="flex min-h-11 w-full min-w-0 items-center justify-center gap-1 rounded-2xl border-2 border-gray-200 bg-white px-3 py-2 text-xs font-black text-gray-700 shadow-[0_3px_0_0_#e5e7eb] transition hover:bg-gray-50 active:translate-y-0.5 active:shadow-none disabled:pointer-events-none disabled:opacity-40 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:shadow-[0_3px_0_0_#374151] sm:w-auto sm:gap-1.5 sm:px-4"
                                 >
                                     <ArrowBackIcon sx={{ fontSize: 16 }} />
                                     <span className="hidden sm:inline">Sebelumnya</span>
@@ -432,7 +433,7 @@ export default function DokkaiQuizView({
                                         onClick={handleNext}
                                         aria-label="Soal berikutnya"
                                         title="Soal berikutnya"
-                                        className="flex min-h-11 w-full min-w-0 items-center justify-center gap-1 rounded-lg border-b-4 border-gray-950 bg-gray-900 px-2 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-gray-800 active:translate-y-[2px] active:border-b-2 dark:bg-gray-800 dark:text-white dark:hover:bg-gray-700 sm:min-h-0 sm:w-auto sm:gap-1.5 sm:rounded-xl sm:px-6"
+                                        className="flex min-h-11 w-full min-w-0 items-center justify-center gap-1 rounded-2xl bg-gray-900 px-3 py-2 text-xs font-black uppercase tracking-wider text-white shadow-[0_4px_0_#111827] transition hover:bg-gray-800 active:translate-y-0.5 active:shadow-none dark:bg-gray-700 dark:shadow-[0_4px_0_#1f2937] sm:w-auto sm:gap-1.5 sm:px-6"
                                     >
                                         <span className="hidden sm:inline">Berikutnya</span>
                                         <ArrowForwardIcon sx={{ fontSize: 16 }} />
@@ -444,7 +445,7 @@ export default function DokkaiQuizView({
                                             type="button"
                                             onClick={handleSubmitClick}
                                             disabled={isSubmitting || answersLocked}
-                                            className="flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border-b-4 border-emerald-700 bg-emerald-600 px-2 py-2 text-xs font-bold text-white shadow-md transition hover:bg-emerald-700 active:translate-y-[2px] active:border-b-2 disabled:opacity-50 sm:min-h-0 sm:w-auto sm:gap-1.5 sm:rounded-xl sm:px-6 sm:py-2.5"
+                                            className="flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-2xl bg-[#58CC02] px-5 py-2.5 text-xs font-black uppercase tracking-wider text-white shadow-[0_5px_0_#46A302] transition hover:bg-[#61E002] active:translate-y-1 active:shadow-none disabled:opacity-50 sm:w-auto sm:px-6"
                                         >
                                             <CheckCircleIcon sx={{ fontSize: 16 }} />
                                             <span>{isSubmitting ? 'Mengirim...' : <>Kumpulkan<span className="hidden sm:inline"> Jawaban</span></>}</span>
