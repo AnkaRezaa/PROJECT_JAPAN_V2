@@ -80,6 +80,7 @@ class AdminAnalitikController extends Controller
         $popularModules = Modul::query()
             ->when($programIds !== null, fn (Builder $query) => $query->whereIn('program_pembelajaran_id', $programIds))
             ->withCount(['progress as completions_count' => fn (Builder $query) => $query->whereIn('user_id', clone $studentIds)])
+            ->having('completions_count', '>', 0)
             ->orderByDesc('completions_count')
             ->take(8)
             ->get(['id', 'title']);

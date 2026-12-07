@@ -47,11 +47,10 @@ export default function GuestAuthLayout({ children }) {
 
             <div className="flex min-h-screen w-full flex-col overflow-y-auto bg-[#F7FAF8] lg:w-1/2">
                 <div className="relative overflow-hidden border-b border-[#9DDCB3] bg-[#D2F0DD] px-5 py-4 sm:p-6 lg:hidden">
-                    <div className="absolute -right-5 -top-8 text-8xl font-black text-[#2D3742]/5" aria-hidden="true">N3</div>
                     <Link href="/" aria-label="TOKU-UP - Beranda" className="relative flex items-center gap-2.5 no-underline">
                         <BrandWordmark adaptive={false} className="h-8 w-auto object-contain" />
                     </Link>
-                    <p className="relative mt-2 text-xs font-semibold tracking-wide text-[#55616D]">JLPT N3 STRUCTURED LEARNING</p>
+                    <p className="relative mt-2 text-xs font-semibold tracking-wide text-[#55616D]">PEMBELAJARAN BAHASA JEPANG TERSTRUKTUR</p>
                 </div>
 
                 <div className="flex flex-1 items-center justify-center px-4 py-4 sm:px-6 sm:py-8 lg:px-16">

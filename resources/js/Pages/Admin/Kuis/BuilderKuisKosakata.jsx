@@ -80,6 +80,7 @@ export default function QuizBuilder({
     const [showStudentPreview, setShowStudentPreview] = useState(false);
     const [showValidation, setShowValidation] = useState(false);
     const [statusError, setStatusError] = useState('');
+    const [generatingTypeOneKey, setGeneratingTypeOneKey] = useState(null);
     const importInputRef = useRef(null);
     const pendingSaveSyncRef = useRef(false);
     const initialForm = {
@@ -108,6 +109,25 @@ export default function QuizBuilder({
     const activeFlashcardSet = flashcardSets.find((set) => set.id === activeFlashcardSetId)
         || flashcardSets[0]
         || null;
+    const handleGenerateTypeOne = (flashcardId = null) => {
+        const actionKey = flashcardId ? `card-${flashcardId}` : 'all';
+        requestUnsavedAction(() => {
+            setGeneratingTypeOneKey(actionKey);
+            pendingSaveSyncRef.current = true;
+            router.post(
+                route('admin.quizzes.questions.generate-type-one', quiz.id),
+                flashcardId ? { flashcard_id: flashcardId } : {},
+                {
+                    preserveScroll: true,
+                    onFinish: () => setGeneratingTypeOneKey(null),
+                    onError: () => {
+                        pendingSaveSyncRef.current = false;
+                    },
+                },
+            );
+        });
+    };
+
     const optLabels = ['A', 'B', 'C', 'D'];
     const questionErrors = useMemo(() => data.questions.map(getQuestionError), [data.questions]);
     const firstQuestionError = questionErrors.find(Boolean);
@@ -565,7 +585,7 @@ export default function QuizBuilder({
                                 <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-amber-200/80 bg-amber-50/60 px-3.5 py-2.5 dark:border-amber-900/60 dark:bg-amber-950/20">
                                     <span className="min-w-0">
                                         <span className="block text-xs font-black text-gray-900 dark:text-white">
-                                            Soal Cara Baca (Nonaktifkan Audio)
+                                            Tipe 1: Soal Cara Baca (Nonaktifkan Audio)
                                         </span>
                                         <span className="block text-[11px] font-medium text-gray-600 dark:text-gray-400">
                                             Sembunyikan speaker & TTS sebelum siswa menjawab.
@@ -1040,11 +1060,24 @@ export default function QuizBuilder({
                 {/* Per-Card Sesi Selang-Seling Coverage */}
                 {cardCoverage.length > 0 && (
                     <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden">
-                        <div className="p-5 border-b border-gray-100 dark:border-gray-800">
-                            <h3 className="text-sm font-black text-gray-900 dark:text-white">Cakupan Kartu Sesi Selang-Seling (Tipe 1 / 2 / 3)</h3>
-                            <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">
-                                Tipe 1: Cara Baca · Tipe 2: Arti/Pilihan · Tipe 3: Contoh Kalimat Otomatis (butuh reading + front_text ada di example_sentence).
-                            </p>
+                        <div className="p-5 border-b border-gray-100 dark:border-gray-800 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <h3 className="text-sm font-black text-gray-900 dark:text-white">Cakupan Kartu Sesi Selang-Seling (Tipe 1 / 2 / 3)</h3>
+                                <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1">
+                                    Tipe 1: Cara Baca · Tipe 2: Arti/Pilihan · Tipe 3: Contoh Kalimat Otomatis (butuh reading + front_text ada di example_sentence).
+                                </p>
+                            </div>
+                            {cardCoverage.some((item) => !item.hasType1 && Boolean(item.card.reading)) && (
+                                <button
+                                    type="button"
+                                    disabled={generatingTypeOneKey !== null}
+                                    onClick={() => handleGenerateTypeOne(null)}
+                                    className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-black text-white shadow-sm transition hover:bg-amber-600 disabled:opacity-50"
+                                >
+                                    <AddIcon sx={{ fontSize: 16 }} />
+                                    {generatingTypeOneKey === 'all' ? 'Membuat Tipe 1...' : 'Aktifkan Semua Tipe 1'}
+                                </button>
+                            )}
                         </div>
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[680px] text-sm">
@@ -1074,7 +1107,22 @@ export default function QuizBuilder({
                                                     ? <span className="text-[10px] font-black text-amber-600 bg-amber-50 dark:bg-amber-900/20 px-2 py-0.5 rounded">0 soal</span>
                                                     : <span className="text-gray-700 dark:text-gray-300">{linkedCount}</span>}
                                             </td>
-                                            <td className="px-4 py-3 text-center text-xs font-black">{hasType1 ? '✓' : '—'}</td>
+                                            <td className="px-4 py-3 text-center text-xs font-black">
+                                                {hasType1 ? (
+                                                    <span className="text-emerald-600 dark:text-emerald-400">✓</span>
+                                                ) : card.reading ? (
+                                                    <button
+                                                        type="button"
+                                                        disabled={generatingTypeOneKey !== null}
+                                                        onClick={() => handleGenerateTypeOne(card.id)}
+                                                        className="rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-black text-amber-800 transition hover:bg-amber-100 disabled:opacity-50 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+                                                    >
+                                                        {generatingTypeOneKey === `card-${card.id}` ? '...' : '+ Tipe 1'}
+                                                    </button>
+                                                ) : (
+                                                    <span className="text-[10px] font-semibold text-gray-400" title="Isi reading kartu untuk membuat soal Tipe 1">Reading kosong</span>
+                                                )}
+                                            </td>
                                             <td className="px-4 py-3 text-center text-xs font-black">{hasType2 ? '✓' : '—'}</td>
                                             <td className="px-4 py-3 text-center text-xs font-black">{hasType3 ? '✓' : '—'}</td>
                                         </tr>

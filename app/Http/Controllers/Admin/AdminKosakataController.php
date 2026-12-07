@@ -157,6 +157,7 @@ class AdminKosakataController extends Controller
         }
         $dayIds = $validated['module_day_ids'] ?? [];
         unset($validated['module_day_ids']);
+        $this->assertDayScope($request->user(), $dayIds);
 
         $content = DB::transaction(function () use ($validated, $dayIds) {
             $content = Kosakata::create($validated);
@@ -190,6 +191,7 @@ class AdminKosakataController extends Controller
         }
         $dayIds = $validated['module_day_ids'] ?? [];
         unset($validated['module_day_ids']);
+        $this->assertDayScope($request->user(), $dayIds);
 
         DB::transaction(function () use ($vocabulary, $validated, $dayIds) {
             $vocabulary->update($validated);
@@ -367,10 +369,7 @@ class AdminKosakataController extends Controller
             'content_type' => ['required', Rule::in(Kosakata::contentTypes())],
             'module_id' => ['nullable', 'integer', 'exists:modules,id'],
             'module_day_ids' => ['nullable', 'array'],
-            'module_day_ids.*' => [
-                'integer',
-                Rule::exists('module_days', 'id')->where('module_id', $request->integer('module_id')),
-            ],
+            'module_day_ids.*' => ['integer', Rule::exists('module_days', 'id')],
             'reading' => ['nullable', 'string', 'max:255'],
             'meaning_id' => ['nullable', 'string'],
             'meaning_en' => ['nullable', 'string'],
@@ -403,6 +402,23 @@ class AdminKosakataController extends Controller
         );
 
         return $validated;
+    }
+
+    private function assertDayScope($user, array $dayIds): void
+    {
+        if (empty($dayIds)) {
+            return;
+        }
+
+        $moduleIds = HariModul::query()
+            ->whereIn('id', $dayIds)
+            ->pluck('module_id')
+            ->filter()
+            ->unique();
+
+        foreach ($moduleIds as $moduleId) {
+            $this->kloterService->abortJikaModulDiLuarCakupan($user, (int) $moduleId);
+        }
     }
 
     private function kirimNotifikasiKosakataTerbit(Kosakata $vocabulary, NotifikasiPenggunaService $notifikasi): void

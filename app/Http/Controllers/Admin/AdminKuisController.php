@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\KuisRequest;
+use App\Models\Flashcard;
 use App\Models\Kosakata;
 use App\Models\Kuis;
 use App\Models\Modul;
@@ -437,6 +438,133 @@ class AdminKuisController extends Controller
         $created = $questions->storeGeneratedQuestions($quiz, QuizGeneratorDraft::vocabularyQuestions($draft));
 
         return redirect()->back()->with('success', "{$created} soal berhasil dibuat dari bank konten.");
+    }
+
+    public function generateTypeOneQuestions(Request $request, Kuis $quiz)
+    {
+        $this->kloterService->abortJikaModulDiLuarCakupan($request->user(), (int) $quiz->module_id);
+        $validated = $request->validate([
+            'flashcard_id' => ['nullable', 'integer'],
+        ]);
+
+        if (! $quiz->module_day_id) {
+            throw ValidationException::withMessages([
+                'generate' => 'Kuis belum terhubung ke Hari (Day) tertentu.',
+            ]);
+        }
+
+        $dayCards = Flashcard::query()
+            ->with('vocabulary:id,word,reading,content_type')
+            ->whereHas('set', fn ($q) => $q->where('module_day_id', $quiz->module_day_id))
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get();
+
+        $targetCards = ! empty($validated['flashcard_id'])
+            ? $dayCards->where('id', (int) $validated['flashcard_id'])->values()
+            : $dayCards;
+
+        if ($targetCards->isEmpty()) {
+            throw ValidationException::withMessages([
+                'generate' => 'Kartu flashcard pada Day ini tidak ditemukan.',
+            ]);
+        }
+
+        $quiz->load('questions');
+        $existingLinks = MojiGoiSessionService::resolveCardLinks($quiz->questions, $dayCards);
+        $cardsWithTypeOne = collect($existingLinks)
+            ->filter(fn (array $link) => ($link['question_kind'] ?? null) === MojiGoiSessionService::KIND_READING)
+            ->pluck('flashcard_id')
+            ->filter()
+            ->unique()
+            ->all();
+
+        $readingPool = $dayCards
+            ->map(fn (Flashcard $card) => trim((string) ($card->vocabulary?->reading ?: $card->reading)))
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($readingPool->count() < 4) {
+            $moduleReadings = Kosakata::query()
+                ->where(function ($q) use ($quiz) {
+                    $q->where('module_id', $quiz->module_id)
+                        ->orWhereNull('module_id');
+                })
+                ->whereNotNull('reading')
+                ->where('reading', '!=', '')
+                ->limit(40)
+                ->pluck('reading')
+                ->map(fn ($r) => trim((string) $r))
+                ->filter()
+                ->unique();
+
+            $readingPool = $readingPool->concat($moduleReadings)->unique()->values();
+        }
+
+        $created = DB::transaction(function () use ($quiz, $targetCards, $cardsWithTypeOne, $readingPool) {
+            $nextOrder = ((int) $quiz->questions()->max('order')) + 1;
+            $count = 0;
+
+            foreach ($targetCards as $card) {
+                if (in_array($card->id, $cardsWithTypeOne, true)) {
+                    continue;
+                }
+
+                $word = trim((string) ($card->vocabulary?->word ?: $card->front_text));
+                $reading = trim((string) ($card->vocabulary?->reading ?: $card->reading));
+                if ($word === '' || $reading === '') {
+                    continue;
+                }
+
+                $distractors = $readingPool
+                    ->reject(fn (string $candidate) => $candidate === $reading)
+                    ->shuffle()
+                    ->take(3)
+                    ->values();
+
+                if ($distractors->count() < 3) {
+                    foreach (['あいう', 'かきく', 'さしす', 'たちつ'] as $fallback) {
+                        if ($fallback !== $reading && ! $distractors->contains($fallback)) {
+                            $distractors->push($fallback);
+                        }
+                        if ($distractors->count() >= 3) {
+                            break;
+                        }
+                    }
+                }
+
+                $options = collect([$reading])->concat($distractors->take(3))->shuffle()->values()->all();
+                $contentType = ($card->vocabulary?->content_type === 'kanji') ? 'kanji' : 'kosakata';
+
+                $quiz->questions()->create([
+                    'type' => 'multiple_choice',
+                    'stage' => 'word_to_reading',
+                    'generation_mode' => 'word_to_reading',
+                    'source_type' => 'flashcard',
+                    'source_id' => $card->id,
+                    'content_type' => $contentType,
+                    'question_text' => "Pilih cara baca yang benar untuk {$word}",
+                    'highlight_text' => $word,
+                    'question_reading' => null,
+                    'show_question_reading' => false,
+                    'correct_answer' => $reading,
+                    'options' => $options,
+                    'option_readings' => [],
+                    'order' => $nextOrder++,
+                    'points' => 1,
+                ]);
+                $count++;
+            }
+
+            return $count;
+        });
+
+        if ($created === 0) {
+            return redirect()->back()->with('info', 'Semua kartu yang memiliki cara baca sudah mempunyai soal Tipe 1.');
+        }
+
+        return redirect()->back()->with('success', "{$created} soal Tipe 1 (Cara Baca) berhasil dibuat.");
     }
 
     public function previewVocabularyQuestions(Request $request, Kuis $quiz, SoalKuisService $questions, QuizGeneratorManager $generator)

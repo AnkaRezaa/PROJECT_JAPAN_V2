@@ -345,6 +345,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/quizzes/{quiz}/questions/import/preview', [AdminKuisController::class, 'previewImportQuestions'])->middleware('throttle:admin-imports')->name('quizzes.questions.import.preview');
         Route::post('/quizzes/{quiz}/questions/import', [AdminKuisController::class, 'importQuestions'])->middleware('throttle:admin-imports')->name('quizzes.questions.import');
         Route::post('/quizzes/{quiz}/questions/generate-vocabulary', [AdminKuisController::class, 'generateVocabularyQuestions'])->middleware('throttle:admin-generator')->name('quizzes.questions.generate-vocabulary');
+        Route::post('/quizzes/{quiz}/questions/generate-type-one', [AdminKuisController::class, 'generateTypeOneQuestions'])->middleware('throttle:admin-generator')->name('quizzes.questions.generate-type-one');
         Route::post('/quizzes/{quiz}/questions/generate-vocabulary/preview', [AdminKuisController::class, 'previewVocabularyQuestions'])->middleware('throttle:admin-generator')->name('quizzes.questions.generate-vocabulary.preview');
         Route::get('/module-days/{moduleDay}/grammar-quizzes', [AdminGrammarQuizController::class, 'index'])->name('grammar-quizzes.index');
         Route::post('/module-days/{moduleDay}/grammar-quizzes', [AdminGrammarQuizController::class, 'store'])->middleware('throttle:admin-builder')->name('grammar-quizzes.store');

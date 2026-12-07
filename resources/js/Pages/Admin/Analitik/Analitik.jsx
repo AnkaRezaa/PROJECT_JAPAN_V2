@@ -105,7 +105,7 @@ export default function Analitik({ adminScope = 'global', kloters = [], filters 
                     </ChartCard>
 
                     <ChartCard title="Modul Populer" subtitle="Berdasarkan jumlah penyelesaian siswa">
-                        {popularModules.length > 0 ? (
+                        {popularModules.some((item) => Number(item.completions_count) > 0) ? (
                             <ChartContainer
                                 className={popularModules.length > 5 ? '!h-[340px]' : ''}
                                 config={{ completions: { label: 'Selesai', theme: { light: '#15803d', dark: '#4ade80' } } }}

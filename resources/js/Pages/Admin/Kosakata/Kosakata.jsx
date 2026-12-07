@@ -586,17 +586,32 @@ export default function Kosakata({ vocabulary = {}, filters = {}, programs = [],
                                             clearLabel="Global / belum dikunci modul"
                                         />
                                     </Field>
-                                    <Field label="Dipakai pada Day" tooltip="Pilih satu atau beberapa hari sesi belajar tempat materi ini akan muncul." wide>
+                                    <Field label="Dipakai pada Day" error={form.errors.module_day_ids || form.errors['module_day_ids.0']} tooltip="Pilih satu atau beberapa hari sesi belajar tempat materi ini akan muncul." wide>
                                         <SearchableMultiSelect
                                             value={form.data.module_day_ids || []}
                                             onChange={(moduleDayIds) => form.setData('module_day_ids', moduleDayIds)}
                                             placeholder="Pilih satu atau beberapa Day"
                                             searchPlaceholder="Cari Day..."
-                                            options={(modules.find((module) => String(module.id) === String(form.data.module_id))?.days || []).map((day) => ({
-                                                value: day.id,
-                                                label: `Day ${day.day_number} - ${day.title}`,
-                                                description: `Week ${modules.find((module) => String(module.id) === String(form.data.module_id))?.week_number || '-'}`,
-                                            }))}
+                                            options={(() => {
+                                                const selectedDaySet = new Set((form.data.module_day_ids || []).map((id) => String(id)));
+                                                const targetModules = form.data.module_id
+                                                    ? modules
+                                                    : modules;
+
+                                                return targetModules.flatMap((module) =>
+                                                    (module.days || [])
+                                                        .filter((day) => (
+                                                            !form.data.module_id
+                                                            || String(module.id) === String(form.data.module_id)
+                                                            || selectedDaySet.has(String(day.id))
+                                                        ))
+                                                        .map((day) => ({
+                                                            value: day.id,
+                                                            label: `Day ${day.day_number} - ${day.title}`,
+                                                            description: `Week ${module.week_number || '-'} - ${module.title}`,
+                                                        }))
+                                                );
+                                            })()}
                                         />
                                         <span className="mt-1.5 block text-xs font-medium text-gray-500">Pilih lebih dari satu Day bila kosakata dipakai pada beberapa sesi.</span>
                                     </Field>
