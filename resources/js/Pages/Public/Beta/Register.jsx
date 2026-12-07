@@ -25,7 +25,7 @@ export default function Register({ beta = {}, referralsEnabled = false, referral
         <Head title="Daftar Beta"><meta name="robots" content="noindex, nofollow" /></Head>
         <div className="w-full max-w-md">
             <h1 className="text-2xl font-bold">Daftar Beta TOKU-UP</h1>
-            <p className="mt-3 text-sm leading-6 text-gray-600">Buat akun lebih awal. Kami akan mengabari melalui email saat akses beta dibuka.</p>
+            <p className="mt-3 text-sm leading-6 text-gray-600">Buat akun sekarang. Kami akan mengirimkan informasi melalui email saat akses beta dibuka.</p>
             {!available ? <div role="status" className="mt-6 border-y border-gray-200 py-6 text-sm font-semibold">
                 {beta.participants >= beta.limit ? 'Kuota beta penuh.' : 'Pendaftaran beta ditutup.'}
             </div> : <form onSubmit={submit} className="mt-7 space-y-5 text-left" aria-label="Pendaftaran beta">
@@ -60,14 +60,14 @@ export default function Register({ beta = {}, referralsEnabled = false, referral
                         <input type="checkbox" required checked={form.data.terms_accepted} onChange={event => form.setData('terms_accepted', event.target.checked)}
                             aria-invalid={Boolean(form.errors.terms_accepted)} aria-describedby={form.errors.terms_accepted ? 'beta-terms-error' : undefined}
                             className="mt-1 h-4 w-4 shrink-0 rounded border-gray-300 text-green-700 focus:ring-green-700" />
-                        <span>Saya menyetujui <Link href={route('terms')} target="_blank" className="underline underline-offset-2">Ketentuan</Link> dan <Link href={route('privacy-policy')} target="_blank" className="underline underline-offset-2">Kebijakan Privasi</Link>.</span>
+                        <span>Saya telah membaca dan menyetujui <Link href={route('terms')} target="_blank" className="underline underline-offset-2">Ketentuan</Link> dan <Link href={route('privacy-policy')} target="_blank" className="underline underline-offset-2">Kebijakan Privasi</Link>.</span>
                     </label>
                     {form.errors.terms_accepted && <p id="beta-terms-error" role="alert" className="text-sm text-red-700">{form.errors.terms_accepted}</p>}
                 </div>
                 <button type="submit" disabled={form.processing} className={`${betaButton} w-full bg-[#167b3c] text-white hover:bg-green-800 disabled:cursor-wait disabled:opacity-60`}>
                     {form.processing ? 'Mendaftarkan...' : 'Daftar Beta'}
                 </button>
-                <p className="text-center text-xs leading-5 text-gray-500">Pendaftaran belum membuka akses belajar.</p>
+                <p className="text-center text-xs leading-5 text-gray-500">Pendaftaran ini belum memberikan akses untuk mulai belajar.</p>
             </form>}
         </div>
     </BetaPage>;

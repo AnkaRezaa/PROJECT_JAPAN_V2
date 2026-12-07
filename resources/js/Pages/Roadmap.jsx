@@ -35,38 +35,38 @@ const roadmapNodeColors = [
 
 const weeklyResources = [
     {
-        title: 'PPT & Materi Kelas',
-        description: 'Presentasi pendukung pengajar untuk memahami materi dan pola kalimat baru.',
+        title: 'PPT dan Materi Kelas',
+        description: 'Pelajari materi dan pola kalimat baru melalui presentasi pendukung dari pengajar.',
         icon: SlideshowIcon,
         tone: 'bg-rose-100 text-rose-700',
     },
     {
         title: 'Bank Kosakata',
-        description: 'Daftar kata tematik audio native untuk memperkaya kosakata dan kanji.',
+        description: 'Pelajari kosakata berdasarkan tema dengan dukungan audio penutur asli.',
         icon: LocalLibraryIcon,
         tone: 'bg-amber-100 text-amber-700',
     },
     {
         title: 'Flashcard SRS',
-        description: 'Latihan pengulangan cerdas dengan evaluasi ingatan mandiri.',
+        description: 'Ulangi kosakata menggunakan flashcard untuk membantu memperkuat ingatanmu.',
         icon: StyleIcon,
         tone: 'bg-emerald-100 text-emerald-700',
     },
     {
         title: 'Drill Grammar 3-Stage',
-        description: 'Latihan tata bahasa bertahap: transformasi bentuk, susun kata, dan pilihan konteks.',
+        description: 'Latih tata bahasa secara bertahap melalui perubahan bentuk, penyusunan kata, dan pemilihan konteks.',
         icon: AutoAwesomeIcon,
         tone: 'bg-purple-100 text-purple-700',
     },
     {
         title: 'Simulasi Dokkai Eviden',
-        description: 'Latihan pemahaman wacana Jepang dengan penelusuran bukti teks dan bedah pengecoh.',
+        description: 'Latih pemahaman bacaan bahasa Jepang dengan menemukan bukti dalam teks dan memahami pilihan jawaban.',
         icon: MenuBookIcon,
         tone: 'bg-teal-100 text-teal-700',
     },
     {
-        title: 'Kuis & Evaluasi XP',
-        description: 'Uji pemahaman modul mingguan sekaligus mengumpulkan XP progres belajar.',
+        title: 'Kuis dan Evaluasi XP',
+        description: 'Uji pemahamanmu melalui kuis mingguan dan kumpulkan XP seiring progres belajar.',
         icon: QuizIcon,
         tone: 'bg-sky-100 text-sky-700',
     },
@@ -184,10 +184,10 @@ export default function Roadmap({ roadmapOptions = [], selectedRoadmap = null, s
                     <div className="relative mx-auto flex min-h-[620px] max-w-7xl items-center px-5 py-20 sm:px-8 lg:px-10">
                         <div className="max-w-2xl">
                             <h1 className="text-4xl font-black leading-tight text-white sm:text-5xl lg:text-6xl">
-                                Roadmap Belajar Bahasa Jepang
+                                Ikuti Roadmap Belajar Bahasa Jepangmu.
                             </h1>
                             <p className="mt-5 max-w-xl text-base font-medium leading-7 text-slate-200 sm:text-lg">
-                                Satu jalur belajar untuk mengikuti materi kelas, memperkuat kosakata, berlatih dengan flashcard, dan mengevaluasi pemahaman lewat kuis.
+                                Satu jalur belajar untuk memahami materi, memperkaya kosakata, berlatih, dan mengevaluasi pemahamanmu secara bertahap.
                             </p>
                             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                                 <Link href={actionHref} className="inline-flex min-h-12 items-center justify-center gap-1 rounded-xl bg-brand-600 px-5 text-sm font-black text-white shadow-lg shadow-brand-950/40 transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
@@ -207,7 +207,7 @@ export default function Roadmap({ roadmapOptions = [], selectedRoadmap = null, s
                         <div className="mx-auto max-w-2xl text-center">
                             <p className="text-xs font-black uppercase tracking-[0.18em] text-brand-600">Preview Kurikulum</p>
                             <h2 className="mt-3 text-3xl font-black text-slate-950">
-                                {selectedRoadmap ? `Roadmap ${selectedRoadmap.title}` : 'Roadmap kelas belum tersedia'}
+                                {selectedRoadmap ? `Roadmap Belajar ${selectedRoadmap.title}` : 'Roadmap kelas belum tersedia'}
                             </h2>
                             <p className="mt-3 text-sm font-medium leading-6 text-slate-600">
                                 {selectedRoadmap
@@ -374,7 +374,7 @@ export default function Roadmap({ roadmapOptions = [], selectedRoadmap = null, s
                             <div>
                                 <p className="text-xs font-black uppercase tracking-[0.18em] text-brand-600">Isi Modul Mingguan</p>
                                 <h2 className="mt-3 text-3xl font-black leading-tight text-slate-950">Materi dan latihan tidak berjalan sendiri-sendiri.</h2>
-                                <p className="mt-4 text-sm font-medium leading-7 text-slate-600">Setiap modul dirancang sebagai jalur belajar: pahami dulu, ulangi seperlunya, lalu uji pemahamanmu.</p>
+                                <p className="mt-4 text-sm font-medium leading-7 text-slate-600">Setiap modul membantumu belajar secara bertahap: pahami materi, ulangi jika perlu, lalu uji pemahamanmu.</p>
                                 {!hidePublicMarketing && <Link href="/pricing" className="mt-6 inline-flex min-h-11 items-center gap-1 text-sm font-black text-brand-600 transition hover:text-brand-700">
                                     Lihat pilihan kelas <ChevronRightIcon sx={{ fontSize: 19 }} />
                                 </Link>}
@@ -402,8 +402,8 @@ export default function Roadmap({ roadmapOptions = [], selectedRoadmap = null, s
                         <div className="rounded-3xl border border-slate-200 bg-slate-950 p-6 text-white shadow-xl sm:p-8 lg:grid lg:grid-cols-[1fr_0.9fr] lg:items-center lg:gap-10">
                             <div>
                                 <p className="text-xs font-black uppercase tracking-[0.18em] text-amber-300">Gambaran Kelas</p>
-                                <h2 className="mt-3 text-3xl font-black leading-tight">Belajar dengan jalur yang mudah diikuti.</h2>
-                                <p className="mt-4 max-w-xl text-sm font-medium leading-7 text-slate-300">Masuk kelas, lihat roadmap, buka materi pendukung, dan lanjutkan latihan dari titik terakhir.</p>
+                                <h2 className="mt-3 text-3xl font-black leading-tight">Ikuti Alur Belajar, Pahami Setiap Tahapannya.</h2>
+                                <p className="mt-4 max-w-xl text-sm font-medium leading-7 text-slate-300">Mulai dari roadmap, pelajari materi pendukung, dan lanjutkan latihan sesuai tahapan pembelajaran yang tersedia.</p>
                             </div>
                             <div className="mt-7 overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-2xl lg:mt-0">
                                 <div className="flex items-center gap-1.5 border-b border-white/10 bg-slate-800 px-4 py-3">

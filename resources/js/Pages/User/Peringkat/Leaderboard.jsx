@@ -56,8 +56,8 @@ const Avatar = ({ name, src, size = 'md', gradient }) => {
 };
 
 const TABS = [
-    { key: 'week', label: 'Weekly' },
-    { key: 'all', label: 'All Time' },
+    { key: 'week', label: 'Mingguan' },
+    { key: 'all', label: 'Sepanjang Waktu' },
 ];
 
 const medalEmoji = (rank) => {
@@ -137,7 +137,7 @@ export default function Leaderboard({
                             </h1>
                             <EmojiEventsIcon className="text-amber-500 dark:text-amber-400" style={{ fontSize: 32 }} />
                         </div>
-                        <p className="mb-5 text-sm font-medium text-gray-600 dark:text-gray-400">Bersaing dengan pemain lain dan raih posisi teratas!</p>
+                        <p className="mb-5 text-sm font-medium text-gray-600 dark:text-gray-400">Kumpulkan XP dari aktivitas belajar dan tingkatkan posisimu di papan peringkat.</p>
 
                         <div className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
                             <button
@@ -178,7 +178,7 @@ export default function Leaderboard({
                         <MascotGuide
                             tone="amber"
                             title="Liga Mingguan"
-                            message="Peringkat naik dari XP dan konsistensi. Selesaikan quest modul mingguan untuk mengejar posisi podium."
+                            message="Tingkatkan peringkat dengan mengumpulkan XP secara konsisten. Selesaikan misi modul mingguan untuk mengejar posisi teratas."
                         />
                     </div>
                     {/* Period tabs */}

@@ -300,14 +300,14 @@ class KelasDemoSeeder extends Seeder
             [
                 'slug' => self::MANDIRI_SLUG,
                 'title' => 'JLPT N3 Mandiri',
-                'description' => 'Belajar mandiri melalui roadmap Week dan Day dengan presentasi, flashcard, dan kuis harian.',
+                'description' => 'Belajar mandiri melalui roadmap mingguan dan harian dengan bantuan presentasi, flashcard, dan kuis.',
                 'instructor_name' => 'Tim Akademik TOKU-UP',
                 'thumbnail_url' => '/images/kelas-n3-mingguan.jpg',
             ],
             [
                 'slug' => self::MENTOR_SLUG,
                 'title' => 'JLPT N3 Bersama Mentor',
-                'description' => 'Kurikulum JLPT N3 dengan pendampingan mentor, kloter, dan sesi kelas live.',
+                'description' => 'Belajar JLPT N3 dengan pendampingan mentor dalam kelompok dan sesi kelas live.',
                 'instructor_name' => 'Mentor TOKU-UP',
                 'thumbnail_url' => '/images/kelas-n3-mingguan.jpg',
             ],

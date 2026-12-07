@@ -57,25 +57,25 @@ const learningSteps = [
   {
     number: '01',
     title: 'Pilih Target Kelas',
-    description: 'Tentukan target akselerasi: Ujian Resmi JLPT (N5–N2) atau Bekerja di Jepang (Tokutei Ginou).',
+    description: 'Mulai perjalanan belajarmu dengan memilih kelas sesuai kebutuhan.',
     icon: <AssignmentIcon sx={{ fontSize: 20 }} />,
   },
   {
     number: '02',
     title: 'Grammar 3-Stage',
-    description: 'Kuasai pola kalimat bertahap: Konjugasi bentuk kata, susun kalimat (★), dan pilihan konteks nyata.',
+    description: 'Pelajari tata bahasa Jepang melalui fitur pembelajaran yang tersedia di TokuUp.',
     icon: <ListAltIcon sx={{ fontSize: 20 }} />,
   },
   {
     number: '03',
     title: 'Dokkai Berbasis Eviden',
-    description: 'Latihan membaca wacana otentik dengan pelacakan kalimat bukti jawaban dan bedah opsi pengecoh.',
+    description: 'Asah pemahaman bacaan bahasa Jepang melalui fitur latihan Dokkai di TokuUp.',
     icon: <BoltIcon sx={{ fontSize: 20 }} />,
   },
   {
     number: '04',
     title: 'Repetisi Cerdas (SRS)',
-    description: 'Sistem Spaced Repetition secara otomatis mengulang materi yang lemah hingga tuntas terekam memori.',
+    description: 'Gunakan fitur pengulangan materi untuk mendukung proses belajarmu.',
     icon: <EmojiEventsIcon sx={{ fontSize: 20 }} />,
   },
 ];
@@ -90,20 +90,20 @@ const roadmapWeeks = [
 const benefits = [
   {
     icon: <VideogameAssetIcon sx={{ fontSize: 22 }} />,
-    title: 'Latihan Terstruktur & Taktil',
-    description: 'Gamifikasi XP, streak harian, dan kuis adaptif menjaga konsistensi belajar harian tanpa rasa bosan.',
+    title: 'Latihan Terstruktur & Taktis',
+    description: 'Gamifikasi XP, streak harian, dan kuis adaptif membantu menjaga konsistensi belajar setiap hari.',
     tone: 'bg-brand-50 text-brand-700',
   },
   {
     icon: <HeadsetIcon sx={{ fontSize: 22 }} />,
     title: 'Materi Saling Terintegrasi',
-    description: 'Kosakata di flashcard langsung diuji dalam wacana Dokkai dan kuis kalimat pada minggu yang sama.',
+    description: 'Kosakata dari flashcard terhubung dengan latihan Dokkai dan kuis kalimat pada minggu yang sama.',
     tone: 'bg-learning-50 text-learning-700',
   },
   {
     icon: <SchoolIcon sx={{ fontSize: 22 }} />,
     title: 'Diawasi Kurikulum Sensei Native',
-    description: 'Standar materi mengacu pada kaidah JF Standard dan pengalaman nyata pengajar bersertifikasi.',
+    description: 'Materi disusun mengacu pada kaidah JF Standard dan pengalaman nyata pengajar bersertifikasi.',
     tone: 'bg-achievement-50 text-achievement-700',
   },
 ];
@@ -128,6 +128,7 @@ export default function LandingPage({ programs = [], seo = {}, activePopup = nul
   const publicPlans = programs.flatMap((program) => (program.payment_plans || []).map((plan) => ({
     ...plan,
     programId: program.id,
+    programSlug: program.slug,
     programTitle: program.title,
     review_summary: program.review_summary,
   })));
@@ -229,15 +230,15 @@ export default function LandingPage({ programs = [], seo = {}, activePopup = nul
                 variants={reduceMotion ? {} : { hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } } }}
                 className="mb-5 break-words text-3xl font-extrabold leading-[1.1] tracking-[-0.025em] text-slate-900 sm:text-5xl lg:text-[3.25rem]"
               >
-                Kuasai Bahasa Jepang
-                <span className="mt-1.5 block text-[#15803D]">Metode Terpadu & Terarah</span>
+                Belajar Bahasa Jepang,
+                <span className="mt-1.5 block text-[#15803D]">Selangkah Lebih Dekat ke Tujuanmu.</span>
               </motion.h1>
 
               <motion.p
                 variants={reduceMotion ? {} : { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } } }}
                 className="max-w-xl text-base leading-relaxed text-slate-700 sm:text-lg"
               >
-                Kurikulum terstruktur mingguan: Drill Grammar 3-Stage, Simulasi Dokkai Berbasis Eviden, dan Bank Kosakata Audio Native.
+                Persiapkan JLPT N3 bersama TokuUp melalui materi terstruktur dan latihan interaktif. Pilih cara belajar yang sesuai dengan rutinitasmu di Jepang.
               </motion.p>
 
               <motion.div
@@ -247,7 +248,7 @@ export default function LandingPage({ programs = [], seo = {}, activePopup = nul
                 <Button size="md" href="/register" className="group relative overflow-hidden !h-12 !min-h-[48px] !w-full !shrink-0 !whitespace-nowrap !rounded-xl !bg-[#15803D] !px-6 !text-sm !font-bold !text-white shadow-[0_14px_30px_-10px_rgba(21,128,61,0.7)] hover:!bg-[#166534] hover:!translate-y-0 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 sm:!w-auto">
                   <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-all duration-700 group-hover:left-[150%]" />
                   <span className="relative inline-flex items-center gap-2">
-                    Mulai Belajar Gratis <ArrowForwardIcon aria-hidden="true" sx={{ fontSize: 18 }} className="transition-transform duration-300 group-hover:translate-x-1" />
+                    Mulai Belajar <ArrowForwardIcon aria-hidden="true" sx={{ fontSize: 18 }} className="transition-transform duration-300 group-hover:translate-x-1" />
                   </span>
                 </Button>
               </motion.div>
@@ -444,11 +445,11 @@ export default function LandingPage({ programs = [], seo = {}, activePopup = nul
                     <ToriiIcon className="h-4 w-4 text-emerald-400" /> Satu ekosistem belajar
                   </p>
                   <h2 className="mt-2.5 max-w-xl text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-[2.25rem]">
-                    Dari memilih kelas sampai melihat progres.
+                    Dari Memilih Kelas Sampai Melihat Progres.
                   </h2>
                 </div>
                 <p className="max-w-2xl text-sm leading-relaxed text-slate-300 lg:justify-self-end sm:text-base">
-                  Setiap aktivitas tetap berada dalam konteks roadmap yang sama, sehingga siswa tidak perlu menebak apa yang harus dikerjakan berikutnya.
+                  Kenali alur belajarmu, pelajari materi, dan latih pemahamanmu melalui fitur yang tersedia di TokuUp.
                 </p>
               </div>
 
@@ -492,14 +493,14 @@ export default function LandingPage({ programs = [], seo = {}, activePopup = nul
           <div className="relative mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-14">
             <div>
               <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#15803D]"><ScrollIcon className="h-4 w-4" /> Roadmap mingguan</p>
-              <h2 className="mt-2.5 text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl lg:text-[2.25rem]">Belajar dengan urutan yang terlihat jelas.</h2>
-              <p className="mt-3.5 max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base">Materi disusun per minggu agar PPT, kosakata, flashcard, latihan, dan evaluasi tidak terpisah menjadi menu yang membingungkan.</p>
+              <h2 className="mt-2.5 text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl lg:text-[2.25rem]">Mau Belajar Apa Selanjutnya? Lihat Roadmap-mu.</h2>
+              <p className="mt-3.5 max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base">Ikuti urutan materi yang tersedia agar kamu punya gambaran tentang tahapan belajar dan bagian yang perlu kamu pelajari berikutnya.</p>
               <Button
                 href="/roadmap"
                 variant="secondary"
                 className="group mt-6 !h-11 !min-h-[44px] !rounded-xl !bg-[#2D3742] !px-5 !text-sm !font-bold !text-white shadow-sm hover:!translate-y-0 hover:!bg-[#1F2933]"
               >
-                Lihat roadmap lengkap
+                Lihat Roadmap Lengkap
                 <ArrowForwardIcon aria-hidden="true" sx={{ fontSize: 16 }} className="transition-transform duration-300 group-hover:translate-x-1" />
               </Button>
             </div>
@@ -612,7 +613,7 @@ export default function LandingPage({ programs = [], seo = {}, activePopup = nul
 
             <div>
               <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-achievement-700"><SakuraIcon className="h-4 w-4 text-pink-400" /> Mengapa TOKU-UP</p>
-              <h2 className="mt-2.5 text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl lg:text-[2.25rem]">Satu tampilan untuk belajar, mengulang, dan berkembang.</h2>
+              <h2 className="mt-2.5 text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl lg:text-[2.25rem]">Satu Tempat untuk Belajar, Mengulang, dan Berkembang.</h2>
               <div className="mt-6 space-y-3">
                 {benefits.map((item, idx) => (
                   <motion.div
@@ -659,11 +660,11 @@ export default function LandingPage({ programs = [], seo = {}, activePopup = nul
                   <ToriiIcon className="h-4 w-4" /> Kelas TOKU-UP
                 </p>
                 <h2 className="mt-2.5 max-w-2xl text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl lg:text-[2.25rem]">
-                  Pilih cara belajar yang sesuai dengan ritme Anda.
+                  Belajar Mandiri atau dengan Mentor? Pilih Cara Belajarmu.
                 </h2>
               </div>
               <p className="max-w-md text-sm leading-relaxed text-slate-600">
-                Harga, durasi, dan jenis akses selalu mengikuti pengaturan kelas yang sedang tersedia.
+                Punya cara belajar yang berbeda? Pilih kelas yang sesuai dengan kebutuhanmu, lalu kenali fasilitasnya sebelum mulai belajar.
               </p>
             </div>
             <div className={`grid gap-6 ${publicPlans.length > 2 ? 'lg:grid-cols-3' : 'sm:grid-cols-2'}`}>
@@ -709,6 +710,18 @@ export default function LandingPage({ programs = [], seo = {}, activePopup = nul
                         </li>
                       ))}
                     </ul>
+                    <div className="mt-6 pt-2">
+                      <Button
+                        href={plan.programSlug ? route('public.classes.show', plan.programSlug) : '/pricing'}
+                        className={`w-full !h-11 !min-h-[44px] !rounded-xl !text-sm !font-bold ${
+                          isFeatured
+                            ? '!bg-emerald-500 !text-slate-950 hover:!bg-emerald-400'
+                            : '!bg-[#15803D] !text-white hover:!bg-[#166534]'
+                        }`}
+                      >
+                        Lihat Detail Kelas
+                      </Button>
+                    </div>
                   </motion.article>
                 );
               }) : (
@@ -719,11 +732,14 @@ export default function LandingPage({ programs = [], seo = {}, activePopup = nul
               )}
             </div>
             <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
-              <p className="max-w-xl text-sm leading-relaxed text-slate-600">
-                Bandingkan materi, tipe pendampingan, dan masa akses sebelum menentukan kelas.
-              </p>
+              <div>
+                <h3 className="text-lg font-extrabold text-slate-900">Siap Melanjutkan Perjalanan Belajar Bahasa Jepangmu?</h3>
+                <p className="mt-1 max-w-xl text-sm leading-relaxed text-slate-600">
+                  Kenali kelas TokuUp dan pilih langkah belajar yang paling sesuai dengan kebutuhanmu.
+                </p>
+              </div>
               <Button href="/pricing" className="group !h-11 !min-h-[44px] !shrink-0 !rounded-xl !bg-[#15803D] !px-5 !text-sm !font-bold !text-white hover:!bg-[#166534] shadow-sm">
-                Lihat kelas dan harga <ArrowForwardIcon aria-hidden="true" sx={{ fontSize: 16 }} className="transition-transform duration-300 group-hover:translate-x-1" />
+                Lihat Kelas Sekarang <ArrowForwardIcon aria-hidden="true" sx={{ fontSize: 16 }} className="transition-transform duration-300 group-hover:translate-x-1" />
               </Button>
             </div>
           </div>

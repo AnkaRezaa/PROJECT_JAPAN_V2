@@ -20,19 +20,19 @@ import heroStaticImage from '@/../Images/Mount-Fuji-New.jpg';
 const faqs = [
   {
     name: 'Apa perbedaan Kelas Mandiri dan Kelas Mentor?',
-    desc: 'Kelas Mandiri aktif otomatis setelah pembayaran berhasil. Kelas Mentor mengikuti kloter dan baru aktif setelah mentor menyetujui pendaftaran.',
+    desc: 'Kelas Mandiri aktif setelah pembayaran berhasil. Sementara itu, Kelas Mentor aktif setelah pendaftaran disetujui oleh mentor.',
   },
   {
     name: 'Apakah saya bisa mencoba kelas sebelum membeli?',
-    desc: 'Bisa. Buat akun gratis untuk membuka materi preview yang tersedia pada masing-masing kelas.',
+    desc: 'Bisa. Buat akun gratis untuk mencoba materi preview yang tersedia di setiap kelas.',
   },
   {
     name: 'Kapan masa akses mulai dihitung?',
-    desc: 'Kelas Mandiri dimulai setelah pembayaran berhasil. Kelas Mentor dimulai setelah pendaftaran disetujui mentor.',
+    desc: 'Masa akses Kelas Mandiri dimulai setelah pembayaran berhasil. Untuk Kelas Mentor, masa akses dimulai setelah pendaftaran disetujui oleh mentor.',
   },
   {
-    name: 'Apakah access key masih bisa digunakan?',
-    desc: 'Bisa. Access key yang terkait kelas dapat dimasukkan melalui menu Profil.',
+    name: 'Apakah Access Key masih bisa digunakan?',
+    desc: 'Bisa. Masukkan Access Key kelas melalui menu Profil untuk membuka akses belajar.',
   },
 ];
 
@@ -180,7 +180,7 @@ function ClassCard({ program, auth }) {
             className="min-h-11 w-full !rounded-xl !bg-brand-600 !text-white hover:!bg-brand-500 shadow-sm"
           >
             <PlayArrowIcon sx={{ fontSize: 18 }} className="mr-1" />
-            {auth?.user ? 'Coba Gratis Week 1' : 'Daftar & Coba Gratis Week 1'}
+            {auth?.user ? 'Coba Gratis Minggu 1' : 'Daftar & Coba Gratis Minggu 1'}
           </Button>
           <p className="mt-2 text-center text-[11px] font-semibold text-slate-400">
             Akses materi & latihan Hari 1–7 tanpa komitmen biaya
@@ -262,14 +262,14 @@ export default function Pricing({ programs = [], seo = {} }) {
           <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/85 via-white/55 to-white/95" />
 
           <div className="relative mx-auto max-w-4xl text-center">
-            <h1 className="mx-auto mt-4 max-w-3xl break-words text-[2rem] font-black leading-tight text-ink-900 sm:text-4xl lg:text-5xl">Pilih kurikulum dan ritme belajar yang Anda butuhkan.</h1>
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-ink-600 sm:text-base">Pelajari susunan modul, durasi akses, dan tentukan metode belajar mandiri atau bimbingan mentor langsung.</p>
+            <h1 className="mx-auto mt-4 max-w-3xl break-words text-[2rem] font-black leading-tight text-ink-900 sm:text-4xl lg:text-5xl">Pilih Kelas dan Cara Belajar yang Sesuai dengan Kebutuhanmu.</h1>
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-ink-600 sm:text-base">Temukan pilihan kelas JLPT N3 di TokuUp. Mulai belajar secara mandiri atau dapatkan pendampingan mentor sesuai dengan kebutuhan dan ritme belajarmu.</p>
             
             <div className="mx-auto mt-9 grid min-w-0 max-w-xl grid-cols-3 gap-2.5 sm:gap-4">
               {[
-                { label: 'Kelas Tersedia', value: `${programs.length} Program`, icon: <SchoolIcon sx={{ fontSize: 18 }} className="text-brand-700" /> },
-                { label: 'Model Belajar', value: '2 Pilihan', icon: <GroupsIcon sx={{ fontSize: 18 }} className="text-emerald-700" /> },
-                { label: 'Coba Materi', value: 'Preview Gratis', icon: <CheckIcon sx={{ fontSize: 18 }} className="text-achievement-700" /> },
+                { label: 'Pilihan Kelas', value: `${programs.length} Program`, icon: <SchoolIcon sx={{ fontSize: 18 }} className="text-brand-700" /> },
+                { label: 'Metode Belajar', value: 'Mandiri atau bersama mentor', icon: <GroupsIcon sx={{ fontSize: 18 }} className="text-emerald-700" /> },
+                { label: 'Materi Belajar', value: 'Materi dan latihan pendukung pembelajaran', icon: <CheckIcon sx={{ fontSize: 18 }} className="text-achievement-700" /> },
               ].map(({ label, value, icon }) => (
                 <div key={label} className="flex flex-col items-center justify-center rounded-2xl border border-white/90 bg-white/80 p-3 shadow-sm backdrop-blur-sm transition-all hover:border-brand-200 hover:shadow-md sm:p-4">
                   <div className="mb-1.5 flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50/80 sm:h-8 sm:w-8">
@@ -288,7 +288,7 @@ export default function Pricing({ programs = [], seo = {} }) {
         <motion.section {...reveal} className="bg-slate-900 px-5 py-16 text-white sm:px-8 lg:px-20 lg:py-24">
           <div className="mx-auto max-w-7xl">
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div><p className="text-xs font-black uppercase text-brand-300">Katalog Program</p><h2 className="mt-2 text-3xl font-black">Pilihan kelas aktif</h2></div>
+              <div><p className="text-xs font-black uppercase text-brand-300">Katalog Program</p><h2 className="mt-2 text-3xl font-black">Pilihan Kelas Aktif</h2><p className="mt-1.5 text-sm text-slate-300">Temukan kelas yang tepat untuk perjalanan belajarmu.</p></div>
               <p className="text-sm font-semibold text-slate-400">{filteredPrograms.length} dari {programs.length} kelas tampil</p>
             </div>
 
@@ -333,8 +333,8 @@ export default function Pricing({ programs = [], seo = {} }) {
             )}
 
             <div className="mt-8 flex flex-col gap-4 border-t border-slate-800 pt-8 sm:flex-row sm:items-center sm:justify-between">
-              <div><p className="font-black">Ingin mencoba materi terlebih dahulu?</p><p className="mt-1 text-sm text-slate-300">Daftar akun gratis untuk mengakses modul preview dan latihan dasar.</p></div>
-              <Button href={auth?.user ? (programs[0]?.slug ? route('user.modul.program', programs[0].slug) : '#pilihan-kelas') : route('register')} className="w-full !rounded-xl !bg-brand-600 !text-white hover:!bg-brand-500 sm:w-auto">{auth?.user ? 'Mulai coba materi gratis' : 'Daftar & coba gratis'}</Button>
+              <div><p className="font-black">Ingin Mencoba Materi TokuUp Terlebih Dahulu?</p><p className="mt-1 text-sm text-slate-300">Daftar gratis untuk mengakses materi preview dan latihan dasar sebelum memilih kelas.</p></div>
+              <Button href={auth?.user ? (programs[0]?.slug ? route('user.modul.program', programs[0].slug) : '#pilihan-kelas') : route('register')} className="w-full !rounded-xl !bg-brand-600 !text-white hover:!bg-brand-500 sm:w-auto">Coba Gratis</Button>
             </div>
           </div>
         </motion.section>
@@ -342,8 +342,8 @@ export default function Pricing({ programs = [], seo = {} }) {
         <motion.section {...reveal} className="bg-white px-5 py-16 sm:px-8 lg:px-20 lg:py-24">
           <div className="mx-auto max-w-6xl">
             <div className="grid gap-6 border-b border-gray-200 pb-8 md:grid-cols-[0.8fr_1.2fr] md:items-end">
-              <div><p className="text-xs font-black uppercase text-learning-700">Bandingkan akses</p><h2 className="mt-3 text-3xl font-black text-ink-900">Mandiri atau bersama mentor?</h2></div>
-              <p className="max-w-xl text-sm leading-7 text-ink-600 md:justify-self-end">Keduanya menggunakan kurikulum roadmap yang sama. Perbedaannya terletak pada jadwal belajar dan bimbingan mentor.</p>
+              <div><p className="text-xs font-black uppercase text-learning-700">Bandingkan akses</p><h2 className="mt-3 text-3xl font-black text-ink-900">Belajar Mandiri atau Bersama Mentor?</h2></div>
+              <p className="max-w-xl text-sm leading-7 text-ink-600 md:justify-self-end">Keduanya menggunakan kurikulum dan roadmap yang sama. Perbedaannya ada pada pengaturan jadwal belajar dan pendampingan mentor.</p>
             </div>
 
             <div className="mt-8 overflow-x-auto">
@@ -365,8 +365,8 @@ export default function Pricing({ programs = [], seo = {} }) {
           <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.72fr_1.28fr]">
             <div>
               <AccessTimeIcon className="text-brand-600" sx={{ fontSize: 30 }} />
-              <h2 className="mt-4 text-3xl font-black text-ink-900">Pertanyaan sebelum memilih kelas.</h2>
-              <p className="mt-4 text-sm leading-7 text-ink-600">Jawaban seputar aktivasi instan, modul preview, durasi akses, dan access key.</p>
+              <h2 className="mt-4 text-3xl font-black text-ink-900">Pertanyaan Sebelum Memilih Kelas</h2>
+              <p className="mt-4 text-sm leading-7 text-ink-600">Temukan jawaban tentang aktivasi kelas, materi preview, masa akses, dan Access Key.</p>
             </div>
             <div className="divide-y divide-gray-200 border-y border-gray-200">
               {faqs.map((faq, index) => {

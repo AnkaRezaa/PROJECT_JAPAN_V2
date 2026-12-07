@@ -35,7 +35,7 @@ export default function Register({ referralsEnabled = false, referralCode = '', 
                     </button>
                 </div>
 
-                <h2 className="mb-1 text-xl font-extrabold text-[#2D3742]">Buat akun baru</h2>
+                <h2 className="mb-1 text-xl font-extrabold text-[#2D3742]">Buat Akun Baru</h2>
                 <p className="mb-6 text-sm text-[#55616D]">Mulai perjalanan belajar bahasa Jepang Anda hari ini.</p>
 
                 <form onSubmit={submit} className="space-y-4">
@@ -117,14 +117,14 @@ export default function Register({ referralsEnabled = false, referralCode = '', 
                                 required
                             />
                             <span className="text-sm text-gray-500">
-                                Saya menyetujui <Link href="/terms" className="font-medium text-brand-600 hover:underline">Syarat & Ketentuan</Link> dan <Link href="/privacy-policy" className="font-medium text-brand-600 hover:underline">Kebijakan Privasi</Link>.
+                                Saya telah membaca dan menyetujui <Link href="/terms" className="font-medium text-brand-600 hover:underline">Syarat dan Ketentuan</Link> serta <Link href="/privacy-policy" className="font-medium text-brand-600 hover:underline">Kebijakan Privasi</Link>.
                             </span>
                         </label>
                         {errors.terms_accepted && <p className="mt-1 text-xs text-red-600">{errors.terms_accepted}</p>}
                     </div>
 
                     <button type="submit" disabled={processing || !data.terms_accepted || betaClosed} className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-brand-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
-                        Daftar Akun (登録する)
+                        Daftar Sekarang
                     </button>
 
                     <div className="relative flex items-center justify-center my-4">
@@ -142,7 +142,7 @@ export default function Register({ referralsEnabled = false, referralCode = '', 
             </div>
 
             <p className="text-center text-sm text-gray-500 mt-6">
-                Sudah punya akun? <Link href={route('login')} className="text-brand-600 font-semibold no-underline hover:underline">Masuk</Link>
+                Sudah punya akun? <Link href={route('login')} className="text-brand-600 font-semibold no-underline hover:underline">Masuk.</Link>
             </p>
         </GuestAuthLayout>
     );

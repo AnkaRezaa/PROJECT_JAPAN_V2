@@ -129,7 +129,7 @@ export default function PublicClassShow({ program, seo = {} }) {
                   className="min-h-11 !rounded-xl !bg-brand-600 !text-white hover:!bg-brand-500 shadow-sm"
                 >
                   <PlayArrowIcon sx={{ fontSize: 18 }} className="mr-1" />
-                  {auth?.user ? 'Coba Gratis Week 1' : 'Daftar & Coba Gratis Week 1'}
+                  {auth?.user ? 'Coba Gratis Minggu 1' : 'Daftar & Coba Gratis Minggu 1'}
                 </Button>
                 {plans.length > 0 && (
                   <a
@@ -153,7 +153,7 @@ export default function PublicClassShow({ program, seo = {} }) {
             <div className="max-w-2xl">
               <p className="text-xs font-black uppercase text-brand-600">Isi kelas</p>
               <h2 className="mt-2 text-2xl font-black sm:text-3xl">Roadmap yang akan dipelajari</h2>
-              <p className="mt-3 text-sm leading-6 text-gray-600">Materi dibuka mengikuti aturan kelas dan progres belajar masing-masing peserta.</p>
+              <p className="mt-3 text-sm leading-6 text-gray-600">Materi akan terbuka sesuai aturan kelas dan progres belajarmu.</p>
             </div>
 
             {modules.length > 0 ? (

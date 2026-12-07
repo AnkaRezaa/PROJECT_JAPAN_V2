@@ -22,13 +22,13 @@ export default function GuestAuthLayout({ children }) {
 
                     <div className="max-w-xl pb-8">
                         <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#9DDCB3]/50 bg-[#D2F0DD]/15 px-4 py-2 text-xs font-semibold text-white/90 backdrop-blur-sm">
-                            JLPT N3 STRUCTURED
+                            PEMBELAJARAN BAHASA JEPANG TERSTRUKTUR
                         </div>
                         <h1 className="mb-5 text-4xl font-black leading-[0.95] text-white drop-shadow-xl xl:text-6xl">
-                            Kuasai Bahasa Jepang<br />Satu Tingkat Setiap Waktu.
+                            Belajar Bahasa Jepang,<br />Selangkah demi Selangkah.
                         </h1>
                         <p className="max-w-md text-base leading-relaxed text-white/75 xl:text-lg">
-                            Bergabunglah dengan komunitas TOKU-UP. Pelajaran tergamifikasi yang dirancang untuk membantu Anda meningkatkan kompetensi bahasa Jepang dengan percaya diri.
+                            Bergabunglah dengan TOKU-UP dan lanjutkan perjalanan belajarmu. Pelajari bahasa Jepang melalui materi dan latihan yang tersedia.
                         </p>
                     </div>
 

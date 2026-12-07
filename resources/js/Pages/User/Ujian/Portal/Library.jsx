@@ -66,7 +66,7 @@ export default function Library({ exam_packages = [], levels = [], sessions = []
                     <PageHeading
                         eyebrow="Pustaka ujian"
                         title="Kumpulan Ujian"
-                        description="Temukan latihan atau simulasi berdasarkan kategori dan bagian yang ingin kamu ukur."
+                        description="Temukan latihan atau simulasi sesuai kategori dan kemampuan yang ingin kamu uji."
                     />
                 </div>
             </section>
@@ -150,14 +150,14 @@ export default function Library({ exam_packages = [], levels = [], sessions = []
                                 {[
                                     ['all', 'Semua'],
                                     ['practice', 'Latihan Ujian'],
-                                    ['simulation', 'Simulasi ujian'],
+                                    ['simulation', 'Simulasi Ujian'],
                                 ].map(([value, label]) => (
                                     <button key={value} type="button" onClick={() => setType(value)} className={`min-h-[36px] flex-1 rounded-md px-3 text-xs font-black transition sm:flex-none ${type === value ? 'bg-brand-600 text-white' : 'text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-white/10'}`}>
                                         {label}
                                     </button>
                                 ))}
                             </div>
-                            <p className="text-sm text-gray-500 dark:text-gray-400"><strong className="text-gray-900 dark:text-white">{filtered.length}</strong> ujian ditemukan</p>
+                            <p className="text-sm text-gray-500 dark:text-gray-400">Ditemukan <strong className="text-gray-900 dark:text-white">{filtered.length}</strong> ujian.</p>
                         </div>
 
                         {visibleExams.length > 0 ? (

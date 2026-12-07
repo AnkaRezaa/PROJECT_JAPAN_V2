@@ -180,7 +180,7 @@ export default function ProfilSuperAdmin() {
                                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50 dark:bg-gray-900/50 rounded-2xl border border-slate-100 dark:border-gray-800 p-5 transition-colors duration-300">
                                                 <div>
                                                     <p className="font-bold text-slate-800 dark:text-white transition-colors duration-300">Mode Tampilan Global</p>
-                                                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 transition-colors duration-300">Tema diatur dari tombol kanan atas agar tidak ada kontrol ganda.</p>
+                                                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 transition-colors duration-300">Ubah tema melalui tombol di bagian kanan atas agar tidak ada kontrol ganda.</p>
                                                 </div>
                                                 <span className="shrink-0 rounded-xl bg-slate-900 px-5 py-3 text-xs font-black uppercase tracking-widest text-white dark:bg-white dark:text-slate-900">
                                                     {themeLabel}

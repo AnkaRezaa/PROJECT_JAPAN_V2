@@ -102,7 +102,7 @@ export default function ReviewIndex({
                         </span>
                         <h1 className="mt-2.5 text-2xl font-black tracking-tight text-gray-950 dark:text-white sm:text-3xl">Review</h1>
                         <p className="mt-1.5 max-w-2xl text-sm font-medium leading-6 text-gray-600 dark:text-gray-300">
-                            Lihat kembali latihan yang sudah dikerjakan dan perkembangan status materimu.
+                            Lihat latihan yang sudah kamu kerjakan dan pantau perkembangan belajarmu.
                         </p>
                     </div>
 
@@ -125,7 +125,7 @@ export default function ReviewIndex({
 
                 <section data-tour="review-stats" aria-labelledby="review-stats" className="py-6">
                     <div className="flex items-center justify-between gap-3">
-                        <h2 id="review-stats" className="text-base font-black text-gray-950 dark:text-white">Ringkasan {filters.range} hari</h2>
+                        <h2 id="review-stats" className="text-base font-black text-gray-950 dark:text-white">Ringkasan {filters.range} Hari</h2>
                         <select value={filters.range} onChange={(event) => updateFilter('range', event.target.value)} aria-label="Rentang statistik" className="rounded-2xl border-2 border-gray-200 bg-white py-2 pl-3 pr-8 text-sm font-extrabold text-gray-700 focus:border-violet-400 focus:ring-0 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
                             <option value="7">7 hari</option>
                             <option value="30">30 hari</option>
@@ -154,7 +154,7 @@ export default function ReviewIndex({
 
                 <section data-tour="review-history" aria-labelledby="review-history" className="pt-2">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <h2 id="review-history" className="text-base font-black text-gray-950 dark:text-white">Aktivitas terbaru</h2>
+                        <h2 id="review-history" className="text-base font-black text-gray-950 dark:text-white">Aktivitas Terbaru</h2>
                         <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
                             <select value={filters.program} onChange={(event) => updateFilter('program', event.target.value)} aria-label="Filter kelas" className="min-w-0 rounded-2xl border-2 border-gray-200 bg-white py-2 pl-2.5 pr-7 text-xs font-extrabold text-gray-700 focus:border-violet-400 focus:ring-0 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
                                 <option value="">Semua kelas</option>
@@ -207,7 +207,7 @@ export default function ReviewIndex({
                         </div>
                     ) : (
                         <p className="mt-5 rounded-3xl border-2 border-dashed border-gray-300 bg-white px-4 py-12 text-center text-sm font-bold text-gray-500 shadow-[0_4px_0_0_#e5e7eb] dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:shadow-[0_4px_0_0_#111827]">
-                            Belum ada aktivitas yang sesuai filter ini.
+                            Belum ada aktivitas yang sesuai dengan filter ini.
                         </p>
                     )}
 

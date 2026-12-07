@@ -1023,7 +1023,7 @@ export default function Show({ exam }) {
             <div className="mx-auto grid max-w-6xl gap-7 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:py-10">
                 <div className="space-y-8">
                     <section>
-                        <h2 className="text-xl font-black">Bagian ujian</h2>
+                        <h2 className="text-xl font-black">Bagian Ujian</h2>
                         <div className="mt-4 space-y-3">
                             {exam.sections?.map((section, index) => (
                                 <div key={section.key} className="flex gap-4 rounded-lg border border-[#dbe5df] bg-white p-4 dark:border-white/10 dark:bg-[#142019] sm:p-5">
@@ -1035,12 +1035,12 @@ export default function Show({ exam }) {
                     </section>
 
                     <section className="border-t border-gray-200 pt-8 dark:border-white/10">
-                        <h2 className="text-xl font-black">Ketentuan pengerjaan</h2>
+                        <h2 className="text-xl font-black">Ketentuan Pengerjaan</h2>
                         <ul className="mt-4 grid gap-3 text-sm leading-6 text-gray-600 dark:text-gray-300 sm:grid-cols-2">
-                            <li className="flex gap-3"><CheckCircleRoundedIcon className="mt-0.5 shrink-0 text-brand-600" sx={{ fontSize: 19 }} /> Waktu berjalan setelah sesi dimulai.</li>
-                            <li className="flex gap-3"><CheckCircleRoundedIcon className="mt-0.5 shrink-0 text-brand-600" sx={{ fontSize: 19 }} /> Jawaban terakhir dikirim saat waktu habis.</li>
-                            <li className="flex gap-3"><CheckCircleRoundedIcon className="mt-0.5 shrink-0 text-brand-600" sx={{ fontSize: 19 }} /> Soal dapat ditandai untuk diperiksa kembali.</li>
-                            <li className="flex gap-3"><CheckCircleRoundedIcon className="mt-0.5 shrink-0 text-brand-600" sx={{ fontSize: 19 }} /> Hasil simulasi tidak mengubah progres kelas.</li>
+                            <li className="flex gap-3"><CheckCircleRoundedIcon className="mt-0.5 shrink-0 text-brand-600" sx={{ fontSize: 19 }} /> Waktu mulai berjalan setelah sesi dimulai.</li>
+                            <li className="flex gap-3"><CheckCircleRoundedIcon className="mt-0.5 shrink-0 text-brand-600" sx={{ fontSize: 19 }} /> Jawaban akan dikirim secara otomatis saat waktu habis.</li>
+                            <li className="flex gap-3"><CheckCircleRoundedIcon className="mt-0.5 shrink-0 text-brand-600" sx={{ fontSize: 19 }} /> Tandai soal yang ingin kamu periksa kembali.</li>
+                            <li className="flex gap-3"><CheckCircleRoundedIcon className="mt-0.5 shrink-0 text-brand-600" sx={{ fontSize: 19 }} /> Hasil simulasi tidak memengaruhi progres kelas.</li>
                         </ul>
                     </section>
 
@@ -1048,8 +1048,8 @@ export default function Show({ exam }) {
                 </div>
 
                 <aside className="self-start rounded-lg border border-[#dbe5df] bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#142019] lg:sticky lg:top-24">
-                    <h2 className="text-lg font-black">Pemeriksaan perangkat</h2>
-                    <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">Konfirmasi kesiapan sebelum masuk ke ruang ujian.</p>
+                    <h2 className="text-lg font-black">Pemeriksaan Perangkat</h2>
+                    <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">Pastikan perangkatmu siap sebelum masuk ke ruang ujian.</p>
                     <div className="mt-5 space-y-2">
                         {[
                             ['connection', 'Koneksi internet stabil', WifiRoundedIcon],
@@ -1066,7 +1066,7 @@ export default function Show({ exam }) {
                     </div>
                     {startError && <p className="mt-4 text-sm font-semibold text-rose-600">{startError}</p>}
                     <button type="button" disabled={!allChecked || !exam.session_id || starting} onClick={startExam} className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-black text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500 dark:disabled:bg-gray-800 dark:disabled:text-gray-400">
-                        {starting ? <LoadingSpinner /> : <LockClockOutlinedIcon sx={{ fontSize: 19 }} />} {starting ? 'Menyiapkan ujian...' : !exam.session_id ? 'Sesi belum tersedia' : allChecked ? (exam.status === 'completed' ? 'Kerjakan lagi' : 'Mulai ujian') : 'Lengkapi pemeriksaan'}
+                        {starting ? <LoadingSpinner /> : <LockClockOutlinedIcon sx={{ fontSize: 19 }} />} {starting ? 'Menyiapkan ujian...' : !exam.session_id ? 'Sesi belum tersedia' : allChecked ? (exam.status === 'completed' ? 'Kerjakan lagi' : 'Mulai ujian') : 'Lengkapi Pemeriksaan'}
                     </button>
                     <p className="mt-3 text-center text-xs leading-5 text-gray-500 dark:text-gray-400">Jawaban disimpan saat berpindah soal dan sebelum ujian dikirim.</p>
                 </aside>

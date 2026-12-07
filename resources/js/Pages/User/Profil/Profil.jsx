@@ -327,7 +327,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
     const achievementPreviewCount = achievements.length;
     const nextAchievementHint = achievements.length > 0
         ? 'Pertahankan streak dan skor kuis untuk membuka lencana berikutnya.'
-        : 'Mulai dari kuis pertama atau selesaikan modul mingguan untuk membuka lencana.';
+        : 'Selesaikan kuis pertamamu atau modul mingguan untuk membuka lencana.';
 
     return (
         <MotionConfig reducedMotion="user">
@@ -519,7 +519,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                     <div>
                                                         <p className="text-sm font-black text-gray-900 dark:text-white">Galeri Lencana</p>
                                                         <p className="mt-1 text-xs font-semibold text-gray-500 dark:text-gray-400">
-                                                            {achievementPreviewCount > 0 ? 'Lencana terbaru dan slot target berikutnya.' : 'Slot target disiapkan untuk progres berikutnya.'}
+                                                            {achievementPreviewCount > 0 ? 'Lencana terbaru dan slot target berikutnya.' : 'Slot lencana tersedia untuk pencapaian berikutnya.'}
                                                         </p>
                                                     </div>
                                                     <Link href={route('user.progress')} className="rounded-2xl border-2 border-gray-200 bg-white px-4 py-2 text-xs font-black uppercase tracking-wide text-sky-700 shadow-[0_3px_0_0_#e5e7eb] transition hover:border-sky-300 hover:bg-sky-50 dark:border-gray-700 dark:bg-gray-900 dark:text-sky-300 dark:shadow-[0_3px_0_0_#111827]">
@@ -594,7 +594,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                             </div>
                                                             <div>
                                                                 <p className="text-sm font-black text-gray-800 dark:text-gray-200">Mode Tampilan</p>
-                                                                <p className="mt-0.5 text-xs font-medium text-gray-500 dark:text-gray-400">Tema diatur dari tombol kanan atas.</p>
+                                                                <p className="mt-0.5 text-xs font-medium text-gray-500 dark:text-gray-400">Ubah tema melalui tombol di bagian kanan atas.</p>
                                                             </div>
                                                         </div>
                                                         <span className="shrink-0 rounded-xl border-2 border-gray-200 bg-white px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white">
@@ -608,7 +608,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                             </div>
                                                             <div>
                                                                 <p className="text-sm font-black text-gray-800 dark:text-gray-200">Efek Suara</p>
-                                                                <p className="mt-0.5 text-xs font-medium text-gray-500 dark:text-gray-400">Feedback untuk kuis, flashcard, roadmap, dan pembayaran.</p>
+                                                                <p className="mt-0.5 text-xs font-medium text-gray-500 dark:text-gray-400">Suara pemberitahuan untuk kuis, flashcard, roadmap, dan pembayaran.</p>
                                                             </div>
                                                         </div>
                                                         <button
@@ -629,13 +629,13 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                             </div>
                                                             <div>
                                                                 <p className="text-sm font-black text-gray-800 dark:text-gray-200">Bantuan Baca Jepang</p>
-                                                                <p className="mt-0.5 text-xs font-medium leading-5 text-gray-500 dark:text-gray-400">Atur bantuan yang tampil di materi, flashcard, kuis, dan berita.</p>
+                                                                <p className="mt-0.5 text-xs font-medium leading-5 text-gray-500 dark:text-gray-400">Atur bantuan membaca yang ditampilkan pada materi, flashcard, kuis, dan berita.</p>
                                                             </div>
                                                         </div>
                                                         <div className="mt-4 grid gap-3 sm:grid-cols-2">
                                                             {[
-                                                                { key: 'show_romaji', label: 'Romaji', description: 'Tampilkan ejaan latin di bawah bacaan Jepang.' },
-                                                                { key: 'show_indonesian_translation', label: 'Terjemahan Indonesia', description: 'Tampilkan arti saat materi menyediakannya.' },
+                                                                { key: 'show_romaji', label: 'Romaji', description: 'Tampilkan ejaan Latin di bawah teks bahasa Jepang.' },
+                                                                { key: 'show_indonesian_translation', label: 'Terjemahan Indonesia', description: 'Tampilkan terjemahan bahasa Indonesia jika tersedia pada materi.' },
                                                             ].map((preference) => (
                                                                 <button
                                                                     key={preference.key}
@@ -867,8 +867,8 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                 <h3 className="text-xl font-black text-gray-950 dark:text-white">{isPrem ? 'Akses Aktif' : 'Preview Week 1'}</h3>
                                                 <p className="mt-1 text-sm font-medium text-gray-600 dark:text-gray-400">
                                                     {isPrem
-                                                        ? (accessStatus.has_full_access ? 'Anda memiliki akses penuh ke seluruh kelas.' : `Anda memiliki akses aktif untuk ${accessStatus.active_program_count || 1} kelas.`)
-                                                        : 'Akses Anda terbatas. Upgrade sekarang untuk membuka seluruh pelajaran.'}
+                                                        ? (accessStatus.has_full_access ? 'Kamu memiliki akses penuh ke seluruh kelas.' : `Kamu memiliki akses aktif untuk ${accessStatus.active_program_count || 1} kelas.`)
+                                                        : 'Aksesmu terbatas. Upgrade sekarang untuk membuka seluruh pelajaran.'}
                                                 </p>
                                                 {isPrem && activeUntilLabel && (
                                                     <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
@@ -946,7 +946,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                 <h3 className="text-lg font-black text-gray-950 dark:text-white">Access Key</h3>
                                             </div>
                                             <p className="mb-6 text-sm font-medium text-gray-600 dark:text-gray-400">
-                                                Masukkan kode dari sensei untuk membuka akses belajar. Form ini dipindah dari dashboard agar halaman awal tetap fokus ke aktivitas belajar.
+                                                Masukkan kode akses untuk membuka akses belajar pada kelas terkait.
                                             </p>
                                             {isPrem && activeUntilLabel && (
                                                 <div className="mb-6 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 py-3 text-sm font-extrabold text-amber-800 dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-300">
@@ -961,7 +961,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                     className="h-12 flex-1 rounded-2xl border-2 border-gray-200 bg-white px-4 text-sm font-black uppercase tracking-widest text-gray-900 outline-none focus:border-sky-400 dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-sky-500"
                                                 />
                                                 <button disabled={accessKeyForm.processing} className="h-12 rounded-2xl bg-[#58CC02] px-6 text-sm font-black uppercase tracking-wide text-white shadow-[0_4px_0_0_#46A302] transition hover:bg-[#4ec002] active:translate-y-[2px] active:shadow-none disabled:opacity-50">
-                                                    {accessKeyForm.processing ? 'Mengecek...' : 'Redeem'}
+                                                    {accessKeyForm.processing ? 'Mengecek...' : 'Gunakan Kode'}
                                                 </button>
                                             </form>
                                             {accessKeyForm.errors.access_key && <p className="mt-3 text-xs font-extrabold text-rose-600">{accessKeyForm.errors.access_key}</p>}

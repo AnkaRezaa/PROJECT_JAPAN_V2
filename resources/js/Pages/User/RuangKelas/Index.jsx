@@ -230,7 +230,7 @@ export default function Index({
                                             type="text"
                                             value={data.join_code}
                                             onChange={(e) => setData('join_code', e.target.value)}
-                                            placeholder="Masukkan kode kelas (contoh: ABC-1234)"
+                                            placeholder="Masukkan kode kelas atau tautan untuk bergabung."
                                             className="h-12 w-full rounded-2xl border-2 border-gray-200 bg-gray-50 pl-10 pr-4 text-sm font-bold text-gray-900 placeholder:text-gray-400 focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-0 dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:border-rose-500"
                                         />
                                     </div>
@@ -383,12 +383,12 @@ export default function Index({
                                         <CalendarMonthIcon sx={{ fontSize: 24 }} />
                                     </div>
                                     <h4 className="mt-3 text-sm font-black text-gray-900 dark:text-white">
-                                        Belum Ada Jadwal Sesi Live
+                                        Belum ada jadwal sesi live.
                                     </h4>
                                     <p className="mt-1 text-xs font-medium leading-relaxed text-gray-500 dark:text-gray-400">
                                         {hasKloter
-                                            ? 'Mentor akan memperbarui jadwal sebelum sesi tatap muka berikutnya dimulai. Cek kembali secara berkala.'
-                                            : 'Anda belum terdaftar di kloter aktif. Pilih program pembelajaran untuk mendapatkan alokasi kloter bimbingan.'}
+                                            ? 'Jadwal akan muncul setelah mentor membuat sesi berikutnya.'
+                                            : 'Kamu belum terdaftar di kloter aktif. Pilih program pembelajaran untuk mendapatkan alokasi kloter bimbingan.'}
                                     </p>
                                 </div>
                             )}

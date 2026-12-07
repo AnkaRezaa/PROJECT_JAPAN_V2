@@ -44,7 +44,7 @@ export default function Login({ status, canResetPassword, betaPrelaunchLock = fa
                 )}
 
                 <h2 className="mb-1 text-xl font-extrabold text-[#2D3742]">Selamat Datang Kembali!</h2>
-                <p className="mb-6 text-sm text-[#55616D]">Siap melanjutkan perjalanan belajar Anda?</p>
+                <p className="mb-6 text-sm text-[#55616D]">Siap melanjutkan belajarmu?</p>
 
                 {status && <div className="mb-4 text-sm font-medium text-green-600 bg-green-50 px-4 py-2 rounded-lg">{status}</div>}
 
@@ -97,11 +97,11 @@ export default function Login({ status, canResetPassword, betaPrelaunchLock = fa
 
                     <label className="flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" checked={data.remember} onChange={(e) => setData('remember', e.target.checked)} className="w-4 h-4 rounded border-gray-300 text-brand-600 focus:ring-focus/20" />
-                        <span className="text-sm text-gray-600">Ingat saya</span>
+                        <span className="text-sm text-gray-600">Ingat Saya</span>
                     </label>
 
                     <button type="submit" disabled={processing} className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-brand-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
-                        Mulai Belajar (始める)
+                        Masuk
                     </button>
 
                     {!betaPrelaunchLock && (
@@ -125,7 +125,7 @@ export default function Login({ status, canResetPassword, betaPrelaunchLock = fa
 
             {!betaPrelaunchLock && (
                 <p className="text-center text-sm text-gray-500 mt-6">
-                    Belum punya akun? <Link href={route('register')} className="text-brand-600 font-semibold no-underline hover:underline">Daftar gratis</Link>
+                    Belum punya akun? <Link href={route('register')} className="text-brand-600 font-semibold no-underline hover:underline">Daftar gratis.</Link>
                 </p>
             )}
         </GuestAuthLayout>

@@ -45,7 +45,7 @@ export default function Index({ active_exam, exam_packages = [], sessions = [], 
         ? route('user.exams.show', active_exam.slug)
         : route('user.exams.library');
     const primaryLabel = active_exam?.status === 'available'
-        ? 'Mulai ujian'
+        ? 'Mulai Ujian'
         : active_exam
             ? 'Lihat detail ujian'
             : 'Lihat kumpulan ujian';
@@ -111,7 +111,7 @@ export default function Index({ active_exam, exam_packages = [], sessions = [], 
                             Siap menguji kemampuan bahasa Jepangmu?
                         </h1>
                         <p className="mt-4 max-w-xl text-sm leading-7 text-[#e1efe7] sm:text-base">
-                            Kerjakan latihan atau simulasi sesuai kategori ujian yang kamu pilih.
+                            Pilih latihan atau simulasi sesuai kategori ujian yang ingin kamu kerjakan.
                         </p>
 
                         {active_exam ? (
@@ -240,13 +240,13 @@ export default function Index({ active_exam, exam_packages = [], sessions = [], 
 
                         <div className="mt-8 overflow-hidden rounded-lg border border-[#dbe5df] bg-white dark:border-white/10 dark:bg-[#142019]">
                             <div className="border-b border-[#dbe5df] bg-[#fff8df] px-5 py-4 dark:border-white/10 dark:bg-amber-950/30">
-                                <h2 className="text-base font-black text-[#5d4400] dark:text-amber-100">Sebelum memasuki ruang ujian</h2>
+                                <h2 className="text-base font-black text-[#5d4400] dark:text-amber-100">Sebelum Memasuki Ruang Ujian</h2>
                             </div>
                             <div className="grid gap-px bg-[#dbe5df] sm:grid-cols-3 dark:bg-white/10">
                                 {[
-                                    ['01', 'Siapkan perangkat', 'Pastikan koneksi dan baterai perangkat mencukupi.'],
-                                    ['02', 'Periksa audio', 'Gunakan earphone untuk bagian mendengarkan.'],
-                                    ['03', 'Jaga sesi', 'Jangan menutup halaman selama ujian berlangsung.'],
+                                    ['01', 'Siapkan Perangkat', 'Pastikan koneksi internet stabil dan baterai perangkat mencukupi.'],
+                                    ['02', 'Periksa Audio', 'Gunakan earphone saat mengerjakan bagian mendengarkan.'],
+                                    ['03', 'Jaga Sesi', 'Jangan tutup halaman selama ujian berlangsung.'],
                                 ].map(([number, title, text]) => (
                                     <div key={number} className="bg-white p-5 dark:bg-[#142019]">
                                         <span className="text-sm font-black text-[#bd8500] dark:text-amber-300">{number}</span>
@@ -309,7 +309,7 @@ export default function Index({ active_exam, exam_packages = [], sessions = [], 
                 <section className="mt-8 flex items-start gap-4 rounded-lg border border-[#cbe6d3] bg-[#e7f8ec] p-5 text-brand-900 dark:border-green-900 dark:bg-green-950/40 dark:text-green-100 sm:items-center">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white/70 dark:bg-white/10"><HeadphonesOutlinedIcon /></span>
                     <div>
-                        <p className="text-sm font-black">Bagian mendengarkan membutuhkan audio yang jelas.</p>
+                        <p className="text-sm font-black">Bagian mendengarkan membutuhkan suara yang jelas.</p>
                         <p className="mt-1 text-sm text-brand-800/80 dark:text-green-100/75">Gunakan earphone dan pilih tempat yang tenang sebelum memulai ujian.</p>
                     </div>
                 </section>

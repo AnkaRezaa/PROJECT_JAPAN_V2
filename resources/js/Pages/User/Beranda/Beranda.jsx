@@ -176,7 +176,7 @@ function DailyGoalCard({ goal = {} }) {
                 </div>
             </div>
             <p className="mt-3.5 hidden text-sm font-medium leading-relaxed text-gray-600 dark:text-gray-400 lg:block">
-                {goal.completed ? 'Target hari ini sudah tercapai! Pertahankan ritme belajarmu besok.' : 'Selesaikan satu sesi latihan kuis untuk menutup target harian.'}
+                {goal.completed ? 'Target hari ini sudah tercapai! Pertahankan ritme belajarmu besok.' : 'Selesaikan satu sesi latihan untuk mencapai target harianmu.'}
             </p>
 
             <Link
@@ -507,7 +507,7 @@ export default function BerandaUser({
                                         </h2>
                                         <p className="mt-1 text-xs font-bold text-[#46A302] dark:text-[#7ce030] lg:hidden">10 soal · +30 XP</p>
                                         <p className="mt-1.5 hidden text-sm font-medium leading-relaxed text-gray-600 dark:text-gray-300 lg:block">
-                                            10 soal pilihan dari seluruh materi yang sudah terbuka. Uji penguasaan Kosakata, Tata Bahasa, dan Wacana.
+                                            Kerjakan 10 soal pilihan dari materi yang sudah terbuka, mencakup kosakata, tata bahasa, dan wacana.
                                         </p>
                                         <div className="mt-3.5 hidden flex-wrap items-center gap-1.5 text-xs font-black lg:flex">
                                             <span className="rounded-xl border border-pink-200 bg-pink-50 px-2.5 py-1 text-pink-700 dark:border-pink-800/60 dark:bg-pink-950/50 dark:text-pink-300">
@@ -596,7 +596,7 @@ export default function BerandaUser({
                                                 : 'text-gray-600 dark:text-gray-300'
                                         }`}>
                                             {weakspotSummary?.has_weakspot
-                                                ? `Ditemukan ${weakspotSummary.count} butir soal yang pernah kamu jawab keliru. Latih kembali untuk menutup celah pemahaman.`
+                                                ? `Temukan ${weakspotSummary.count} soal yang pernah kamu jawab salah, lalu latih kembali untuk memperkuat pemahamanmu.`
                                                 : 'Hebat! Seluruh titik lemah sudah dibersihkan. Kerjakan kuis campuran atau lanjutkan materi untuk mendeteksi area baru.'}
                                         </p>
                                         <div className="mt-3.5 hidden flex-wrap items-center gap-2 text-xs font-black lg:flex">

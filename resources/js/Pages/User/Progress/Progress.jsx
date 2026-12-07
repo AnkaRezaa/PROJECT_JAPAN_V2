@@ -336,18 +336,18 @@ export default function Progress({
                                     Progres Belajar
                                 </h1>
                                 <p className="mt-2.5 max-w-2xl text-sm font-medium leading-6 text-gray-600 dark:text-gray-300">
-                                    Pantau aktivitas, XP, dan materi yang bisa kamu lanjutkan.
+                                    Pantau aktivitas, perolehan XP, dan materi yang bisa kamu lanjutkan.
                                 </p>
 
                                 <div className="mt-6 rounded-2xl border-2 border-teal-200 bg-teal-50/70 p-4 dark:border-teal-800/60 dark:bg-teal-950/30">
-                                    <p className="text-[11px] font-black uppercase tracking-widest text-teal-700 dark:text-teal-300">Langkah berikutnya</p>
+                                    <p className="text-[11px] font-black uppercase tracking-widest text-teal-700 dark:text-teal-300">Langkah Berikutnya</p>
                                     <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                         <div className="min-w-0">
                                             <h2 className="truncate text-base font-black text-gray-950 dark:text-white">
                                                 {nextLearning?.title || 'Pilih kelas untuk mulai belajar'}
                                             </h2>
                                             <p className="mt-1 text-sm font-medium text-gray-600 dark:text-gray-300">
-                                                {nextLearning?.message || 'Pilih kelas aktif agar roadmap belajarmu tersedia di sini.'}
+                                                {nextLearning?.message || 'Pilih kelas aktif untuk mulai belajar dan melihat roadmap pembelajaranmu di sini.'}
                                             </p>
                                         </div>
                                         <Link
@@ -391,7 +391,7 @@ export default function Progress({
                                             </span>
                                             <h2 className="text-lg font-black text-gray-950 dark:text-white">Aktivitas Mingguan</h2>
                                         </div>
-                                        <p className="mt-1 text-sm font-medium text-gray-600 dark:text-gray-300">XP yang dikumpulkan dalam tujuh hari terakhir.</p>
+                                        <p className="mt-1 text-sm font-medium text-gray-600 dark:text-gray-300">XP yang kamu kumpulkan selama tujuh hari terakhir.</p>
                                     </div>
                                     <span className="rounded-full bg-[#58CC02]/15 px-3 py-1 text-xs font-black text-[#46A302] dark:bg-[#58CC02]/20 dark:text-[#7ce030]">
                                         {totalXP.toLocaleString()} XP
@@ -435,8 +435,8 @@ export default function Progress({
                                             <TrackChangesIcon sx={{ fontSize: 20 }} />
                                         </div>
                                         <div>
-                                            <h2 className="text-lg font-black text-gray-950 dark:text-white">Evaluasi Titik Lemah (Weakspot)</h2>
-                                            <p className="text-xs font-bold text-gray-500 dark:text-gray-400">Deteksi otomatis materi yang perlu diperbaiki dari riwayat kuis.</p>
+                                            <h2 className="text-lg font-black text-gray-950 dark:text-white">Evaluasi Titik Lemah</h2>
+                                            <p className="text-xs font-bold text-gray-500 dark:text-gray-400">Temukan materi yang perlu kamu pelajari kembali berdasarkan riwayat kuis.</p>
                                         </div>
                                     </div>
                                     {totalWeakspots > 0 ? (
@@ -445,7 +445,7 @@ export default function Progress({
                                             className="inline-flex min-h-10 items-center gap-1.5 rounded-2xl bg-amber-400 px-4 py-2 text-xs font-black uppercase tracking-wide text-amber-950 shadow-[0_4px_0_0_#d97706] transition hover:bg-amber-300 active:translate-y-[2px] active:shadow-none"
                                         >
                                             <PlayArrowIcon sx={{ fontSize: 16 }} />
-                                            Latih Semua ({totalWeakspots} Soal)
+                                            Latih Semua Titik Lemah ({totalWeakspots})
                                         </Link>
                                     ) : (
                                         <span className="inline-flex items-center gap-1 rounded-full bg-[#58CC02]/15 px-3 py-1 text-xs font-black text-[#46A302] dark:bg-[#58CC02]/20 dark:text-[#7ce030]">
@@ -525,7 +525,7 @@ export default function Progress({
                                         })}
                                     </div>
                                 ) : (
-                                    <div className="mt-5"><EmptyState>Perjalanan belajar belum tersedia.</EmptyState></div>
+                                    <div className="mt-5"><EmptyState>Perjalanan belajarmu belum tersedia.</EmptyState></div>
                                 )}
                             </section>
 
@@ -533,7 +533,7 @@ export default function Progress({
                                 <div className="flex items-center justify-between gap-3">
                                     <div>
                                         <h2 className="text-lg font-black text-gray-950 dark:text-white">Aktivitas Terkini</h2>
-                                        <p className="mt-1 text-sm font-medium text-gray-600 dark:text-gray-300">Pencapaian terbaru dari belajarmu.</p>
+                                        <p className="mt-1 text-sm font-medium text-gray-600 dark:text-gray-300">Lihat pencapaian terbarumu selama belajar.</p>
                                     </div>
                                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
                                         <LocalFireDepartmentIcon sx={{ fontSize: 20 }} />
@@ -558,7 +558,7 @@ export default function Progress({
                                         ))}
                                     </div>
                                 ) : (
-                                    <div className="mt-5"><EmptyState>Belum ada aktivitas yang tercatat.</EmptyState></div>
+                                    <div className="mt-5"><EmptyState>Belum ada aktivitas belajar yang tercatat.</EmptyState></div>
                                 )}
                             </section>
                         </aside>
@@ -573,7 +573,7 @@ export default function Progress({
                             </div>
                         </div>
                         <Link href={nextLearning?.url || route('user.kelas.index')} className="mt-4 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border-2 border-gray-200 bg-white px-5 text-xs font-black uppercase tracking-wide text-gray-800 shadow-[0_3px_0_0_#e5e7eb] transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 active:translate-y-[1px] active:shadow-none dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:shadow-[0_3px_0_0_#111827] sm:mt-0">
-                            Lanjut belajar <ChevronRightIcon sx={{ fontSize: 18 }} />
+                            Lanjutkan Belajar <ChevronRightIcon sx={{ fontSize: 18 }} />
                         </Link>
                     </section>
                 </main>

@@ -242,8 +242,8 @@ export default function KelasPage({ programs = [], activeLiveToday = null }) {
                                 <h1 className="text-xl font-black leading-tight tracking-tight text-gray-950 dark:text-white sm:mt-2.5 sm:text-3xl">Kelas Saya</h1>
                                 <p className="mt-1.5 hidden text-sm font-medium leading-6 text-gray-600 dark:text-gray-300 sm:block">
                                     {enrolledCourses.length > 0
-                                        ? `Kelola dan lanjutkan progres dari ${enrolledCourses.length} kelas aktif di akun Anda.`
-                                        : 'Ruang belajar pribadi Anda dengan akses uji coba gratis Week 1 untuk seluruh program.'}
+                                        ? `Lihat program belajar dan pantau progres dari ${enrolledCourses.length} kelas yang kamu ikuti.`
+                                        : 'Lihat program belajar dengan akses uji coba gratis Minggu 1 untuk seluruh program.'}
                                 </p>
                             </div>
 
@@ -350,7 +350,7 @@ export default function KelasPage({ programs = [], activeLiveToday = null }) {
                                         <span className="sm:hidden">Kelas Terdaftar</span>
                                         <span className="hidden sm:inline">Program Pembelajaran Terdaftar</span>
                                     </h2>
-                                    <p className="hidden text-xs font-medium text-gray-500 dark:text-gray-400 sm:block">Kelas aktif dan program bimbingan mentor yang Anda ikuti.</p>
+                                    <p className="hidden text-xs font-medium text-gray-500 dark:text-gray-400 sm:block">Kelas aktif dan program bimbingan mentor yang kamu ikuti.</p>
                                 </div>
                                 <span className="rounded-full bg-sky-100 px-3 py-0.5 text-xs font-black text-sky-800 dark:bg-sky-950/60 dark:text-sky-300">{enrolledCourses.length} kelas</span>
                             </div>

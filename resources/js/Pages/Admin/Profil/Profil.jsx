@@ -171,7 +171,7 @@ export default function ProfilAdmin() {
                                                         <div className="flex items-center justify-between gap-4">
                                                             <div>
                                                                 <p className="text-sm font-bold text-gray-700 dark:text-gray-300 transition-colors duration-300">Mode Tampilan</p>
-                                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-relaxed transition-colors duration-300">Tema diatur dari tombol kanan atas agar konsisten di semua halaman.</p>
+                                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-relaxed transition-colors duration-300">Ubah tema melalui tombol di bagian kanan atas agar konsisten di semua halaman.</p>
                                                             </div>
                                                             <span className="shrink-0 rounded-xl bg-gray-900 px-4 py-2 text-xs font-black uppercase tracking-widest text-white dark:bg-white dark:text-gray-900">
                                                                 {themeLabel}

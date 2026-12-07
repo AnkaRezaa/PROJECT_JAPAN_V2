@@ -17,7 +17,7 @@ export default function Ranking({ ranking = [], ranking_sessions = [], ranking_s
             <Head title="Ranking Ujian" />
             <section className="border-b border-[#dbe5df] bg-white dark:border-white/10 dark:bg-[#111b16]">
                 <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
-                    <PageHeading eyebrow="Hasil simulasi" title="Ranking Ujian" description="Bandingkan hasil pada sesi, level, dan naskah simulasi yang sama." />
+                    <PageHeading eyebrow="Hasil simulasi" title="Ranking Ujian" description="Bandingkan hasil peserta pada sesi, level, dan naskah simulasi yang sama." />
                 </div>
             </section>
 
