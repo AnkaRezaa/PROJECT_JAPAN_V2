@@ -393,7 +393,7 @@ class SuperAdminKontenController extends SuperAdminDasarController
                 'id' => $attachment->id,
                 'file_name' => $attachment->file_name,
                 'file_type' => $attachment->file_type,
-                'url' => $attachment->file_path ? asset("storage/{$attachment->file_path}") : null,
+                'url' => $attachment->file_path ? '/storage/'.ltrim($attachment->file_path, '/') : null,
                 'video_embed_url' => $attachment->video_embed_url,
                 'size' => $attachment->file_size,
             ])->values(),

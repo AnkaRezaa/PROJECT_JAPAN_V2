@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Berita;
 use App\Models\Flashcard;
 use App\Models\HariModul;
 use App\Models\Kosakata;
@@ -9,7 +10,9 @@ use App\Models\Modul;
 use App\Models\Pengguna;
 use App\Models\ProgramPembelajaran;
 use App\Models\SetFlashcard;
+use App\Services\PublicNewsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -142,4 +145,58 @@ it('generates type 1 reading questions from day flashcards idempotently even wit
         ->assertSessionDoesntHaveErrors();
 
     expect($quiz->questions()->count())->toBe(1);
+});
+
+it('returns relative storage URLs for Berita thumbnails even when APP_URL is localhost', function () {
+    config(['app.url' => 'http://localhost']);
+
+    $withCover = new Berita([
+        'title' => 'Berita Cover',
+        'cover_image_path' => 'news/covers/sample.png',
+    ]);
+    expect($withCover->thumbnailUrl())->toBe('/storage/news/covers/sample.png');
+
+    $withBodyImg = new Berita([
+        'title' => 'Berita Body',
+        'body' => '<p>Halo <img src="http://localhost/storage/news/inline.png" alt="inline" /></p>',
+    ]);
+    expect($withBodyImg->thumbnailUrl())->toBe('/storage/news/inline.png');
+});
+
+it('returns relative storage URLs for public news summaries, details, and user news attachments', function () {
+    config(['app.url' => 'http://localhost']);
+
+    $user = Pengguna::factory()->create(['role' => 'user']);
+    $news = Berita::create([
+        'title' => 'Berita Lampiran Storage',
+        'slug' => 'berita-storage-dec7',
+        'excerpt' => 'Ringkasan berita.',
+        'body' => '<p>Konten berita.</p>',
+        'cover_image_path' => 'news/covers/pub.png',
+        'status' => 'published',
+        'audience' => 'all',
+        'is_public' => true,
+        'category' => 'platform',
+        'published_at' => now()->subMinute(),
+    ]);
+
+    $news->attachments()->create([
+        'file_name' => 'doc.pdf',
+        'file_type' => 'document',
+        'file_path' => 'news/attachments/doc.pdf',
+        'sort_order' => 0,
+    ]);
+
+    $service = app(PublicNewsService::class);
+    $summary = $service->summary($news);
+    $detail = $service->detail($news);
+
+    expect($summary['thumbnail_url'])->toBe('/storage/news/covers/pub.png')
+        ->and($detail['attachments'][0]['url'])->toBe('/storage/news/attachments/doc.pdf');
+
+    $this->actingAs($user)
+        ->get(route('user.news.show', $news))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('newsItem.attachments.0.url', '/storage/news/attachments/doc.pdf'));
 });

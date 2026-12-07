@@ -50,7 +50,7 @@ class SuperAdminGamifikasiController extends SuperAdminDasarController
                 'rank' => $index + 1,
                 'name' => $user->username,
                 'email' => $user->email,
-                'avatar' => $user->avatar ? (str_starts_with($user->avatar, 'http') ? $user->avatar : asset('storage/' . $user->avatar)) : null,
+                'avatar' => $user->avatar ? (str_starts_with($user->avatar, 'http') ? $user->avatar : '/storage/'.ltrim($user->avatar, '/')) : null,
                 'xp' => number_format($user->xp) . ' XP',
                 'streak' => $user->streak_count . ' hari',
             ]),

@@ -117,5 +117,5 @@ it('loads summary images without per-article queries and respects empty and inde
     $queries = DB::getQueryLog();
     DB::disableQueryLog();
     expect($queries)->toHaveCount(1)->and($items)->toHaveCount(4)
-        ->and($items->first()['thumbnail_url'])->toBe(asset('storage/news/cover.jpg'));
+        ->and($items->first()['thumbnail_url'])->toBe('/storage/news/cover.jpg');
 });

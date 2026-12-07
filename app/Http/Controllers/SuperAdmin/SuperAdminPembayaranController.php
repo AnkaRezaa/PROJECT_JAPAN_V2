@@ -119,7 +119,7 @@ class SuperAdminPembayaranController extends SuperAdminDasarController
                 'notes' => $transaction->notes,
                 'processed_at' => optional($transaction->processed_at)->diffForHumans(),
                 'created_at' => $transaction->created_at?->toIso8601String(),
-                'proof_url' => $transaction->proof_of_payment_path ? asset("storage/{$transaction->proof_of_payment_path}") : null,
+                'proof_url' => $transaction->proof_of_payment_path ? '/storage/'.ltrim($transaction->proof_of_payment_path, '/') : null,
             ]),
             'plans' => PaketPembayaran::query()
                 ->with('programPembelajaran:id,title')

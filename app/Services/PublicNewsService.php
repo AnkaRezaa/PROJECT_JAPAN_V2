@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Berita;
 use App\Models\LampiranBerita;
+use App\Models\ProgramPembelajaran;
 use Illuminate\Database\Eloquent\Builder;
 
 class PublicNewsService
@@ -29,7 +30,11 @@ class PublicNewsService
             'excerpt' => $news->excerpt,
             'category' => $news->category,
             'published_label' => $news->published_at?->translatedFormat('d F Y'),
-            'thumbnail_url' => $imagePath ? asset("storage/{$imagePath}") : null,
+            'thumbnail_url' => $imagePath
+                ? (str_starts_with($imagePath, 'http') || str_starts_with($imagePath, '/storage/')
+                    ? ProgramPembelajaran::normalizeThumbnailUrl($imagePath)
+                    : '/storage/'.ltrim($imagePath, '/'))
+                : null,
             'cover_image_alt' => $news->cover_image_alt,
             'url' => route('public.news.show', $news->getRouteKey()),
         ];
@@ -51,7 +56,7 @@ class PublicNewsService
                 'id' => $attachment->id,
                 'file_name' => $attachment->file_name,
                 'file_type' => $attachment->file_type,
-                'url' => $attachment->file_path ? asset("storage/{$attachment->file_path}") : null,
+                'url' => $attachment->file_path ? '/storage/'.ltrim($attachment->file_path, '/') : null,
                 'video_embed_url' => $attachment->video_embed_url,
             ])->values(),
         ];

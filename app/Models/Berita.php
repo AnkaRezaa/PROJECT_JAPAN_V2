@@ -76,7 +76,9 @@ class Berita extends Model
     public function thumbnailUrl(): ?string
     {
         if ($this->cover_image_path) {
-            return asset("storage/{$this->cover_image_path}");
+            return str_starts_with($this->cover_image_path, 'http') || str_starts_with($this->cover_image_path, '/storage/')
+                ? ProgramPembelajaran::normalizeThumbnailUrl($this->cover_image_path)
+                : '/storage/'.ltrim($this->cover_image_path, '/');
         }
 
         $attachment = $this->relationLoaded('attachments')
@@ -84,7 +86,9 @@ class Berita extends Model
             : $this->attachments()->where('file_type', 'image')->first();
 
         if ($attachment?->file_path) {
-            return asset("storage/{$attachment->file_path}");
+            return str_starts_with($attachment->file_path, 'http') || str_starts_with($attachment->file_path, '/storage/')
+                ? ProgramPembelajaran::normalizeThumbnailUrl($attachment->file_path)
+                : '/storage/'.ltrim($attachment->file_path, '/');
         }
 
         if (! $this->body || ! preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $this->body, $matches)) {
@@ -92,19 +96,11 @@ class Berita extends Model
         }
 
         $src = ProgramPembelajaran::normalizeThumbnailUrl(html_entity_decode($matches[1])) ?? '';
-        if ($src === '') {
+        if ($src === '' || str_starts_with($src, 'data:image')) {
             return null;
         }
 
-        if (str_starts_with($src, 'http://') || str_starts_with($src, 'https://')) {
-            return $src;
-        }
-
-        if (str_starts_with($src, 'data:image')) {
-            return null;
-        }
-
-        return url($src);
+        return $src;
     }
 
     public function getRouteKey(): mixed
