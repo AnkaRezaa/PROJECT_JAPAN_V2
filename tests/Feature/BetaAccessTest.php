@@ -58,12 +58,26 @@ test('waiting beta cannot read application or mutate learning payments and live 
     expect($student->fresh()->subscription_status)->toBe($student->subscription_status);
 });
 
-test('old accounts and staff are not pending while email verification still required', function () {
+test('staff are never pending while all student users wait during active beta lock', function () {
     configureBeta();
-    foreach (['user', 'admin', 'superadmin'] as $role) {
-        $user = Pengguna::factory()->create(['role' => $role]);
-        expect(app(BetaAccessService::class)->pending($user))->toBeFalse();
+    foreach (['admin', 'superadmin'] as $role) {
+        $staff = Pengguna::factory()->create(['role' => $role]);
+        expect(app(BetaAccessService::class)->pending($staff))->toBeFalse();
     }
+    $legacyUser = Pengguna::factory()->create(['role' => 'user', 'beta_registered_at' => null]);
+    $betaUser = Pengguna::factory()->create(['role' => 'user', 'beta_registered_at' => now()]);
+    expect(app(BetaAccessService::class)->pending($legacyUser))->toBeTrue()
+        ->and(app(BetaAccessService::class)->pending($betaUser))->toBeTrue();
+
+    configureBeta(['enabled' => false]);
+    expect(app(BetaAccessService::class)->pending($legacyUser))->toBeFalse()
+        ->and(app(BetaAccessService::class)->pending($betaUser))->toBeFalse();
+
+    configureBeta(['opened_at' => now()->toIso8601String()]);
+    expect(app(BetaAccessService::class)->pending($legacyUser))->toBeFalse()
+        ->and(app(BetaAccessService::class)->pending($betaUser))->toBeFalse();
+
+    configureBeta();
     $pending = Pengguna::factory()->unverified()->create(['beta_registered_at' => now()]);
     $this->actingAs($pending)->get(route('user.beta.waiting'))->assertRedirect(route('verification.notice'));
 });
@@ -102,7 +116,7 @@ test('google new accounts honor beta quota but existing login still works', func
     $this->withSession(['auth.google.intent' => 'login'])->get(route('auth.google.callback'))->assertSessionHasErrors('beta');
     $this->assertDatabaseMissing('users', ['email' => 'beta-google@example.com']);
     $old = Pengguna::factory()->create(['email' => 'beta-google@example.com']);
-    $this->withSession(['auth.google.intent' => 'login'])->get(route('auth.google.callback'))->assertRedirect(route('user.dashboard'));
+    $this->withSession(['auth.google.intent' => 'login'])->get(route('auth.google.callback'))->assertRedirect(route('user.beta.waiting'));
     expect($old->fresh()->beta_registered_at)->toBeNull();
 });
 
@@ -150,4 +164,72 @@ test('two committed parallel registrations compete safely for the final slot', f
         DB::table('app_settings')->where('key', 'beta_access')->update(['value' => json_encode($old)]);
         DB::beginTransaction();
     }
+});
+
+test('password login allows admin and superadmin through while sending all user accounts to beta waiting', function () {
+    configureBeta();
+
+    $admin = Pengguna::factory()->create(['role' => 'admin']);
+    $this->post('/login', ['email' => $admin->email, 'password' => 'password'])
+        ->assertRedirect('/admin/dashboard');
+    auth()->logout();
+
+    $superadmin = Pengguna::factory()->create(['role' => 'superadmin']);
+    $this->post('/login', ['email' => $superadmin->email, 'password' => 'password'])
+        ->assertRedirect('/superadmin/dashboard');
+    auth()->logout();
+
+    foreach ([null, now()] as $betaTimestamp) {
+        $student = Pengguna::factory()->create(['role' => 'user', 'beta_registered_at' => $betaTimestamp]);
+        $this->post('/login', ['email' => $student->email, 'password' => 'password'])
+            ->assertRedirect(route('user.beta.waiting'));
+        $this->get('/user/dashboard')->assertRedirect(route('user.beta.waiting'));
+        $this->getJson('/user/kelas')->assertStatus(423);
+        auth()->logout();
+    }
+});
+
+test('prelaunch beta lock hides public login triggers and redirects register while keeping login accessible for staff', function () {
+    config(['beta.prelaunch_enabled' => true]);
+    configureBeta();
+
+    $this->get(route('home'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Public/ReleaseSoon')
+            ->where('featureFlags.hidePublicLogin', true));
+
+    $this->get(route('roadmap'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Roadmap')
+            ->where('featureFlags.hidePublicLogin', true));
+
+    $this->get(route('login'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Auth/Login')
+            ->where('betaPrelaunchLock', true));
+
+    $this->get(route('register', ['ref' => 'ABC123']))
+        ->assertRedirect(route('public.beta.register', ['ref' => 'ABC123']));
+});
+
+test('disabling or releasing beta restores public login triggers, register page, and direct user login', function () {
+    config(['beta.prelaunch_enabled' => false]);
+    configureBeta(['enabled' => false]);
+
+    $this->get(route('home'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('LandingPage')
+            ->where('featureFlags.hidePublicLogin', false));
+
+    $this->get(route('login'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Auth/Login')
+            ->where('betaPrelaunchLock', false));
+
+    $this->get(route('register'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('Auth/Register'));
+
+    $student = Pengguna::factory()->create(['role' => 'user']);
+    $this->post('/login', ['email' => $student->email, 'password' => 'password'])
+        ->assertRedirect('/user/dashboard');
 });

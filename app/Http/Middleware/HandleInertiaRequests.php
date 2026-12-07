@@ -59,6 +59,7 @@ class HandleInertiaRequests extends Middleware
             'featureFlags' => [
                 'contextualFeedback' => (bool) config('beta.contextual_feedback_enabled'),
                 'hidePublicMarketing' => config('beta.prelaunch_enabled') && ! $request->user(),
+                'hidePublicLogin' => (config('beta.prelaunch_enabled') || app(\App\Services\BetaAccessService::class)->isLockedSafely()) && ! $request->user(),
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

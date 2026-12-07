@@ -25,8 +25,12 @@ class RegistrasiPenggunaController extends Controller
     /**
      * Display the registration view.
      */
-    public function create(Request $request): Response
+    public function create(Request $request): Response|RedirectResponse
     {
+        if (config('beta.prelaunch_enabled') && app(BetaAccessService::class)->isLockedSafely()) {
+            return redirect()->route('public.beta.register', $request->only('ref'));
+        }
+
         $request->validate(['ref' => ['nullable', 'string', 'max:32']]);
 
         return Inertia::render('Auth/Register', [

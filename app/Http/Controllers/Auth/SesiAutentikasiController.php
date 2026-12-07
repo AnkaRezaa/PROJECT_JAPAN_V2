@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\RiwayatLogin;
+use App\Services\BetaAccessService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,6 +24,7 @@ class SesiAutentikasiController extends Controller
         return Inertia::render('Auth/Login', [
             'canResetPassword' => Route::has('password.request'),
             'status' => session('status'),
+            'betaPrelaunchLock' => (bool) (config('beta.prelaunch_enabled') || app(BetaAccessService::class)->isLockedSafely()),
         ]);
     }
 
@@ -67,6 +69,10 @@ class SesiAutentikasiController extends Controller
             'user_agent' => $request->userAgent(),
             'logged_in_at' => now(),
         ]);
+
+        if (app(BetaAccessService::class)->pending($user)) {
+            return redirect()->route('user.beta.waiting');
+        }
 
         $panel = match ($user->role) {
             'superadmin' => 'superadmin',

@@ -7,11 +7,12 @@ import BrandWordmark from '@/Components/Navigation/BrandWordmark';
 export const betaButton = 'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[#167b3c] px-5 py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-700';
 
 export default function BetaPage({ children, compact = false, showAccountAccess = true, animateLogo = false }) {
-    const { auth = {} } = usePage().props;
+    const { auth = {}, featureFlags = {} } = usePage().props;
+    const hidePublicLogin = Boolean(featureFlags?.hidePublicLogin);
     return <div className="flex min-h-[100svh] flex-col bg-white text-[#172b24] [color-scheme:light]">
         <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 border-b border-gray-100 px-5 py-4 sm:px-8">
             <Link href={route('public.release-soon')} aria-label="TokuUp - Beranda" className="inline-flex min-h-[44px] items-center"><BrandWordmark adaptive={false} className="h-7" /></Link>
-            {!showAccountAccess ? <Link href={route('public.release-soon')} className="py-3 text-sm font-semibold underline underline-offset-4">Kembali</Link> : auth.user ? <details className="relative"><summary className="cursor-pointer py-3 text-sm font-semibold">Akun</summary><div className="absolute right-0 z-10 w-40 rounded-md border bg-white p-2 shadow-sm"><Link href={route('profile.edit')} className="block px-3 py-3 text-sm">Profil</Link><Link href={route('logout')} method="post" as="button" className="w-full px-3 py-3 text-left text-sm">Keluar</Link></div></details> : <Link href={route('login')} className="py-3 text-sm font-semibold underline underline-offset-4">Masuk</Link>}
+            {!showAccountAccess ? <Link href={route('public.release-soon')} className="py-3 text-sm font-semibold underline underline-offset-4">Kembali</Link> : auth.user ? <details className="relative"><summary className="cursor-pointer py-3 text-sm font-semibold">Akun</summary><div className="absolute right-0 z-10 w-40 rounded-md border bg-white p-2 shadow-sm"><Link href={route('profile.edit')} className="block px-3 py-3 text-sm">Profil</Link><Link href={route('logout')} method="post" as="button" className="w-full px-3 py-3 text-left text-sm">Keluar</Link></div></details> : !hidePublicLogin ? <Link href={route('login')} className="py-3 text-sm font-semibold underline underline-offset-4">Masuk</Link> : null}
         </header>
         <main className={`mx-auto flex w-full flex-1 flex-col items-center px-5 pb-12 text-center sm:px-8 ${compact ? 'max-w-2xl' : 'max-w-7xl'}`}>
             {animateLogo ? (

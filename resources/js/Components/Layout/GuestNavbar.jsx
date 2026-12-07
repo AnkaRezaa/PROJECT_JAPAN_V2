@@ -19,6 +19,7 @@ export default function GuestNavbar() {
     const { url, props } = usePage();
     const isAuthenticated = Boolean(props.auth?.user);
     const hidePublicMarketing = Boolean(props.featureFlags?.hidePublicMarketing);
+    const hidePublicLogin = Boolean(props.featureFlags?.hidePublicLogin);
     const registrationHref = hidePublicMarketing ? '/daftar-beta' : '/register';
     const registrationLabel = hidePublicMarketing ? 'Daftar Beta' : 'Daftar Gratis';
 
@@ -93,13 +94,15 @@ export default function GuestNavbar() {
                         </Button>
                     ) : (
                         <>
-                            <Button
-                                variant="ghost"
-                                href="/login"
-                                className="!h-[38px] !min-h-[38px] !rounded-xl !px-3.5 !text-xs !font-bold !text-slate-700 transition-colors hover:!bg-brand-50 hover:!text-brand-700 hover:!translate-y-0 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
-                            >
-                                Masuk
-                            </Button>
+                            {!hidePublicLogin && (
+                                <Button
+                                    variant="ghost"
+                                    href="/login"
+                                    className="!h-[38px] !min-h-[38px] !rounded-xl !px-3.5 !text-xs !font-bold !text-slate-700 transition-colors hover:!bg-brand-50 hover:!text-brand-700 hover:!translate-y-0 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                                >
+                                    Masuk
+                                </Button>
+                            )}
                             <Button
                                 href={registrationHref}
                                 className="!h-[38px] !min-h-[38px] !rounded-xl !bg-brand-600 !px-4 !py-1.5 !text-xs !font-bold !text-white shadow-sm transition-colors hover:!bg-brand-700 hover:!translate-y-0 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
@@ -140,12 +143,14 @@ export default function GuestNavbar() {
                                 </Link>
                             ))}
                         </div>
-                        <div className={`mt-3 border-t border-gray-100 pt-4 ${isAuthenticated ? '' : 'grid grid-cols-2 gap-3'}`}>
+                        <div className={`mt-3 border-t border-gray-100 pt-4 ${isAuthenticated || hidePublicLogin ? '' : 'grid grid-cols-2 gap-3'}`}>
                             {isAuthenticated ? (
                                 <Button href="/dashboard" onClick={closeMenu} className="w-full !min-h-[44px] !rounded-xl !bg-brand-600 !text-white shadow-sm transition-colors hover:!bg-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Buka Dashboard</Button>
                             ) : (
                                 <>
-                                    <Button variant="outline" href="/login" onClick={closeMenu} className="w-full !min-h-[44px] !rounded-xl !border-slate-300 !text-slate-700 transition-colors hover:!border-brand-500 hover:!bg-brand-50 hover:!text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Masuk</Button>
+                                    {!hidePublicLogin && (
+                                        <Button variant="outline" href="/login" onClick={closeMenu} className="w-full !min-h-[44px] !rounded-xl !border-slate-300 !text-slate-700 transition-colors hover:!border-brand-500 hover:!bg-brand-50 hover:!text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Masuk</Button>
+                                    )}
                                     <Button href={registrationHref} onClick={closeMenu} className="w-full !min-h-[44px] !rounded-xl !bg-brand-600 !text-white shadow-sm transition-colors hover:!bg-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">{registrationLabel}</Button>
                                 </>
                             )}

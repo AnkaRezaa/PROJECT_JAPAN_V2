@@ -17,7 +17,9 @@ it('provides a public prelaunch preview without changing the default homepage', 
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('LandingPage'));
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('LandingPage')
+            ->where('featureFlags.hidePublicLogin', false));
 });
 
 it('shows coming soon at home while keeping a public landing preview and authentication available', function () {
@@ -28,6 +30,7 @@ it('shows coming soon at home while keeping a public landing preview and authent
         ->assertInertia(fn (Assert $page) => $page
             ->component('Public/ReleaseSoon')
             ->where('seo.canonical', route('home'))
+            ->where('featureFlags.hidePublicLogin', true)
             ->missing('programs'));
 
     $this->get(route('public.landing-preview'))->assertOk()

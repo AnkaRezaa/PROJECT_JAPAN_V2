@@ -55,14 +55,29 @@ class BetaAccessService
         return now();
     }
 
-    public function pending(?Pengguna $user): bool
+    public function isLocked(?array $settings = null): bool
     {
-        if (! $user || $user->role !== 'user' || ! $user->beta_registered_at) {
+        $settings ??= $this->settings();
+
+        return (bool) ($settings['enabled'] ?? false) && ! $this->released($settings);
+    }
+
+    public function isLockedSafely(): bool
+    {
+        try {
+            return $this->isLocked();
+        } catch (\RuntimeException) {
             return false;
         }
-        $settings = $this->settings();
+    }
 
-        return $settings['enabled'] && ! $this->released($settings);
+    public function pending(?Pengguna $user): bool
+    {
+        if (! $user || $user->role !== 'user') {
+            return false;
+        }
+
+        return $this->isLocked();
     }
 
     public function payload(): array

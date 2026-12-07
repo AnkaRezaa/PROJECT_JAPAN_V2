@@ -201,11 +201,15 @@ class LoginSosialController extends Controller
             'logged_in_at' => now(),
         ]);
 
-        $response = redirect()->route(match ($user->role) {
-            'superadmin' => 'superadmin.dashboard',
-            'admin' => 'admin.dashboard',
-            default => 'user.dashboard',
-        });
+        $destinationRoute = app(\App\Services\BetaAccessService::class)->pending($user)
+            ? 'user.beta.waiting'
+            : match ($user->role) {
+                'superadmin' => 'superadmin.dashboard',
+                'admin' => 'admin.dashboard',
+                default => 'user.dashboard',
+            };
+
+        $response = redirect()->route($destinationRoute);
 
         if ($recovered) {
             $response->with('success', 'Akun berhasil dipulihkan. Gunakan Google untuk masuk; kata sandi lama sudah dinonaktifkan.');
