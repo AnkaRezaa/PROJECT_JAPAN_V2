@@ -1,17 +1,13 @@
 import React from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
-import CloudOffRoundedIcon from '@mui/icons-material/CloudOffRounded';
 import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
-import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
 
 const STATUS_CONTENT = {
     403: {
         title: 'Akses terbatas',
         description: 'Akun Anda tidak memiliki izin untuk membuka halaman ini.',
-        icon: LockOutlinedIcon,
     },
     404: {
         title: 'Halaman tidak ditemukan',
@@ -20,7 +16,6 @@ const STATUS_CONTENT = {
     429: {
         title: 'Terlalu banyak permintaan',
         description: 'Tunggu sebentar sebelum mencoba kembali.',
-        icon: TimerOutlinedIcon,
     },
     503: {
         title: 'Sedang dalam pembaruan',
@@ -29,9 +24,28 @@ const STATUS_CONTENT = {
     500: {
         title: 'Terjadi gangguan sementara',
         description: 'Muat ulang halaman atau kembali ke beranda.',
-        icon: CloudOffRoundedIcon,
     },
 };
+
+function ForbiddenGateIllustration() {
+    return (
+        <svg viewBox="0 0 240 130" className="mx-auto h-32 w-auto sm:h-36" aria-hidden="true">
+            <circle cx="120" cy="64" r="46" className="fill-amber-100/80 dark:fill-amber-950/40" />
+            {/* Shoji door frame */}
+            <rect x="76" y="34" width="88" height="78" rx="4" className="fill-white stroke-slate-700 dark:fill-slate-800 dark:stroke-slate-300" strokeWidth="2.5" />
+            <line x1="120" y1="34" x2="120" y2="112" strokeWidth="2" className="stroke-slate-300 dark:stroke-slate-600" />
+            <line x1="76" y1="60" x2="164" y2="60" strokeWidth="1.5" className="stroke-slate-200 dark:stroke-slate-700" />
+            <line x1="76" y1="86" x2="164" y2="86" strokeWidth="1.5" className="stroke-slate-200 dark:stroke-slate-700" />
+            {/* Shimenawa / rope seal */}
+            <path d="M68 48 Q120 60 172 48" fill="none" strokeWidth="4" strokeLinecap="round" className="stroke-amber-500" />
+            {/* Padlock */}
+            <rect x="108" y="66" width="24" height="20" rx="5" className="fill-amber-500 dark:fill-amber-400" />
+            <path d="M113 66 V59 A7 7 0 0 1 127 59 V66" fill="none" strokeWidth="3" className="stroke-slate-700 dark:stroke-slate-200" />
+            <circle cx="120" cy="76" r="2.5" className="fill-white dark:fill-slate-900" />
+            <line x1="28" y1="112" x2="212" y2="112" strokeWidth="3" strokeLinecap="round" className="stroke-slate-300 dark:stroke-slate-700" />
+        </svg>
+    );
+}
 
 function ToriiLostIllustration() {
     return (
@@ -46,6 +60,27 @@ function ToriiLostIllustration() {
             <rect x="140" y="50" width="8" height="62" rx="2" className="fill-rose-600 dark:fill-rose-500" />
             <rect x="117" y="50" width="6" height="10" className="fill-rose-700 dark:fill-rose-400" />
             <path d="M108 112 Q120 96 132 112 Z" className="fill-amber-200/80 dark:fill-amber-900/50" />
+            <line x1="28" y1="112" x2="212" y2="112" strokeWidth="3" strokeLinecap="round" className="stroke-slate-300 dark:stroke-slate-700" />
+        </svg>
+    );
+}
+
+function RateLimitSandglassIllustration() {
+    return (
+        <svg viewBox="0 0 240 130" className="mx-auto h-32 w-auto sm:h-36" aria-hidden="true">
+            <circle cx="120" cy="64" r="46" className="fill-indigo-100/80 dark:fill-indigo-950/40" />
+            {/* Hourglass frame */}
+            <rect x="92" y="30" width="56" height="6" rx="3" className="fill-slate-700 dark:fill-slate-200" />
+            <rect x="92" y="96" width="56" height="6" rx="3" className="fill-slate-700 dark:fill-slate-200" />
+            {/* Glass bulbs */}
+            <path d="M98 36 H142 L124 63 V69 L142 96 H98 L116 69 V63 Z" className="fill-white stroke-slate-600 dark:fill-slate-800 dark:stroke-slate-300" strokeWidth="2.2" strokeLinejoin="round" />
+            {/* Sand */}
+            <path d="M107 48 H133 L122 61 H118 Z" className="fill-amber-400" />
+            <path d="M104 95 L120 79 L136 95 Z" className="fill-amber-400" />
+            <line x1="120" y1="64" x2="120" y2="80" strokeWidth="2" strokeDasharray="2 3" className="stroke-amber-400" />
+            {/* Calm accents */}
+            <circle cx="78" cy="54" r="3" className="fill-indigo-400" />
+            <circle cx="164" cy="72" r="3.5" className="fill-amber-400" />
             <line x1="28" y1="112" x2="212" y2="112" strokeWidth="3" strokeLinecap="round" className="stroke-slate-300 dark:stroke-slate-700" />
         </svg>
     );
@@ -69,10 +104,36 @@ function MaintenanceLanternIllustration() {
     );
 }
 
+function ServerKintsugiIllustration() {
+    return (
+        <svg viewBox="0 0 240 130" className="mx-auto h-32 w-auto sm:h-36" aria-hidden="true">
+            <circle cx="120" cy="64" r="46" className="fill-rose-100/80 dark:fill-rose-950/40" />
+            {/* Kintsugi ceramic bowl */}
+            <path d="M74 60 H166 C164 90 144 104 120 104 C96 104 76 90 74 60 Z" className="fill-slate-700 dark:fill-slate-200" />
+            <rect x="104" y="102" width="32" height="7" rx="2" className="fill-slate-800 dark:fill-slate-300" />
+            <ellipse cx="120" cy="60" rx="46" ry="7" className="fill-slate-500 dark:fill-slate-400" />
+            {/* Gold Kintsugi crack seams */}
+            <path d="M108 64 L116 78 L111 90 L122 102" fill="none" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="stroke-amber-400" />
+            <path d="M116 78 L131 74 L140 84" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="stroke-amber-400" />
+            {/* Sparkles */}
+            <circle cx="148" cy="40" r="3" className="fill-amber-400" />
+            <circle cx="88" cy="44" r="2.5" className="fill-rose-400" />
+            <line x1="28" y1="112" x2="212" y2="112" strokeWidth="3" strokeLinecap="round" className="stroke-slate-300 dark:stroke-slate-700" />
+        </svg>
+    );
+}
+
+function StatusIllustration({ status }) {
+    if (status === 403) return <ForbiddenGateIllustration />;
+    if (status === 404) return <ToriiLostIllustration />;
+    if (status === 429) return <RateLimitSandglassIllustration />;
+    if (status === 503) return <MaintenanceLanternIllustration />;
+    return <ServerKintsugiIllustration />;
+}
+
 export default function Status({ status = 500, home_url: homeUrl = '/' }) {
     const { auth } = usePage().props;
     const details = STATUS_CONTENT[status] || STATUS_CONTENT[500];
-    const FallbackIcon = details.icon;
     const isServerError = status === 500 || status === 503;
     const primaryLabel = auth?.user ? 'Kembali ke dashboard' : 'Kembali ke beranda';
 
@@ -90,15 +151,7 @@ export default function Status({ status = 500, home_url: homeUrl = '/' }) {
             <Head title={`${status} - ${details.title}`} />
 
             <main className="w-full max-w-md text-center">
-                {status === 404 ? (
-                    <ToriiLostIllustration />
-                ) : status === 503 ? (
-                    <MaintenanceLanternIllustration />
-                ) : (
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-200/70 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                        {FallbackIcon && <FallbackIcon sx={{ fontSize: 28 }} />}
-                    </div>
-                )}
+                <StatusIllustration status={status} />
 
                 <p className="mt-5 text-xs font-black tracking-[0.25em] text-slate-400 dark:text-slate-500">
                     {status}
