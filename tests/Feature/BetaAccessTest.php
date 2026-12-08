@@ -58,23 +58,23 @@ test('waiting beta cannot read application or mutate learning payments and live 
     expect($student->fresh()->subscription_status)->toBe($student->subscription_status);
 });
 
-test('staff are never pending while all student users wait during active beta lock', function () {
+test('staff and legacy testers are never pending while beta registrants wait during active beta lock', function () {
     configureBeta();
     foreach (['admin', 'superadmin'] as $role) {
         $staff = Pengguna::factory()->create(['role' => $role]);
         expect(app(BetaAccessService::class)->pending($staff))->toBeFalse();
     }
-    $legacyUser = Pengguna::factory()->create(['role' => 'user', 'beta_registered_at' => null]);
+    $legacyTester = Pengguna::factory()->create(['role' => 'user', 'beta_registered_at' => null]);
     $betaUser = Pengguna::factory()->create(['role' => 'user', 'beta_registered_at' => now()]);
-    expect(app(BetaAccessService::class)->pending($legacyUser))->toBeTrue()
+    expect(app(BetaAccessService::class)->pending($legacyTester))->toBeFalse()
         ->and(app(BetaAccessService::class)->pending($betaUser))->toBeTrue();
 
     configureBeta(['enabled' => false]);
-    expect(app(BetaAccessService::class)->pending($legacyUser))->toBeFalse()
+    expect(app(BetaAccessService::class)->pending($legacyTester))->toBeFalse()
         ->and(app(BetaAccessService::class)->pending($betaUser))->toBeFalse();
 
     configureBeta(['opened_at' => now()->toIso8601String()]);
-    expect(app(BetaAccessService::class)->pending($legacyUser))->toBeFalse()
+    expect(app(BetaAccessService::class)->pending($legacyTester))->toBeFalse()
         ->and(app(BetaAccessService::class)->pending($betaUser))->toBeFalse();
 
     configureBeta();
@@ -116,7 +116,7 @@ test('google new accounts honor beta quota but existing login still works', func
     $this->withSession(['auth.google.intent' => 'login'])->get(route('auth.google.callback'))->assertSessionHasErrors('beta');
     $this->assertDatabaseMissing('users', ['email' => 'beta-google@example.com']);
     $old = Pengguna::factory()->create(['email' => 'beta-google@example.com']);
-    $this->withSession(['auth.google.intent' => 'login'])->get(route('auth.google.callback'))->assertRedirect(route('user.beta.waiting'));
+    $this->withSession(['auth.google.intent' => 'login'])->get(route('auth.google.callback'))->assertRedirect(route('user.dashboard'));
     expect($old->fresh()->beta_registered_at)->toBeNull();
 });
 
@@ -166,7 +166,7 @@ test('two committed parallel registrations compete safely for the final slot', f
     }
 });
 
-test('password login allows admin and superadmin through while sending all user accounts to beta waiting', function () {
+test('password login allows admin, superadmin, and legacy tester accounts while sending beta registrants to beta waiting', function () {
     configureBeta();
 
     $admin = Pengguna::factory()->create(['role' => 'admin']);
@@ -179,14 +179,18 @@ test('password login allows admin and superadmin through while sending all user 
         ->assertRedirect('/superadmin/dashboard');
     auth()->logout();
 
-    foreach ([null, now()] as $betaTimestamp) {
-        $student = Pengguna::factory()->create(['role' => 'user', 'beta_registered_at' => $betaTimestamp]);
-        $this->post('/login', ['email' => $student->email, 'password' => 'password'])
-            ->assertRedirect(route('user.beta.waiting'));
-        $this->get('/user/dashboard')->assertRedirect(route('user.beta.waiting'));
-        $this->getJson('/user/kelas')->assertStatus(423);
-        auth()->logout();
-    }
+    $legacyTester = Pengguna::factory()->create(['role' => 'user', 'beta_registered_at' => null]);
+    $this->post('/login', ['email' => $legacyTester->email, 'password' => 'password'])
+        ->assertRedirect('/user/dashboard');
+    $this->get('/user/dashboard')->assertOk();
+    auth()->logout();
+
+    $betaRegistrant = Pengguna::factory()->create(['role' => 'user', 'beta_registered_at' => now()]);
+    $this->post('/login', ['email' => $betaRegistrant->email, 'password' => 'password'])
+        ->assertRedirect(route('user.beta.waiting'));
+    $this->get('/user/dashboard')->assertRedirect(route('user.beta.waiting'));
+    $this->getJson('/user/kelas')->assertStatus(423);
+    auth()->logout();
 });
 
 test('prelaunch beta lock hides public login triggers and redirects register while keeping login accessible for staff', function () {

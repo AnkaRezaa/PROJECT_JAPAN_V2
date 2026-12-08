@@ -26,7 +26,7 @@ export default function Login({ status, canResetPassword, betaPrelaunchLock = fa
             <div className="rounded-2xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_80px_-40px_rgba(48,192,96,0.32)] backdrop-blur-md sm:p-8">
                 {betaPrelaunchLock ? (
                     <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-900">
-                        <span className="font-bold">Mode Prelaunch Beta — Login khusus Admin &amp; Tim</span>
+                        <span className="font-bold">Mode Prelaunch Beta — Login untuk Tim &amp; Tester</span>
                         <Link href={route('public.beta.register')} className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">
                             Peserta baru? Daftar Beta
                         </Link>
@@ -104,22 +104,18 @@ export default function Login({ status, canResetPassword, betaPrelaunchLock = fa
                         Masuk
                     </button>
 
-                    {!betaPrelaunchLock && (
-                        <>
-                            <div className="relative flex items-center justify-center my-4">
-                                <div className="border-t border-gray-200 w-full" />
-                                <span className="absolute bg-white px-3 text-xs text-gray-400">Atau lanjutkan dengan</span>
-                            </div>
+                    <div className="relative flex items-center justify-center my-4">
+                        <div className="border-t border-gray-200 w-full" />
+                        <span className="absolute bg-white px-3 text-xs text-gray-400">Atau lanjutkan dengan</span>
+                    </div>
 
-                            <div>
-                                <a href={route('auth.google.redirect')} className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white py-2.5 text-sm font-bold text-gray-700 shadow-sm no-underline transition-all hover:border-gray-400 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-                                    <img src="https://img.icons8.com/?size=100&id=V5cGWnc9R4xj&format=png&color=000000" className="w-5 h-5" alt="" />
-                                    <span>Masuk dengan Google</span>
-                                </a>
-                            </div>
-                            <p className="text-center text-xs text-gray-400">Akun Google menggunakan tombol Google dan tidak memakai OTP kata sandi.</p>
-                        </>
-                    )}
+                    <div>
+                        <a href={route('auth.google.redirect')} className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white py-2.5 text-sm font-bold text-gray-700 shadow-sm no-underline transition-all hover:border-gray-400 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+                            <img src="https://img.icons8.com/?size=100&id=V5cGWnc9R4xj&format=png&color=000000" className="w-5 h-5" alt="" />
+                            <span>Masuk dengan Google</span>
+                        </a>
+                    </div>
+                    <p className="text-center text-xs text-gray-400">Akun Google menggunakan tombol Google dan tidak memakai OTP kata sandi.</p>
                 </form>
             </div>
 

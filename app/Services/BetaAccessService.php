@@ -73,7 +73,7 @@ class BetaAccessService
 
     public function pending(?Pengguna $user): bool
     {
-        if (! $user || $user->role !== 'user') {
+        if (! $user || $user->role !== 'user' || ! $user->beta_registered_at) {
             return false;
         }
 
