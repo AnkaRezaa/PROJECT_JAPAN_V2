@@ -10,9 +10,11 @@ import ConfirmActionDialog, { useConfirmAction } from '@/Components/UI/ConfirmAc
 import useQuizCheckpoint from '@/Hooks/useQuizCheckpoint';
 import ResumeQuizModal from '@/Components/Features/Quiz/ResumeQuizModal';
 import SentenceBuilder from '@/Components/Features/Quiz/SentenceBuilder';
+import TokuSenseiDialog from '@/Components/Features/TokuDialog/TokuSenseiDialog';
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
@@ -138,7 +140,7 @@ function GrammarFormulaDisplay({ formula, meaning }) {
     );
 }
 
-function IntroScreen({ quiz, onStart, onClose }) {
+function IntroScreen({ quiz, onStart, onClose, hasDialog = false, onReplayDialog }) {
     const examples = quiz?.intro?.examples || [];
 
     return (
@@ -188,7 +190,17 @@ function IntroScreen({ quiz, onStart, onClose }) {
                     </QuizSurface>
                 </div>
 
-                <div className="mt-6 flex justify-end">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                    {hasDialog ? (
+                        <button
+                            type="button"
+                            onClick={onReplayDialog}
+                            className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border-2 border-indigo-200 bg-indigo-50 px-4 text-xs font-black text-indigo-800 transition hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-200"
+                        >
+                            <AutoAwesomeIcon sx={{ fontSize: 17 }} />
+                            <span>Putar Ulang Penjelasan</span>
+                        </button>
+                    ) : <span />}
                     <button
                         type="button"
                         onClick={onStart}
@@ -548,7 +560,8 @@ function ResultScreen({ quiz, result, correctQuestionIds, onRestart, onClose, pe
 }
 
 export default function GrammarQuizRunner({ quiz, onClose, persist = false, hasHistoryEntry, onHistoryBack, manageHistory, onLessonSaved, sequenceProgress, continuation, onRetryNext }) {
-    const [screen, setScreen] = useState('intro');
+    const hasExplanationDialog = Boolean(quiz?.explanation_dialog?.lines?.length > 0);
+    const [screen, setScreen] = useState(hasExplanationDialog ? 'dialog' : 'intro');
     const [stageIndex, setStageIndex] = useState(0);
     const [questionIndex, setQuestionIndex] = useState(0);
     const [answer, setAnswer] = useState('');
@@ -846,8 +859,32 @@ export default function GrammarQuizRunner({ quiz, onClose, persist = false, hasH
 
     return (
         <div className="flex h-full min-h-0 flex-col bg-[#f7f9f8] font-sans text-gray-900 dark:bg-gray-950 dark:text-white">
-            {screen === 'intro' ? (
-                <IntroScreen quiz={quiz} onStart={startLesson} onClose={handleRequestExit} />
+            {screen === 'dialog' && hasExplanationDialog ? (
+                <>
+                    <IntroScreen
+                        quiz={quiz}
+                        onStart={startLesson}
+                        onClose={handleRequestExit}
+                        hasDialog={hasExplanationDialog}
+                        onReplayDialog={() => setScreen('dialog')}
+                    />
+                    <TokuSenseiDialog
+                        open={true}
+                        dialog={quiz.explanation_dialog}
+                        showBoard={true}
+                        finishLabel="Lanjut ke Tabel Rumus"
+                        onComplete={() => setScreen('intro')}
+                        onSkip={() => setScreen('intro')}
+                    />
+                </>
+            ) : screen === 'intro' ? (
+                <IntroScreen
+                    quiz={quiz}
+                    onStart={startLesson}
+                    onClose={handleRequestExit}
+                    hasDialog={hasExplanationDialog}
+                    onReplayDialog={() => setScreen('dialog')}
+                />
             ) : screen === 'result' ? (
                 <ResultScreen quiz={quiz} result={result} correctQuestionIds={correctQuestionIds.current} onRestart={restart} onClose={onClose} persist={persist} sequenceProgress={sequenceProgress} continuation={continuation} onRetryNext={onRetryNext} />
             ) : (

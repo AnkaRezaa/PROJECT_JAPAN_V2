@@ -61,6 +61,7 @@ function makeDraft(day, defaultLevel = 'JLPT N5') {
                 { japanese: '', reading: '', translation: '' },
             ],
         },
+        explanation_dialog: null,
         stages: [
             {
                 id: 'transformation',
@@ -599,6 +600,7 @@ export default function BuilderKuisGrammar({ open, day, module, onClose }) {
             formula: draft.intro.formula,
             explanation: draft.intro.explanation,
             examples: draft.intro.examples,
+            explanation_dialog: draft.explanation_dialog || null,
         },
         stages: draft.stages.map((stage) => ({
             ...stage,

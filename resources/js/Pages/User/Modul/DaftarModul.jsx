@@ -12,12 +12,14 @@ import Popper from '@mui/material/Popper';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import LiveSessionDialog from '@/Components/Features/LiveClass/LiveSessionDialog';
 import DayBulletPopup from '@/Components/Features/Roadmap/DayBulletPopup';
+import TokuSenseiDialog from '@/Components/Features/TokuDialog/TokuSenseiDialog';
 import { examCategoryLabel } from '@/Components/Features/ExamPortal/ExamPortalUI';
 
 const DokkaiQuizRunner = lazy(() => import('@/Components/Features/DokkaiQuiz/DokkaiQuizRunner'));
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -1795,7 +1797,7 @@ export function DuolingoPath({ week, selectedDayId, dayAnchorEl, onDayToggle, on
     );
 }
 
-function WeekRoadmapSection({ week, expanded, onToggle, onOpenDokkai, onOpenGrammarQuiz, activeGrammarDayId }) {
+function WeekRoadmapSection({ week, expanded, onToggle, onOpenDokkai, onOpenGrammarQuiz, activeGrammarDayId, onOpenWeekDialog }) {
     const days = week.days || [];
     const [selectedDayId, setSelectedDayId] = useState(null);
     const [dayAnchorEl, setDayAnchorEl] = useState(null);
@@ -1890,6 +1892,28 @@ function WeekRoadmapSection({ week, expanded, onToggle, onOpenDokkai, onOpenGram
                         <span className="mt-1 block line-clamp-2 text-[10px] font-semibold text-gray-400">{week.lock_reason}</span>
                     )}
                 </span>
+                {!locked && week.opening_dialog?.lines?.length > 0 && (
+                    <span
+                        role="button"
+                        tabIndex={0}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenWeekDialog?.(week);
+                        }}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                onOpenWeekDialog?.(week);
+                            }
+                        }}
+                        className="hidden shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-black text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 sm:inline-flex"
+                        title="Putar Ulang Pembuka Minggu"
+                    >
+                        <AutoAwesomeIcon sx={{ fontSize: 13 }} />
+                        <span>Putar Pembuka</span>
+                    </span>
+                )}
                 {canExpand && (
                     <ExpandMoreIcon className={`shrink-0 text-gray-400 transition-transform ${expanded ? 'rotate-180' : ''}`} sx={{ fontSize: 24 }} />
                 )}
@@ -2396,12 +2420,53 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
         if (nextId) void openNextGrammar(nextId);
     };
 
+    const [programOpeningOpen, setProgramOpeningOpen] = useState(false);
+    const [programOpeningSeenLocal, setProgramOpeningSeenLocal] = useState(false);
+    const [openingDialogModule, setOpeningDialogModule] = useState(null);
+    const [seenOpeningIds, setSeenOpeningIds] = useState(() => new Set());
+
     useScrollLock(Boolean(activeDokkaiQuiz));
     const completedWeekCount = displayWeeks.filter((week) => week.status === 'done').length;
     const roadmapProgress = displayWeeks.length > 0
         ? Math.round((completedWeekCount / displayWeeks.length) * 100)
         : 0;
     const activeWeek = displayWeeks.find((week) => week.status === 'active');
+
+    const hasProgramOpening = Boolean(program?.opening_dialog?.lines?.length > 0);
+
+    const markProgramOpeningSeen = () => {
+        if (!program?.id) return;
+        setProgramOpeningSeenLocal(true);
+        if (!program.opening_dialog_seen) {
+            window.axios?.post(`/user/programs/${program.id}/opening-dialog-seen`).catch(() => {});
+        }
+    };
+
+    const markOpeningDialogSeen = (week) => {
+        if (!week?.id) return;
+        setSeenOpeningIds((prev) => new Set(prev).add(week.id));
+        if (!week.opening_dialog_seen) {
+            window.axios?.post(`/user/modules/${week.id}/opening-dialog-seen`).catch(() => {});
+        }
+    };
+
+    // Prioritas 1: Pembuka Kelas otomatis tampil 1x sebelum Pembuka Minggu
+    useEffect(() => {
+        if (!hasProgramOpening) return;
+        if (program?.opening_dialog_seen || programOpeningSeenLocal) return;
+        setProgramOpeningOpen(true);
+        markProgramOpeningSeen();
+    }, [program?.id, hasProgramOpening]);
+
+    // Prioritas 2: Pembuka Minggu tampil setelah Pembuka Kelas selesai/dilewati
+    useEffect(() => {
+        if (programOpeningOpen) return;
+        if (hasProgramOpening && !program?.opening_dialog_seen && !programOpeningSeenLocal) return;
+        if (!activeWeek || !activeWeek.opening_dialog?.lines?.length) return;
+        if (activeWeek.opening_dialog_seen || seenOpeningIds.has(activeWeek.id)) return;
+        setOpeningDialogModule(activeWeek);
+        markOpeningDialogSeen(activeWeek);
+    }, [activeWeek?.id, programOpeningOpen, hasProgramOpening, program?.opening_dialog_seen, programOpeningSeenLocal]);
     const activeDay = activeWeek?.days?.find((day) => day.status === 'active');
     const liveSessionSignature = displayWeeks
         .map((week) => `${week.live_session?.id || ''}:${week.live_session?.status || ''}`)
@@ -2549,6 +2614,16 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
                                         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-bold text-gray-500 dark:text-gray-400">
                                             {program?.instructor_name && <span className="inline-flex items-center gap-1.5"><GroupsIcon sx={{ fontSize: 16 }} />{program.instructor_name}</span>}
                                             <span className="inline-flex items-center gap-1.5"><MenuBookIcon sx={{ fontSize: 16 }} />{program?.lessons || displayWeeks.length} Minggu</span>
+                                            {hasProgramOpening && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setProgramOpeningOpen(true)}
+                                                    className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11px] font-black text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                                                >
+                                                    <AutoAwesomeIcon sx={{ fontSize: 14 }} />
+                                                    <span>Putar Pembuka Kelas</span>
+                                                </button>
+                                            )}
                                         </div>
                                         {!program?.has_class_access && <a href="#roadmap" className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl border border-brand-200 bg-white/75 px-3.5 text-sm font-black text-brand-700 transition hover:bg-brand-50 dark:border-green-900/70 dark:bg-gray-900/75 dark:text-green-200 dark:hover:bg-[#12351f]"><PlayArrowIcon sx={{ fontSize: 18 }} />Coba Week 1</a>}
                                     </div>
@@ -2612,6 +2687,7 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
                                     onOpenDokkai={handleOpenDokkai}
                                     onOpenGrammarQuiz={handleOpenGrammarQuiz}
                                     activeGrammarDayId={grammarFlow?.dayId}
+                                    onOpenWeekDialog={(targetWeek) => setOpeningDialogModule(targetWeek)}
                                 />
                             ))}
                         </div>
@@ -2675,6 +2751,25 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
                     sequenceProgress={grammarFlow ? `${grammarFlow.passedIds.length}/${grammarFlow.ids.length} selesai` : null}
                     continuation={grammarFlow?.continuation}
                     onRetryNext={() => openNextGrammar(grammarFlow.continuation.nextId)}
+                />
+
+                <TokuSenseiDialog
+                    open={programOpeningOpen}
+                    dialog={program?.opening_dialog}
+                    showBoard={false}
+                    showFeatureCards={true}
+                    finishLabel="Mulai Belajar"
+                    onComplete={() => setProgramOpeningOpen(false)}
+                    onSkip={() => setProgramOpeningOpen(false)}
+                />
+
+                <TokuSenseiDialog
+                    open={Boolean(openingDialogModule)}
+                    dialog={openingDialogModule?.opening_dialog}
+                    showBoard={false}
+                    finishLabel="Mulai Minggu Ini"
+                    onComplete={() => setOpeningDialogModule(null)}
+                    onSkip={() => setOpeningDialogModule(null)}
                 />
             </div>
         </AuthenticatedLayout>

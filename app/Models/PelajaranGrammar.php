@@ -21,11 +21,13 @@ class PelajaranGrammar extends Model
         'explanation',
         'examples',
         'settings',
+        'explanation_dialog',
     ];
 
     protected $casts = [
         'examples' => 'array',
         'settings' => 'array',
+        'explanation_dialog' => 'array',
     ];
 
     public function quiz(): BelongsTo

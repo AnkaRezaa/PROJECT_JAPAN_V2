@@ -23,10 +23,15 @@ class ProgramPembelajaran extends Model
         'title',
         'slug',
         'description',
+        'opening_dialog',
         'instructor_name',
         'thumbnail_url',
         'status',
         'sort_order',
+    ];
+
+    protected $casts = [
+        'opening_dialog' => 'array',
     ];
 
     protected function thumbnailUrl(): Attribute

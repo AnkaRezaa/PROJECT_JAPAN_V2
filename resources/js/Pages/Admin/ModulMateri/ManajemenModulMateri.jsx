@@ -9,6 +9,7 @@ import ModuleDayDialog from '@/Components/Features/Admin/ModuleDayDialog';
 import SearchableSelect from '@/Components/UI/SearchableSelect';
 import BuilderKuisGrammar from '@/Components/Features/GrammarQuiz/BuilderKuisGrammar';
 import BuilderKuisDokkai from '@/Components/Features/DokkaiQuiz/Admin/BuilderKuisDokkai';
+import TokuDialogEditor from '@/Components/Features/TokuDialog/TokuDialogEditor';
 import UnifiedQuizGeneratorModal from '@/Components/Features/Quiz/Shared/UnifiedQuizGeneratorModal';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
 
@@ -383,6 +384,9 @@ export default function ModulesIndex({ modules, levels = [], programs = [], filt
     const [grammarBuilder, setGrammarBuilder] = useState(null);
     const [dokkaiBuilder, setDokkaiBuilder] = useState(null);
     const [dayGenerator, setDayGenerator] = useState(null);
+    const [openingDialogModal, setOpeningDialogModal] = useState(null);
+    const [savingOpeningDialog, setSavingOpeningDialog] = useState(false);
+    const [openingDialogError, setOpeningDialogError] = useState('');
     const { confirmState, openConfirm, closeConfirm } = useConfirmAction();
 
     const { auth } = usePage().props;
@@ -736,6 +740,28 @@ export default function ModulesIndex({ modules, levels = [], programs = [], filt
                                             </button>
                                             {isRoadmapFocus && (
                                                 <div className="hidden items-center gap-2 sm:flex">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setOpeningDialogError('');
+                                                            setOpeningDialogModal({
+                                                                module,
+                                                                dialog: module.opening_dialog || {
+                                                                    title: `Pembuka Minggu ${module.week_number} — ${module.title}`,
+                                                                    lines: [],
+                                                                },
+                                                            });
+                                                        }}
+                                                        title="Atur Dialog Pembuka Minggu"
+                                                        className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-black transition ${
+                                                            module.opening_dialog?.lines?.length > 0
+                                                                ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                                                : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300'
+                                                        }`}
+                                                    >
+                                                        <AutoAwesomeIcon sx={{ fontSize: 15 }} />
+                                                        <span>Pembuka{module.opening_dialog?.lines?.length > 0 ? ` (${module.opening_dialog.lines.length})` : ''}</span>
+                                                    </button>
                                                     <button type="button" onClick={() => openEditModule(module)} title="Edit Minggu" className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-500 dark:border-gray-700 dark:text-gray-300">
                                                         <EditOutlinedIcon sx={{ fontSize: 17 }} />
                                                     </button>
@@ -1204,6 +1230,60 @@ export default function ModulesIndex({ modules, levels = [], programs = [], filt
             />
 
             <ConfirmActionDialog {...confirmState} onCancel={closeConfirm} />
+
+            <AdminDialog
+                open={Boolean(openingDialogModal)}
+                onClose={() => setOpeningDialogModal(null)}
+                title={openingDialogModal ? `Dialog Pembuka — Minggu ${openingDialogModal.module.week_number}` : 'Dialog Pembuka Minggu'}
+                maxWidth="max-w-4xl"
+            >
+                {openingDialogModal && (
+                    <div className="space-y-4">
+                        {openingDialogError && (
+                            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
+                                {openingDialogError}
+                            </div>
+                        )}
+                        <TokuDialogEditor
+                            mode="opening"
+                            value={openingDialogModal.dialog}
+                            defaultTitle={`Pembuka Minggu ${openingDialogModal.module.week_number} — ${openingDialogModal.module.title}`}
+                            onChange={(nextDialog) => setOpeningDialogModal((prev) => (prev ? { ...prev, dialog: nextDialog } : prev))}
+                        />
+                        <div className="flex items-center justify-end gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
+                            <button
+                                type="button"
+                                onClick={() => setOpeningDialogModal(null)}
+                                className="rounded-xl px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-100 dark:text-gray-300"
+                            >
+                                Batal
+                            </button>
+                            <button
+                                type="button"
+                                disabled={savingOpeningDialog}
+                                onClick={async () => {
+                                    setSavingOpeningDialog(true);
+                                    setOpeningDialogError('');
+                                    try {
+                                        await window.axios.put(`/admin/modules/${openingDialogModal.module.id}/opening-dialog`, {
+                                            opening_dialog: openingDialogModal.dialog,
+                                        });
+                                        setOpeningDialogModal(null);
+                                        router.reload({ only: ['modules'] });
+                                    } catch (err) {
+                                        setOpeningDialogError(err.response?.data?.message || 'Gagal menyimpan Dialog Pembuka Minggu.');
+                                    } finally {
+                                        setSavingOpeningDialog(false);
+                                    }
+                                }}
+                                className="rounded-xl bg-indigo-600 px-5 py-2 text-xs font-black text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50"
+                            >
+                                {savingOpeningDialog ? 'Menyimpan...' : 'Simpan Pembuka Minggu'}
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </AdminDialog>
         </AuthenticatedLayout>
     );
 }

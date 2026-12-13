@@ -5,8 +5,10 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import ConfirmActionDialog from '@/Components/UI/ConfirmActionDialog';
 import AdminDialog from '@/Components/UI/AdminDialog';
 import FormField from '@/Components/UI/FormField';
+import TokuDialogEditor from '@/Components/Features/TokuDialog/TokuDialogEditor';
 
 import AddIcon from '@mui/icons-material/Add';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
@@ -200,6 +202,9 @@ export default function ManajemenKelas({ programs = {}, tracks = [], levels = []
     const [showForm, setShowForm] = useState(false);
     const [editing, setEditing] = useState(null);
     const [managingProgram, setManagingProgram] = useState(null);
+    const [programOpeningModal, setProgramOpeningModal] = useState(null);
+    const [savingOpeningDialog, setSavingOpeningDialog] = useState(false);
+    const [openingDialogError, setOpeningDialogError] = useState('');
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [thumbnailPreviewUrl, setThumbnailPreviewUrl] = useState('');
     const thumbnailFileInputRef = useRef(null);
@@ -656,6 +661,40 @@ export default function ManajemenKelas({ programs = {}, tracks = [], levels = []
                                             description="Kelola teks wacana bacaan JLPT beserta soal pemahaman per hari."
                                             tone="violet"
                                         />
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                const prog = managingProgram;
+                                                setManagingProgram(null);
+                                                setOpeningDialogError('');
+                                                setProgramOpeningModal({
+                                                    program: prog,
+                                                    dialog: prog.opening_dialog || {
+                                                        title: `Pembuka Kelas ${prog.title}`,
+                                                        feature_cards: [],
+                                                        lines: [],
+                                                    },
+                                                });
+                                            }}
+                                            className="flex w-full items-start gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-3.5 text-left transition hover:border-emerald-300 hover:bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/20"
+                                        >
+                                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
+                                                <AutoAwesomeIcon sx={{ fontSize: 20 }} />
+                                            </span>
+                                            <span className="min-w-0 flex-1">
+                                                <span className="flex flex-wrap items-center justify-between gap-2">
+                                                    <span className="text-sm font-black text-gray-900 dark:text-white">Pembuka Kelas / Bulanan</span>
+                                                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200">
+                                                        {managingProgram.opening_dialog?.lines?.length > 0
+                                                            ? `${managingProgram.opening_dialog.lines.length} Baris`
+                                                            : 'Opsional'}
+                                                    </span>
+                                                </span>
+                                                <span className="mt-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
+                                                    Atur dialog Toku-Sensei &amp; kartu alur fitur saat siswa pertama kali masuk kelas ini.
+                                                </span>
+                                            </span>
+                                        </button>
                                     </div>
                                 </div>
 
@@ -882,6 +921,60 @@ export default function ManajemenKelas({ programs = {}, tracks = [], levels = []
                 onConfirm={confirmDelete}
                 onCancel={() => setDeleteTarget(null)}
             />
+
+            <AdminDialog
+                open={Boolean(programOpeningModal)}
+                onClose={() => setProgramOpeningModal(null)}
+                title={programOpeningModal ? `Pembuka Kelas — ${programOpeningModal.program.title}` : 'Pembuka Kelas'}
+                maxWidth="max-w-4xl"
+            >
+                {programOpeningModal && (
+                    <div className="space-y-4">
+                        {openingDialogError && (
+                            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
+                                {openingDialogError}
+                            </div>
+                        )}
+                        <TokuDialogEditor
+                            mode="class_opening"
+                            value={programOpeningModal.dialog}
+                            defaultTitle={`Pembuka Kelas ${programOpeningModal.program.title}`}
+                            onChange={(nextDialog) => setProgramOpeningModal((prev) => (prev ? { ...prev, dialog: nextDialog } : prev))}
+                        />
+                        <div className="flex items-center justify-end gap-2 border-t border-gray-100 pt-3 dark:border-gray-800">
+                            <button
+                                type="button"
+                                onClick={() => setProgramOpeningModal(null)}
+                                className="rounded-xl px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-100 dark:text-gray-300"
+                            >
+                                Batal
+                            </button>
+                            <button
+                                type="button"
+                                disabled={savingOpeningDialog}
+                                onClick={async () => {
+                                    setSavingOpeningDialog(true);
+                                    setOpeningDialogError('');
+                                    try {
+                                        await window.axios.put(`/admin/programs/${programOpeningModal.program.id}/opening-dialog`, {
+                                            opening_dialog: programOpeningModal.dialog,
+                                        });
+                                        setProgramOpeningModal(null);
+                                        router.reload({ only: ['programs'] });
+                                    } catch (err) {
+                                        setOpeningDialogError(err.response?.data?.message || 'Gagal menyimpan Dialog Pembuka Kelas.');
+                                    } finally {
+                                        setSavingOpeningDialog(false);
+                                    }
+                                }}
+                                className="rounded-xl bg-indigo-600 px-5 py-2 text-xs font-black text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50"
+                            >
+                                {savingOpeningDialog ? 'Menyimpan...' : 'Simpan Pembuka Kelas'}
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </AdminDialog>
         </AuthenticatedLayout>
     );
 }

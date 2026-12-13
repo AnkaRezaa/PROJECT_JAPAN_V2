@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\AdminHariModulController;
 use App\Http\Controllers\Admin\AdminKosakataController;
 use App\Http\Controllers\Admin\AdminKuisController;
 use App\Http\Controllers\Admin\AdminLevelController;
+use App\Http\Controllers\Admin\AdminMascotController;
 use App\Http\Controllers\Admin\AdminModulController;
 use App\Http\Controllers\Admin\AdminPenggunaController;
 use App\Http\Controllers\Admin\AdminPresentasiController;
@@ -163,6 +164,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/content', SuperAdminKontenController::class)->name('content');
         Route::get('/course-reviews', [\App\Http\Controllers\SuperAdmin\SuperAdminUlasanKelasController::class, 'index'])->name('course-reviews.index');
         Route::patch('/course-reviews/{review}', [\App\Http\Controllers\SuperAdmin\SuperAdminUlasanKelasController::class, 'update'])->name('course-reviews.update');
+        // Pustaka Maskot Toku-Sensei & Toku-san
+        Route::get('/mascots', [AdminMascotController::class, 'index'])->name('mascots.index');
+        Route::post('/mascots', [AdminMascotController::class, 'store'])->middleware('throttle:admin-uploads')->name('mascots.store');
+        Route::post('/mascots/{mascot}', [AdminMascotController::class, 'update'])->middleware('throttle:admin-uploads')->name('mascots.update');
+        Route::delete('/mascots/{mascot}', [AdminMascotController::class, 'destroy'])->name('mascots.destroy');
         Route::post('/content/news', [SuperAdminKontenController::class, 'store'])->name('content.news.store');
         Route::put('/content/news/{news}', [SuperAdminKontenController::class, 'update'])->name('content.news.update');
         Route::delete('/content/news/{news}', [SuperAdminKontenController::class, 'destroy'])->name('content.news.destroy');
@@ -390,13 +396,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/programs', [AdminModulController::class, 'programsIndex'])->name('programs.index');
         Route::post('/programs', [AdminModulController::class, 'storeProgram'])->name('programs.store');
         Route::put('/programs/{program}', [AdminModulController::class, 'updateProgram'])->name('programs.update');
+        Route::put('/programs/{program}/opening-dialog', [AdminModulController::class, 'updateProgramOpeningDialog'])->name('programs.opening-dialog.update');
         Route::delete('/programs/{program}', [AdminModulController::class, 'destroyProgram'])->name('programs.destroy');
 
         // Modul CRUD
         Route::get('/modules', [AdminModulController::class, 'index'])->name('modules.index');
         Route::post('/modules', [AdminModulController::class, 'store'])->name('modules.store');
         Route::put('/modules/{module}', [AdminModulController::class, 'update'])->name('modules.update');
+        Route::put('/modules/{module}/opening-dialog', [AdminModulController::class, 'updateOpeningDialog'])->name('modules.opening-dialog.update');
         Route::delete('/modules/{module}', [AdminModulController::class, 'destroy'])->name('modules.destroy');
+
+        // Pustaka Maskot Toku-Sensei & Toku-san (read-only library untuk TokuDialogEditor)
+        Route::get('/mascots/library', [AdminMascotController::class, 'library'])->name('mascots.library');
         Route::post('/modules/{module}/days', [AdminHariModulController::class, 'store'])->name('module-days.store');
         Route::put('/module-days/{moduleDay}', [AdminHariModulController::class, 'update'])->name('module-days.update');
         Route::delete('/module-days/{moduleDay}', [AdminHariModulController::class, 'destroy'])->name('module-days.destroy');
@@ -427,6 +438,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Modul Mingguan
         Route::redirect('/modul', '/user/kelas')->name('modul.index');
         Route::get('/modul/program/{program:slug}', [ModulController::class, 'program'])->name('modul.program');
+        Route::post('/programs/{program}/opening-dialog-seen', [ModulController::class, 'markProgramOpeningDialogSeen'])->name('programs.opening-dialog-seen');
+        Route::post('/modules/{module}/opening-dialog-seen', [ModulController::class, 'markOpeningDialogSeen'])->name('modules.opening-dialog-seen');
         Route::put('/modul/program/{program:slug}/exam-target', [TargetUjianPenggunaController::class, 'update'])->name('modul.program.exam-target.update');
         Route::delete('/modul/program/{program:slug}/exam-target', [TargetUjianPenggunaController::class, 'destroy'])->name('modul.program.exam-target.destroy');
         Route::get('/modul/program/{program:slug}/kosakata', [ModulController::class, 'kosakata'])->name('modul.program.kosakata');

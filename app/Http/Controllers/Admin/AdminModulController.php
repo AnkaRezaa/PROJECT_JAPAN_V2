@@ -11,6 +11,8 @@ use App\Models\ProgramPembelajaran;
 use App\Services\ExamAccessService;
 use App\Services\KloterBelajarService;
 use App\Services\NotifikasiPenggunaService;
+use App\Services\TokuDialogService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -230,6 +232,63 @@ class AdminModulController extends Controller
         $this->deleteManagedThumbnail($thumbnailUrl);
 
         return redirect()->back()->with('success', 'Kelas berhasil dihapus.');
+    }
+
+    public function updateProgramOpeningDialog(Request $request, ProgramPembelajaran $program, TokuDialogService $dialogService): JsonResponse
+    {
+        $this->kloterService->abortJikaProgramDiLuarCakupan($request->user(), (int) $program->id);
+
+        $validated = $request->validate([
+            'opening_dialog' => ['nullable', 'array'],
+            'opening_dialog.title' => ['nullable', 'string', 'max:160'],
+            'opening_dialog.feature_cards' => ['nullable', 'array', 'max:10'],
+            'opening_dialog.feature_cards.*.key' => ['required', 'string', 'max:40'],
+            'opening_dialog.feature_cards.*.title' => ['required', 'string', 'max:80'],
+            'opening_dialog.feature_cards.*.subtitle' => ['nullable', 'string', 'max:120'],
+            'opening_dialog.feature_cards.*.icon' => ['nullable', 'string', 'max:12'],
+            'opening_dialog.feature_cards.*.color' => ['nullable', 'string', 'max:20'],
+            'opening_dialog.lines' => ['nullable', 'array', 'max:60'],
+            'opening_dialog.lines.*.speaker' => ['required', 'string', Rule::in(TokuDialogService::SPEAKERS)],
+            'opening_dialog.lines.*.speaker_label' => ['nullable', 'string', 'max:60'],
+            'opening_dialog.lines.*.text' => ['required', 'string', 'max:2000'],
+            'opening_dialog.lines.*.highlight_key' => ['nullable', 'string', 'max:40'],
+            'opening_dialog.lines.*.characters' => ['nullable', 'array', 'max:4'],
+        ]);
+
+        $normalized = $dialogService->normalize($validated['opening_dialog'] ?? null, false, true);
+        $program->update(['opening_dialog' => $normalized]);
+
+        return response()->json([
+            'message' => $normalized
+                ? 'Dialog Pembuka Kelas berhasil disimpan.'
+                : 'Dialog Pembuka Kelas dikosongkan.',
+            'opening_dialog' => $dialogService->hydrateForViewer($program->opening_dialog),
+        ]);
+    }
+
+    public function updateOpeningDialog(Request $request, Modul $module, TokuDialogService $dialogService): JsonResponse
+    {
+        $this->kloterService->abortJikaModulDiLuarCakupan($request->user(), (int) $module->id);
+
+        $validated = $request->validate([
+            'opening_dialog' => ['nullable', 'array'],
+            'opening_dialog.title' => ['nullable', 'string', 'max:160'],
+            'opening_dialog.lines' => ['nullable', 'array', 'max:60'],
+            'opening_dialog.lines.*.speaker' => ['required', 'string', Rule::in(TokuDialogService::SPEAKERS)],
+            'opening_dialog.lines.*.speaker_label' => ['nullable', 'string', 'max:60'],
+            'opening_dialog.lines.*.text' => ['required', 'string', 'max:2000'],
+            'opening_dialog.lines.*.characters' => ['nullable', 'array', 'max:4'],
+        ]);
+
+        $normalized = $dialogService->normalize($validated['opening_dialog'] ?? null, false);
+        $module->update(['opening_dialog' => $normalized]);
+
+        return response()->json([
+            'message' => $normalized
+                ? 'Dialog Pembuka Minggu berhasil disimpan.'
+                : 'Dialog Pembuka Minggu dikosongkan.',
+            'opening_dialog' => $dialogService->hydrateForViewer($module->opening_dialog),
+        ]);
     }
 
     public function index(Request $request)

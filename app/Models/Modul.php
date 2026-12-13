@@ -19,7 +19,12 @@ class Modul extends Model
         'title',
         'week_number',
         'description',
+        'opening_dialog',
         'status',
+    ];
+
+    protected $casts = [
+        'opening_dialog' => 'array',
     ];
 
     public function level(): BelongsTo

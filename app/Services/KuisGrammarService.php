@@ -41,6 +41,7 @@ class KuisGrammarService
                 'explanation' => $this->nullableText($lesson['explanation'] ?? null),
                 'examples' => array_values($lesson['examples'] ?? []),
                 'settings' => $payload['settings'] ?? null,
+                'explanation_dialog' => app(TokuDialogService::class)->normalize($lesson['explanation_dialog'] ?? null, true),
             ]);
 
             $kept = [];
@@ -127,6 +128,7 @@ class KuisGrammarService
                 'examples' => $lesson?->examples ?? [],
             ],
             'settings' => $lesson?->settings ?? null,
+            'explanation_dialog' => app(TokuDialogService::class)->hydrateForViewer($lesson?->explanation_dialog),
             'stages' => collect(self::STAGES)->map(function (string $stage) use ($quiz, $includeAnswers) {
                 return [
                     'id' => $stage,

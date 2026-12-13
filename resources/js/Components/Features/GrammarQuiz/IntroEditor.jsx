@@ -1,12 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import AddIcon from '@mui/icons-material/Add';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import Field from '@/Components/UI/QuizField';
+import TokuDialogEditor from '@/Components/Features/TokuDialog/TokuDialogEditor';
 
 const inputClass = 'w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 outline-none transition focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100 dark:border-gray-700 dark:bg-gray-950 dark:text-white dark:focus:ring-emerald-900/30';
 
 export default function IntroEditor({ draft, onChange, onOpenBankPicker, fieldErrors = {}, onClearError }) {
+    const [dialogSectionOpen, setDialogSectionOpen] = useState(Boolean(draft?.explanation_dialog?.lines?.length));
     const updateIntro = (field, value) => onChange({ ...draft, intro: { ...draft.intro, [field]: value } });
     const updateExample = (index, field, value) => updateIntro('examples', draft.intro.examples.map((item, itemIndex) => (
         itemIndex === index ? { ...item, [field]: value } : item
@@ -196,6 +200,41 @@ export default function IntroEditor({ draft, onChange, onOpenBankPicker, fieldEr
                         </div>
                     ))}
                 </div>
+            </div>
+
+            {/* Section Tambahan: Dialog Penjelasan Toku-Sensei (Opsional) */}
+            <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/30 p-3.5 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+                <button
+                    type="button"
+                    onClick={() => setDialogSectionOpen((prev) => !prev)}
+                    className="flex w-full items-center justify-between gap-2 text-left"
+                >
+                    <div className="flex items-center gap-2">
+                        <AutoAwesomeIcon sx={{ fontSize: 17 }} className="text-indigo-600 dark:text-indigo-400" />
+                        <div>
+                            <span className="text-xs font-black text-gray-900 dark:text-white">
+                                Dialog Penjelasan Toku-Sensei (Opsional)
+                            </span>
+                            <span className="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-200">
+                                {(draft?.explanation_dialog?.lines?.length || 0) > 0
+                                    ? `${draft.explanation_dialog.lines.length} Baris`
+                                    : 'Kosong'}
+                            </span>
+                        </div>
+                    </div>
+                    <ExpandMoreIcon className={`text-gray-400 transition-transform ${dialogSectionOpen ? 'rotate-180' : ''}`} sx={{ fontSize: 18 }} />
+                </button>
+
+                {dialogSectionOpen && (
+                    <div className="mt-3 border-t border-indigo-100 pt-3 dark:border-indigo-900/40">
+                        <TokuDialogEditor
+                            mode="grammar"
+                            value={draft?.explanation_dialog || { title: draft?.pattern ? `Pola Kalimat — ${draft.pattern}` : '', lines: [] }}
+                            defaultTitle={draft?.pattern ? `Pola Kalimat — ${draft.pattern}` : 'Penjelasan Pola Kalimat'}
+                            onChange={(nextDialog) => onChange({ ...draft, explanation_dialog: nextDialog })}
+                        />
+                    </div>
+                )}
             </div>
         </div>
     );

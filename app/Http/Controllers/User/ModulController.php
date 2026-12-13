@@ -17,6 +17,8 @@ use App\Models\SesiKelasLive;
 use App\Models\SetFlashcard;
 use App\Models\Soal;
 use App\Models\TargetUjianPengguna;
+use App\Models\UserModuleDialogView;
+use App\Models\UserProgramDialogView;
 use App\Services\AksesKuisPenggunaService;
 use App\Services\AksesPremiumService;
 use App\Services\ExamAccessService;
@@ -25,6 +27,8 @@ use App\Services\KloterBelajarService;
 use App\Services\PembelajaranPenggunaService;
 use App\Services\PenilaianJawabanKuisService;
 use App\Services\ProgresRoadmapService;
+use App\Services\TokuDialogService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -126,6 +130,14 @@ class ModulController extends Controller
             ->orderBy('week_number')
             ->orderBy('id')
             ->get();
+        $seenModuleDialogIds = UserModuleDialogView::query()
+            ->where('user_id', $user->id)
+            ->whereIn('module_id', $moduls->pluck('id'))
+            ->pluck('module_id')
+            ->flip()
+            ->all();
+        $tokuDialogService = app(TokuDialogService::class);
+
         $kloterAktif = $kloterService->kloterAktifUser($user, $program->id);
         $mingguAktifKloter = $kloterService->mingguAktif($kloterAktif);
         $fallbackLiveModuleId = $moduls
@@ -165,7 +177,7 @@ class ModulController extends Controller
         $completedModulIds = collect();
         $viewableExamMap = $examAccess->viewableExamMap($user, $moduls->flatMap(fn ($module) => $module->days->pluck('exam'))->filter());
 
-        $weeks = $moduls->values()->map(function (Modul $modul, int $index) use (&$completedModulIds, $user, $aksesPremium, $moduls, $program, $kloterAktif, $mingguAktifKloter, $aksesKuis, $liveSessionsByModule, $liveRsvps, $canAccessLiveMaterials, $kickedLiveSessionIds, $viewableExamMap) {
+        $weeks = $moduls->values()->map(function (Modul $modul, int $index) use (&$completedModulIds, $user, $aksesPremium, $moduls, $program, $kloterAktif, $mingguAktifKloter, $aksesKuis, $liveSessionsByModule, $liveRsvps, $canAccessLiveMaterials, $kickedLiveSessionIds, $viewableExamMap, $tokuDialogService, $seenModuleDialogIds) {
             $flashcardSet = $this->firstFlashcardSetFor($modul);
             $flashcardStats = $this->flashcardStats($user->id, $flashcardSet);
             $presentationCount = $modul->presentationDecks->count();
@@ -553,6 +565,8 @@ class ModulController extends Controller
                 'isFinal' => $index === $moduls->count() - 1,
                 'days' => $days,
                 'presentations' => $presentationPayloads,
+                'opening_dialog' => $tokuDialogService->hydrateForViewer($modul->opening_dialog),
+                'opening_dialog_seen' => isset($seenModuleDialogIds[$modul->id]),
                 'weekly_exams' => [],
                 'all_days_completed' => $allDaysCompleted,
                 'live_session' => $liveSession ? [
@@ -673,6 +687,11 @@ class ModulController extends Controller
                     'quizzes_url' => $resourceWeek['quiz_url'] ?? null,
                 ],
                 'exam_target' => $examTargetPayload,
+                'opening_dialog' => $tokuDialogService->hydrateForViewer($program->opening_dialog),
+                'opening_dialog_seen' => UserProgramDialogView::query()
+                    ->where('user_id', $user->id)
+                    ->where('program_pembelajaran_id', $program->id)
+                    ->exists(),
             ],
             'back_url' => route('user.kelas.index'),
         ]);
@@ -1073,6 +1092,26 @@ class ModulController extends Controller
         }
 
         return (int) $bestScore >= $passingScore ? 'passed' : 'needs_retry';
+    }
+
+    public function markProgramOpeningDialogSeen(Request $request, ProgramPembelajaran $program): JsonResponse
+    {
+        UserProgramDialogView::updateOrCreate(
+            ['user_id' => $request->user()->id, 'program_pembelajaran_id' => $program->id],
+            ['seen_at' => now()]
+        );
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function markOpeningDialogSeen(Request $request, Modul $module): JsonResponse
+    {
+        UserModuleDialogView::updateOrCreate(
+            ['user_id' => $request->user()->id, 'module_id' => $module->id],
+            ['seen_at' => now()]
+        );
+
+        return response()->json(['ok' => true]);
     }
 
     private function vocabularyQueryForModules($moduleIds)
