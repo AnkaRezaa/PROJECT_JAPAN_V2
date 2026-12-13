@@ -225,7 +225,7 @@ export default function DokkaiGlossaryView({
                         <div className="flex items-center gap-2">
                             {activeDrillVocab && (
                                 <JapaneseSpeechButton
-                                    text={activeDrillVocab.reading || activeDrillVocab.word}
+                                    text={activeDrillVocab.furigana || activeDrillVocab.word}
                                     audioUrl={activeDrillVocab.audio_url === 'mock' ? null : activeDrillVocab.audio_url}
                                     className="flex h-8 w-8 items-center justify-center rounded-xl bg-gray-50 text-gray-600 shadow-2xs hover:text-emerald-600 dark:bg-gray-800 dark:text-gray-300 transition"
                                     iconClassName="!text-base"

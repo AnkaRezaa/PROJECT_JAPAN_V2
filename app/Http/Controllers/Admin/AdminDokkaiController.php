@@ -13,6 +13,7 @@ use App\Services\TemplateExcelService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -273,7 +274,7 @@ class AdminDokkaiController extends Controller
 
     private function validatePayload(Request $request): array
     {
-        return $request->validate([
+        $validator = Validator::make($request->all(), [
             'passing_score' => ['nullable', 'integer', 'min:0', 'max:100'],
             'time_limit' => ['nullable', 'integer', 'min:0'],
             'passage' => ['required', 'array'],
@@ -315,6 +316,44 @@ class AdminDokkaiController extends Controller
             'questions.*.explanation_distractors' => ['nullable', 'array'],
             'questions.*.options' => ['required', 'array', 'min:2'],
         ]);
+
+        $validator->after(function ($validator) use ($request) {
+            $vocabularies = $request->input('vocabularies', []);
+            if (! is_array($vocabularies)) {
+                return;
+            }
+
+            $seenWords = [];
+            foreach ($vocabularies as $idx => $vocab) {
+                if (! is_array($vocab)) {
+                    continue;
+                }
+
+                $word = trim((string) ($vocab['word'] ?? ''));
+                $furigana = trim((string) ($vocab['furigana'] ?? ''));
+                $meaning = trim((string) ($vocab['meaning'] ?? ''));
+
+                if ($word === '') {
+                    $validator->errors()->add("vocabularies.{$idx}.word", 'Kata pada Kosakata Pilihan tidak boleh kosong.');
+                }
+                if ($furigana === '') {
+                    $validator->errors()->add("vocabularies.{$idx}.furigana", 'Cara baca (kana) pada Kosakata Pilihan wajib diisi.');
+                }
+                if ($meaning === '') {
+                    $validator->errors()->add("vocabularies.{$idx}.meaning", 'Arti Indonesia pada Kosakata Pilihan wajib diisi.');
+                }
+
+                if ($word !== '') {
+                    if (isset($seenWords[$word])) {
+                        $validator->errors()->add("vocabularies.{$idx}.word", "Kata \"{$word}\" sudah ada di daftar Kosakata Pilihan (duplikat).");
+                    } else {
+                        $seenWords[$word] = true;
+                    }
+                }
+            }
+        });
+
+        return $validator->validate();
     }
 
     private function authorizeDay(Request $request, HariModul $moduleDay): void

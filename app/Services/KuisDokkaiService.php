@@ -183,32 +183,54 @@ class KuisDokkaiService
             }
             $passage->paragraphs()->whereNotIn('id', $keptParagraphIds)->delete();
 
-            // Sync Kosakata
+            // Sync Kosakata Pilihan (scoped ke passage ini; daftar boleh kosong)
             $keptVocabIds = [];
             if (! empty($payload['vocabularies']) && is_array($payload['vocabularies'])) {
                 foreach ($payload['vocabularies'] as $vData) {
-                    $vocab = $passage->vocabularies()->updateOrCreate(
-                        ['id' => $vData['id'] ?? null],
-                        [
-                            'paragraph_id' => isset($vData['paragraph_number']) ? ($paragraphMapByNumber[$vData['paragraph_number']] ?? null) : ($vData['paragraph_id'] ?? null),
-                            'word' => trim($vData['word'] ?? ''),
-                            'furigana' => trim($vData['furigana'] ?? ''),
-                            'romaji' => isset($vData['romaji']) ? trim($vData['romaji']) : null,
-                            'meaning' => trim($vData['meaning'] ?? ''),
-                            'pitch_accent' => $vData['pitch_accent'] ?? null,
-                            'part_of_speech' => $vData['part_of_speech'] ?? null,
-                            'jlpt_level' => ! empty($vData['jlpt_level'])
-                                ? (preg_replace('/^JLPT\s*/i', '', (string) $vData['jlpt_level']) ?: $passage->jlpt_level)
-                                : $passage->jlpt_level,
-                            'example_sentence' => $vData['example_sentence'] ?? null,
-                            'example_translation' => $vData['example_translation'] ?? null,
-                            'audio_url' => $vData['audio_url'] ?? null,
-                        ]
-                    );
+                    $word = trim((string) ($vData['word'] ?? ''));
+                    $furigana = trim((string) ($vData['furigana'] ?? ''));
+                    $meaning = trim((string) ($vData['meaning'] ?? ''));
+
+                    if ($word === '' && $meaning === '') {
+                        continue;
+                    }
+
+                    $attributes = [
+                        'paragraph_id' => isset($vData['paragraph_number']) ? ($paragraphMapByNumber[$vData['paragraph_number']] ?? null) : ($vData['paragraph_id'] ?? null),
+                        'word' => $word,
+                        'furigana' => $furigana,
+                        'romaji' => isset($vData['romaji']) && trim((string) $vData['romaji']) !== '' ? trim((string) $vData['romaji']) : null,
+                        'meaning' => $meaning,
+                        'pitch_accent' => isset($vData['pitch_accent']) && trim((string) $vData['pitch_accent']) !== '' ? trim((string) $vData['pitch_accent']) : null,
+                        'part_of_speech' => $vData['part_of_speech'] ?? null,
+                        'jlpt_level' => ! empty($vData['jlpt_level'])
+                            ? (preg_replace('/^JLPT\s*/i', '', (string) $vData['jlpt_level']) ?: $passage->jlpt_level)
+                            : $passage->jlpt_level,
+                        'example_sentence' => $vData['example_sentence'] ?? null,
+                        'example_translation' => $vData['example_translation'] ?? null,
+                        'audio_url' => $vData['audio_url'] ?? null,
+                    ];
+
+                    $existingVocab = ! empty($vData['id'])
+                        ? $passage->vocabularies()->whereKey($vData['id'])->first()
+                        : null;
+
+                    if ($existingVocab) {
+                        $existingVocab->update($attributes);
+                        $vocab = $existingVocab;
+                    } else {
+                        $vocab = $passage->vocabularies()->create($attributes);
+                    }
+
                     $keptVocabIds[] = $vocab->id;
                 }
             }
-            $passage->vocabularies()->whereNotIn('id', $keptVocabIds)->delete();
+
+            if (empty($keptVocabIds)) {
+                $passage->vocabularies()->delete();
+            } else {
+                $passage->vocabularies()->whereNotIn('id', $keptVocabIds)->delete();
+            }
 
             // Sync Soal & Eviden
             $keptQuestionIds = [];

@@ -254,8 +254,20 @@ export default function DokkaiQuizRunner({
         }
     }, [step]);
 
-    // Local bookmark state toggle (dynamic)
+    // Local bookmark state toggle (dynamic) & prop sync
     const [localVocabularies, setLocalVocabularies] = useState(vocabularies);
+
+    useEffect(() => {
+        setLocalVocabularies(vocabularies);
+        setActiveVocab((prev) => {
+            if (!vocabularies || vocabularies.length === 0) return null;
+            if (prev) {
+                const matched = vocabularies.find((v) => (v.id && v.id === prev.id) || v.word === prev.word);
+                if (matched) return matched;
+            }
+            return vocabularies[0];
+        });
+    }, [vocabularies]);
 
     const [currentQuestions, setCurrentQuestions] = useState(questions);
     const [isSubmitting, setIsSubmitting] = useState(false);

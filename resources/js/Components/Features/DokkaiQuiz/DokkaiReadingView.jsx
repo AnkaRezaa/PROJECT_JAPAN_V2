@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import DokkaiVocabInspector from './DokkaiVocabInspector';
 import DokkaiVocabPopover from './DokkaiVocabPopover';
-import { kanaToRomaji } from '@/Components/Features/Learning/JapaneseRomanizer';
 import Badge from '@/Components/UI/Badge';
 
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
@@ -33,74 +32,35 @@ function renderInteractiveText(
 ) {
     if (!text) return null;
 
+    const seenWords = new Set();
     const sortedVocabs = [...(allVocabs || [])]
-        .filter((v) => Boolean(v?.word))
-        .sort((a, b) => (b.word?.length || 0) - (a.word?.length || 0));
+        .filter((v) => {
+            const w = v?.word?.trim();
+            if (!w || seenWords.has(w)) return false;
+            seenWords.add(w);
+            return true;
+        })
+        .map((v) => ({ ...v, word: v.word.trim() }))
+        .sort((a, b) => b.word.length - a.word.length);
+
+    if (sortedVocabs.length === 0) {
+        return text;
+    }
 
     const escapedWords = sortedVocabs.map((v) => v.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-    const vocabRegex = escapedWords.length > 0 ? new RegExp(`(${escapedWords.join('|')})`, 'g') : null;
-
-    const primaryParts = vocabRegex ? text.split(vocabRegex) : [text];
-
-    const segmentSubText = (subText, baseKey) => {
-        if (!subText) return null;
-
-        const renderTokenButton = (token, sIdx) => {
-            const isPunctuation = /^[、。！？「」『』（）\s\n\r\t]+$/.test(token);
-            if (isPunctuation) {
-                return <span key={`${baseKey}-${sIdx}`} className="text-gray-400 select-none">{token}</span>;
-            }
-
-            const itemKey = `${baseKey}-${sIdx}`;
-            const isSelected = activeVocab?.word === token;
-
-            return (
-                <button
-                    key={itemKey}
-                    type="button"
-                    data-dokkai-popover="true"
-                    onClick={(e) => onWordClick({
-                        id: `token-${token}`,
-                        word: token,
-                        furigana: token,
-                        romaji: kanaToRomaji(token),
-                        meaning: 'Kosakata / elemen wacana',
-                        part_of_speech: /^[ぁ-ん]+$/.test(token) ? 'Partikel / Tata Bahasa' : 'Kosakata',
-                        example_sentence: text,
-                        is_bookmarked: false,
-                        uniqueKey: itemKey,
-                    }, e)}
-                    className={`inline-flex items-baseline min-w-[20px] justify-center px-1 py-0.5 mx-0.5 rounded cursor-pointer transition-all ${
-                        isSelected
-                            ? 'bg-emerald-100 text-emerald-950 dark:bg-emerald-950/80 dark:text-emerald-100 ring-2 ring-emerald-500/40 font-semibold shadow-2xs'
-                            : 'hover:bg-emerald-50/80 hover:text-emerald-950 dark:hover:bg-emerald-950/40'
-                    }`}
-                    title={`Klik untuk menginspeksi: ${token}`}
-                >
-                    {token}
-                </button>
-            );
-        };
-
-        if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-            const segmenter = new Intl.Segmenter('ja-JP', { granularity: 'word' });
-            const segments = Array.from(segmenter.segment(subText));
-            return segments.map((seg, sIdx) => renderTokenButton(seg.segment, sIdx));
-        }
-
-        const fallbackRegex = /([、。！？「」『』（）\s\n\r\t]+|[^\x00-\x7F]+|[a-zA-Z0-9]+)/g;
-        const matches = subText.match(fallbackRegex) || [subText];
-        return matches.map((token, sIdx) => renderTokenButton(token, sIdx));
-    };
+    const vocabRegex = new RegExp(`(${escapedWords.join('|')})`, 'g');
+    const primaryParts = text.split(vocabRegex);
 
     return primaryParts.map((part, index) => {
+        if (!part) return null;
+
         const matchingVocab = sortedVocabs.find((v) => v.word === part);
         if (!matchingVocab) {
-            return <React.Fragment key={`${basePrefix}-p-${index}`}>{segmentSubText(part, `${basePrefix}-seg-${index}`)}</React.Fragment>;
+            return <React.Fragment key={`${basePrefix}-txt-${index}`}>{part}</React.Fragment>;
         }
 
         const itemKey = `${basePrefix}-vocab-${matchingVocab.id || 'v'}-${index}`;
-        const isSelected = activeVocab?.id === matchingVocab.id || activeVocab?.word === matchingVocab.word;
+        const isSelected = (activeVocab?.id && activeVocab.id === matchingVocab.id) || activeVocab?.word === matchingVocab.word;
 
         return (
             <button
@@ -114,9 +74,9 @@ function renderInteractiveText(
                 className={`inline-flex items-baseline px-1.5 py-0.5 mx-0.5 rounded-md cursor-pointer transition-all ${
                     isSelected
                         ? 'bg-emerald-200 text-emerald-950 dark:bg-emerald-900/90 dark:text-emerald-100 ring-2 ring-emerald-500 font-bold shadow-xs'
-                        : 'border-b-2 border-dashed border-emerald-600/80 hover:bg-emerald-100/70 text-gray-950 dark:text-gray-50 dark:hover:bg-emerald-950/60'
+                        : 'bg-emerald-50/70 border-b-2 border-dashed border-emerald-600/80 hover:bg-emerald-100/80 text-gray-950 dark:bg-emerald-950/30 dark:border-emerald-400/80 dark:text-gray-50 dark:hover:bg-emerald-950/60'
                 }`}
-                title={`Klik untuk menginspeksi: ${matchingVocab.word} (${matchingVocab.furigana})`}
+                title={`Klik untuk melihat arti: ${matchingVocab.word}${matchingVocab.furigana ? ` (${matchingVocab.furigana})` : ''}`}
             >
                 {showFurigana && matchingVocab.furigana && matchingVocab.furigana !== matchingVocab.word ? (
                     <ruby>
@@ -149,29 +109,36 @@ export default function DokkaiReadingView({
     const [floatingVocab, setFloatingVocab] = useState(null);
     const [popoverCoords, setPopoverCoords] = useState(null);
     const [isVocabDrawerOpen, setIsVocabDrawerOpen] = useState(false);
+    const hasVocabularies = Array.isArray(vocabularies) && vocabularies.length > 0;
 
     useEffect(() => {
         if (!floatingVocab) return;
 
+        const closePopover = () => {
+            setFloatingVocab(null);
+            setPopoverCoords(null);
+        };
         const handlePointerDown = (e) => {
             if (!e.target.closest('[data-dokkai-popover]')) {
-                setFloatingVocab(null);
-                setPopoverCoords(null);
+                closePopover();
             }
         };
         const handleKeyDown = (e) => {
             if (e.key === 'Escape') {
-                setFloatingVocab(null);
-                setPopoverCoords(null);
+                closePopover();
             }
         };
 
         document.addEventListener('pointerdown', handlePointerDown);
         document.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('scroll', closePopover, true);
+        window.addEventListener('resize', closePopover);
 
         return () => {
             document.removeEventListener('pointerdown', handlePointerDown);
             document.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('scroll', closePopover, true);
+            window.removeEventListener('resize', closePopover);
         };
     }, [floatingVocab]);
 
@@ -216,8 +183,8 @@ export default function DokkaiReadingView({
     return (
         <div className="w-full pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-                {/* LEFT COLUMN: Balanced 7 cols on laptop & desktop */}
-                <div className="lg:col-span-7 xl:col-span-7 flex flex-col gap-4">
+                {/* LEFT COLUMN: Balanced 7 cols when vocab inspector visible, centered wide when empty */}
+                <div className={`${hasVocabularies ? 'lg:col-span-7 xl:col-span-7' : 'lg:col-span-12 max-w-4xl mx-auto w-full'} flex flex-col gap-4`}>
                     {/* Wacana Main Card */}
                     <article className="flex min-w-0 flex-col rounded-3xl border-2 border-gray-200 bg-white p-4 shadow-[0_6px_0_0_#e5e7eb] transition-all dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#1f2937] sm:p-6">
                         {/* Compact Header & Audio Bar */}
@@ -303,13 +270,15 @@ export default function DokkaiReadingView({
                             </div>
                         </header>
 
-                        {/* Interactive Reading Guide Chip */}
-                        <div className="mb-3.5 flex items-center gap-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 px-3 py-1.5 border border-emerald-200/70 dark:border-emerald-800/50 text-xs text-emerald-900 dark:text-emerald-200">
-                            <LightbulbOutlinedIcon sx={{ fontSize: 16 }} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                            <span className="font-medium">
-                                <strong>Tips Membaca:</strong> Ketuk kata yang bergaris hijau putus-putus untuk memunculkan arti kontekstual & aksen nada.
-                            </span>
-                        </div>
+                        {/* Interactive Reading Guide Chip (only when Kosakata Pilihan exists) */}
+                        {hasVocabularies && (
+                            <div className="mb-3.5 flex items-center gap-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 px-3 py-1.5 border border-emerald-200/70 dark:border-emerald-800/50 text-xs text-emerald-900 dark:text-emerald-200">
+                                <LightbulbOutlinedIcon sx={{ fontSize: 16 }} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                <span className="font-medium">
+                                    <strong>Tips Membaca:</strong> Ketuk kata yang ditandai garis hijau putus-putus untuk melihat cara baca dan arti Bahasa Indonesia.
+                                </span>
+                            </div>
+                        )}
 
                         {/* Unified Reader Canvas (Satori Reader Style) */}
                         <div className={`space-y-4 [overflow-wrap:anywhere] font-japanese text-gray-950 dark:text-gray-50 sm:space-y-6 lg:max-h-[calc(100vh-14rem)] lg:overflow-y-auto lg:pr-2 ${FONT_CLASSES[fontSize] || FONT_CLASSES.base} ${!showFurigana ? 'furigana-hidden' : ''}`}>
@@ -348,7 +317,7 @@ export default function DokkaiReadingView({
                         {/* Bottom CTA within article for Desktop */}
                         <div className="mt-4 hidden items-center justify-between gap-4 border-t border-gray-100 pt-4 dark:border-gray-800 lg:flex">
                             <span className="text-[11px] text-gray-400">
-                                Klik kata bergaris untuk melihat arti & aksen.
+                                {hasVocabularies ? 'Klik kata yang ditandai untuk melihat cara baca & arti.' : ''}
                             </span>
                             <button
                                 type="button"
@@ -378,16 +347,18 @@ export default function DokkaiReadingView({
                     </div>
                 </div>
 
-                {/* RIGHT COLUMN: Balanced 5 cols on laptop & desktop */}
-                <div className="hidden lg:block lg:col-span-5 xl:col-span-5 lg:sticky lg:top-20">
-                    <DokkaiVocabInspector
-                        activeVocab={activeVocab}
-                        vocabularies={vocabularies}
-                        onSelectVocab={onSelectVocab}
-                        onBookmark={onBookmarkVocab}
-                        onPlayAudio={onPlayAudio}
-                    />
-                </div>
+                {/* RIGHT COLUMN: Balanced 5 cols on laptop & desktop (only when Kosakata Pilihan exists) */}
+                {hasVocabularies && (
+                    <div className="hidden lg:block lg:col-span-5 xl:col-span-5 lg:sticky lg:top-20">
+                        <DokkaiVocabInspector
+                            activeVocab={activeVocab}
+                            vocabularies={vocabularies}
+                            onSelectVocab={onSelectVocab}
+                            onBookmark={onBookmarkVocab}
+                            onPlayAudio={onPlayAudio}
+                        />
+                    </div>
+                )}
             </div>
 
             {/* Clamped Fixed Popover for All Screen Sizes (Mobile, Tablet, Desktop) */}

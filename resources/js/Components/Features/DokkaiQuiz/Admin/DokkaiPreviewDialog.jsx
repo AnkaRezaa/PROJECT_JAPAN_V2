@@ -33,14 +33,16 @@ export default function DokkaiPreviewDialog({ open, onClose, draft }) {
     }, [rawParagraphs]);
 
     const normalizedVocabularies = useMemo(() => {
-        return rawVocabularies.map((v, vIdx) => ({
-            ...v,
-            id: v.id || vIdx + 1,
-            word: v.word || '',
-            furigana: v.furigana || '',
-            romaji: v.romaji || '',
-            meaning: v.meaning || '',
-        }));
+        return rawVocabularies
+            .filter((v) => Boolean(v?.word?.trim() && v?.meaning?.trim()))
+            .map((v, vIdx) => ({
+                ...v,
+                id: v.id || vIdx + 1,
+                word: v.word.trim(),
+                furigana: (v.furigana || '').trim(),
+                romaji: v.romaji || '',
+                meaning: v.meaning.trim(),
+            }));
     }, [rawVocabularies]);
 
     const normalizedQuestions = useMemo(() => {

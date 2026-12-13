@@ -79,20 +79,7 @@ function makeDraft(day, defaultLevel = 'N3') {
                 content_raw: '',
             },
         ],
-        vocabularies: [
-            {
-                id: null,
-                word: '',
-                furigana: '',
-                romaji: '',
-                meaning: '',
-                pitch_accent: '',
-                part_of_speech: 'noun',
-                jlpt_level: defaultLevel || 'N3',
-                example_sentence: '',
-                example_translation: '',
-            },
-        ],
+        vocabularies: [],
         questions: [
             {
                 id: null,
@@ -376,6 +363,7 @@ export default function BuilderKuisDokkai({ open, module, day, onClose }) {
     const [showSplitParagraph, setShowSplitParagraph] = useState(false);
     const [showStudentPreview, setShowStudentPreview] = useState(false);
     const [openDistractorIndices, setOpenDistractorIndices] = useState({});
+    const [openAdvancedVocabIndices, setOpenAdvancedVocabIndices] = useState({});
     const [localDraftAvailable, setLocalDraftAvailable] = useState(false);
     const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
 
@@ -472,6 +460,10 @@ export default function BuilderKuisDokkai({ open, module, day, onClose }) {
     const toggleDistractors = (qIdx) => {
         setOpenDistractorIndices((prev) => ({ ...prev, [qIdx]: !prev[qIdx] }));
     };
+
+    const toggleAdvancedVocab = (vIdx) => {
+        setOpenAdvancedVocabIndices((prev) => ({ ...prev, [vIdx]: !prev[vIdx] }));
+    };
     const addParagraph = () => {
         const nextNum = draft.paragraphs.length + 1;
         setDraft({
@@ -542,8 +534,8 @@ export default function BuilderKuisDokkai({ open, module, day, onClose }) {
     };
 
     const removeVocabulary = (index) => {
-        if (draft.vocabularies.length <= 1) return;
         const updated = draft.vocabularies.filter((_, idx) => idx !== index);
+        setOpenAdvancedVocabIndices({});
         setDraft({ ...draft, vocabularies: updated });
     };
     const addQuestion = () => {
@@ -700,11 +692,23 @@ export default function BuilderKuisDokkai({ open, module, day, onClose }) {
             return;
         }
 
-        const emptyVocabs = draft.vocabularies.some((v) => !v.word?.trim() || !v.meaning?.trim());
-        if (emptyVocabs) {
-            setError('Seluruh butir kosakata wajib memiliki kata Jepang dan arti Indonesia.');
-            setActiveTab('vocabularies');
-            return;
+        const seenVocabWords = new Set();
+        for (let i = 0; i < (draft.vocabularies || []).length; i += 1) {
+            const v = draft.vocabularies[i];
+            const w = v.word?.trim() || '';
+            const f = v.furigana?.trim() || '';
+            const m = v.meaning?.trim() || '';
+            if (!w || !f || !m) {
+                setError(`Kosakata Pilihan #${i + 1} wajib mengisi Kata, Cara baca (kana), dan Arti Indonesia.`);
+                setActiveTab('vocabularies');
+                return;
+            }
+            if (seenVocabWords.has(w)) {
+                setError(`Kata "${w}" duplikat pada daftar Kosakata Pilihan. Hapus atau gabungkan baris yang sama.`);
+                setActiveTab('vocabularies');
+                return;
+            }
+            seenVocabWords.add(w);
         }
 
         const emptyQuestions = draft.questions.some((q) => !q.question_text?.trim());
@@ -798,6 +802,18 @@ export default function BuilderKuisDokkai({ open, module, day, onClose }) {
                 quiz: draft.quiz ? { ...draft.quiz, status: targetStatus } : undefined,
             };
             setDraft(updated);
+            try {
+                if (cleanSnapshotRef.current) {
+                    const prevClean = JSON.parse(cleanSnapshotRef.current);
+                    prevClean.status = targetStatus;
+                    if (prevClean.quiz) {
+                        prevClean.quiz.status = targetStatus;
+                    }
+                    cleanSnapshotRef.current = JSON.stringify(prevClean);
+                }
+            } catch {
+                cleanSnapshotRef.current = JSON.stringify(updated);
+            }
             setLessons((prev) => prev.map((item) => ((item.quiz?.id || item.id) === quizId ? updated : item)));
             setSuccessMessage(res.data.message || `Status berhasil diubah menjadi ${targetStatus}.`);
         } catch (err) {
@@ -933,7 +949,7 @@ export default function BuilderKuisDokkai({ open, module, day, onClose }) {
             tabs={[
                 { id: 'metadata', label: '1. Metadata Wacana', icon: AutoStoriesIcon },
                 { id: 'paragraphs', label: '2. Teks & Paragraf', icon: FormatListBulletedIcon, count: draft.paragraphs.filter((item) => item.content_raw?.trim()).length },
-                { id: 'vocabularies', label: '3. Glosarium Kosakata', icon: MenuBookIcon, count: draft.vocabularies.filter((item) => item.word?.trim() && item.meaning?.trim()).length },
+                { id: 'vocabularies', label: '3. Kosakata Pilihan', icon: MenuBookIcon, count: draft.vocabularies.filter((item) => item.word?.trim() && item.furigana?.trim() && item.meaning?.trim()).length },
                 { id: 'questions', label: '4. Bank Soal & Eviden', icon: QuizOutlinedIcon, count: draft.questions.filter((item) => item.question_text?.trim() && item.options?.some((option) => option.is_correct && option.option_text?.trim())).length },
             ]}
             activeTab={activeTab}
@@ -1213,139 +1229,210 @@ export default function BuilderKuisDokkai({ open, module, day, onClose }) {
                             </div>
                         )}
 
-                        {/* TAB 3: VOCABULARIES */}
-                        {activeTab === 'vocabularies' && (
-                            <div className="space-y-4">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <div>
-                                        <h3 className="text-sm font-black text-gray-900 dark:text-white">
-                                            Daftar Kosakata Wacana (Glosarium)
-                                        </h3>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                                            Kata-kata ini akan terdeteksi di teks wacana dan dapat diklik siswa untuk melihat popover arti.
-                                        </p>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowVocabParser(true)}
-                                            className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300"
-                                        >
-                                            <BoltIcon sx={{ fontSize: 16 }} />
-                                            <span>Tempel Glosarium Cepat</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={addVocabulary}
-                                            className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-700"
-                                        >
-                                            <AddIcon sx={{ fontSize: 16 }} />
-                                            <span>Tambah Kata</span>
-                                        </button>
-                                    </div>
-                                </div>
+                        {/* TAB 3: KOSAKATA PILIHAN */}
+                        {activeTab === 'vocabularies' && (() => {
+                            const fullParagraphText = (draft.paragraphs || [])
+                                .map((p) => p.content_raw || '')
+                                .join('\n');
+                            const wordCounts = (draft.vocabularies || []).reduce((acc, item) => {
+                                const w = item.word?.trim();
+                                if (w) acc[w] = (acc[w] || 0) + 1;
+                                return acc;
+                            }, {});
 
-                                <div className="space-y-3">
-                                    {draft.vocabularies.map((vocab, index) => (
-                                        <div
-                                            key={index}
-                                            className="rounded-2xl border border-gray-200 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-900 space-y-3"
-                                        >
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-xs font-black text-gray-400">
-                                                    Kata #{index + 1}
-                                                </span>
-                                                <button
-                                                    type="button"
-                                                    disabled={draft.vocabularies.length <= 1}
-                                                    onClick={() => removeVocabulary(index)}
-                                                    aria-label={`Hapus kosakata #${index + 1}`}
-                                                    title={`Hapus kosakata #${index + 1}`}
-                                                    className="flex min-h-[44px] min-w-[44px] sm:h-7 sm:w-7 sm:min-h-0 sm:min-w-0 items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 disabled:opacity-30 dark:hover:bg-rose-950/30"
-                                                >
-                                                    <DeleteOutlineIcon sx={{ fontSize: 16 }} />
-                                                </button>
-                                            </div>
-
-                                            <div className="grid gap-3 sm:grid-cols-4">
-                                                <QuizField label="Kata (Kanji/Kana)" required tooltip="Bentuk kata seperti tertulis di teks wacana.">
-                                                    <input
-                                                        className={`${inputClass} font-japanese`}
-                                                        value={vocab.word || ''}
-                                                        onChange={(e) => updateVocabulary(index, 'word', e.target.value)}
-                                                        placeholder="桜"
-                                                        lang="ja"
-                                                    />
-                                                </QuizField>
-
-                                                <QuizField label="Furigana (Cara Baca)" required tooltip="Hiragana pelafalan kata.">
-                                                    <input
-                                                        className={`${inputClass} font-japanese`}
-                                                        value={vocab.furigana || ''}
-                                                        onChange={(e) => updateVocabulary(index, 'furigana', e.target.value)}
-                                                        placeholder="さくら"
-                                                        lang="ja"
-                                                    />
-                                                </QuizField>
-
-                                                <QuizField label="Romaji" tooltip="Transkripsi abjad romaji.">
-                                                    <input
-                                                        className={inputClass}
-                                                        value={vocab.romaji || ''}
-                                                        onChange={(e) => updateVocabulary(index, 'romaji', e.target.value)}
-                                                        placeholder="sakura"
-                                                    />
-                                                </QuizField>
-
-                                                <QuizField label="Arti Bahasa Indonesia" required tooltip="Makna kosakata dalam konteks wacana.">
-                                                    <input
-                                                        className={inputClass}
-                                                        value={vocab.meaning || ''}
-                                                        onChange={(e) => updateVocabulary(index, 'meaning', e.target.value)}
-                                                        placeholder="Bunga sakura"
-                                                    />
-                                                </QuizField>
-                                            </div>
-
-                                            <div className="grid gap-3 sm:grid-cols-3">
-                                                <QuizField label="Golongan Kata">
-                                                    <select
-                                                        className={inputClass}
-                                                        value={vocab.part_of_speech || 'noun'}
-                                                        onChange={(e) => updateVocabulary(index, 'part_of_speech', e.target.value)}
-                                                    >
-                                                        {POS_OPTIONS.map((pos) => (
-                                                            <option key={pos.value} value={pos.value}>{pos.label}</option>
-                                                        ))}
-                                                    </select>
-                                                </QuizField>
-
-                                                <QuizField label="Pitch Accent (Opsional)" tooltip="Pola intonasi kata, misal: [0], [1], heiban, atamadaka.">
-                                                    <input
-                                                        className={inputClass}
-                                                        value={vocab.pitch_accent || ''}
-                                                        onChange={(e) => updateVocabulary(index, 'pitch_accent', e.target.value)}
-                                                        placeholder="[0] heiban"
-                                                    />
-                                                </QuizField>
-
-                                                <QuizField label="Level JLPT">
-                                                    <select
-                                                        className={inputClass}
-                                                        value={vocab.jlpt_level || 'N3'}
-                                                        onChange={(e) => updateVocabulary(index, 'jlpt_level', e.target.value)}
-                                                    >
-                                                        {['N5', 'N4', 'N3', 'N2', 'N1'].map((lvl) => (
-                                                            <option key={lvl} value={lvl}>{lvl}</option>
-                                                        ))}
-                                                    </select>
-                                                </QuizField>
-                                            </div>
+                            return (
+                                <div className="space-y-4">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <div>
+                                            <h3 className="text-sm font-black text-gray-900 dark:text-white">
+                                                Kosakata Pilihan (Kata yang Dapat Diklik Siswa)
+                                            </h3>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                                                Hanya kata dalam daftar ini yang dapat diklik siswa di teks wacana untuk menampilkan cara baca dan arti Indonesia. Daftar boleh dikosongkan.
+                                            </p>
                                         </div>
-                                    ))}
+                                        <div className="flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowVocabParser(true)}
+                                                className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300"
+                                            >
+                                                <BoltIcon sx={{ fontSize: 16 }} />
+                                                <span>Tempel Cepat</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={addVocabulary}
+                                                className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-700"
+                                            >
+                                                <AddIcon sx={{ fontSize: 16 }} />
+                                                <span>Tambah Kata</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {draft.vocabularies.length === 0 ? (
+                                        <div className="rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/70 p-6 text-center dark:border-gray-800 dark:bg-gray-900/50">
+                                            <p className="text-sm font-bold text-gray-700 dark:text-gray-200">
+                                                Belum ada Kosakata Pilihan
+                                            </p>
+                                            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                                Jika dikosongkan, seluruh teks wacana tampil sebagai teks biasa dan tidak ada kata yang bisa diklik siswa.
+                                            </p>
+                                            <button
+                                                type="button"
+                                                onClick={addVocabulary}
+                                                className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-indigo-700"
+                                            >
+                                                <AddIcon sx={{ fontSize: 16 }} />
+                                                <span>+ Tambah Kata Pertama</span>
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-3">
+                                            {draft.vocabularies.map((vocab, index) => {
+                                                const trimmedWord = vocab.word?.trim() || '';
+                                                const isDuplicate = Boolean(trimmedWord && (wordCounts[trimmedWord] || 0) > 1);
+                                                const matchCount = trimmedWord && fullParagraphText
+                                                    ? fullParagraphText.split(trimmedWord).length - 1
+                                                    : 0;
+                                                const isAdvancedOpen = Boolean(openAdvancedVocabIndices[index]);
+
+                                                return (
+                                                    <div
+                                                        key={index}
+                                                        className="rounded-2xl border border-gray-200 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-900 space-y-3"
+                                                    >
+                                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="text-xs font-black text-gray-400">
+                                                                    Kata #{index + 1}
+                                                                </span>
+                                                                {isDuplicate ? (
+                                                                    <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+                                                                        Kata duplikat
+                                                                    </span>
+                                                                ) : trimmedWord ? (
+                                                                    matchCount > 0 ? (
+                                                                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                                                                            Ditemukan di teks ({matchCount}×)
+                                                                        </span>
+                                                                    ) : (
+                                                                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                                                                            Belum ditemukan di teks wacana
+                                                                        </span>
+                                                                    )
+                                                                ) : null}
+                                                            </div>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => removeVocabulary(index)}
+                                                                aria-label={`Hapus kosakata #${index + 1}`}
+                                                                title={`Hapus kosakata #${index + 1}`}
+                                                                className="flex min-h-[44px] min-w-[44px] sm:h-7 sm:w-7 sm:min-h-0 sm:min-w-0 items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                                                            >
+                                                                <DeleteOutlineIcon sx={{ fontSize: 16 }} />
+                                                            </button>
+                                                        </div>
+
+                                                        <div className="grid gap-3 sm:grid-cols-3">
+                                                            <QuizField label="Kata (Persis di Teks)" required tooltip="Harus sama persis seperti yang tertulis di teks wacana agar dapat diklik siswa.">
+                                                                <input
+                                                                    className={`${inputClass} font-japanese`}
+                                                                    value={vocab.word || ''}
+                                                                    onChange={(e) => updateVocabulary(index, 'word', e.target.value)}
+                                                                    placeholder="桜"
+                                                                    lang="ja"
+                                                                />
+                                                            </QuizField>
+
+                                                            <QuizField label="Cara Baca (Kana)" required tooltip="Hiragana / katakana cara baca yang ditampilkan di pop-up siswa.">
+                                                                <input
+                                                                    className={`${inputClass} font-japanese`}
+                                                                    value={vocab.furigana || ''}
+                                                                    onChange={(e) => updateVocabulary(index, 'furigana', e.target.value)}
+                                                                    placeholder="さくら"
+                                                                    lang="ja"
+                                                                />
+                                                            </QuizField>
+
+                                                            <QuizField label="Arti Bahasa Indonesia" required tooltip="Arti Bahasa Indonesia yang ditampilkan di pop-up saat kata diklik.">
+                                                                <input
+                                                                    className={inputClass}
+                                                                    value={vocab.meaning || ''}
+                                                                    onChange={(e) => updateVocabulary(index, 'meaning', e.target.value)}
+                                                                    placeholder="Bunga sakura"
+                                                                />
+                                                            </QuizField>
+                                                        </div>
+
+                                                        <div className="pt-1">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => toggleAdvancedVocab(index)}
+                                                                className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-300"
+                                                            >
+                                                                <ExpandMoreIcon
+                                                                    sx={{ fontSize: 15 }}
+                                                                    className={`transition-transform ${isAdvancedOpen ? 'rotate-180' : ''}`}
+                                                                />
+                                                                <span>Opsi Lanjutan (Romaji, Golongan Kata, Pitch, Level)</span>
+                                                            </button>
+
+                                                            {isAdvancedOpen && (
+                                                                <div className="mt-3 grid gap-3 border-t border-gray-100 pt-3 sm:grid-cols-4 dark:border-gray-800">
+                                                                    <QuizField label="Romaji (Opsional)" tooltip="Transkripsi abjad romaji.">
+                                                                        <input
+                                                                            className={inputClass}
+                                                                            value={vocab.romaji || ''}
+                                                                            onChange={(e) => updateVocabulary(index, 'romaji', e.target.value)}
+                                                                            placeholder="sakura"
+                                                                        />
+                                                                    </QuizField>
+
+                                                                    <QuizField label="Golongan Kata">
+                                                                        <select
+                                                                            className={inputClass}
+                                                                            value={vocab.part_of_speech || 'noun'}
+                                                                            onChange={(e) => updateVocabulary(index, 'part_of_speech', e.target.value)}
+                                                                        >
+                                                                            {POS_OPTIONS.map((pos) => (
+                                                                                <option key={pos.value} value={pos.value}>{pos.label}</option>
+                                                                            ))}
+                                                                        </select>
+                                                                    </QuizField>
+
+                                                                    <QuizField label="Pitch Accent (Opsional)" tooltip="Pola intonasi kata, misal: [0], [1], heiban, atamadaka.">
+                                                                        <input
+                                                                            className={inputClass}
+                                                                            value={vocab.pitch_accent || ''}
+                                                                            onChange={(e) => updateVocabulary(index, 'pitch_accent', e.target.value)}
+                                                                            placeholder="[0] heiban"
+                                                                        />
+                                                                    </QuizField>
+
+                                                                    <QuizField label="Level JLPT">
+                                                                        <select
+                                                                            className={inputClass}
+                                                                            value={vocab.jlpt_level || 'N3'}
+                                                                            onChange={(e) => updateVocabulary(index, 'jlpt_level', e.target.value)}
+                                                                        >
+                                                                            {['N5', 'N4', 'N3', 'N2', 'N1'].map((lvl) => (
+                                                                                <option key={lvl} value={lvl}>{lvl}</option>
+                                                                            ))}
+                                                                        </select>
+                                                                    </QuizField>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
                                 </div>
-                            </div>
-                        )}
+                            );
+                        })()}
 
                         {/* TAB 4: QUESTIONS (MASTER-DETAIL 2-KOLOM SERAGAM) */}
                         {activeTab === 'questions' && (() => {

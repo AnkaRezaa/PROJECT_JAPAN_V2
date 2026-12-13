@@ -99,11 +99,11 @@ export default function QuickVocabParserDialog({ open, onClose, onApply, default
     };
 
     const handleSampleFormat = () => {
-        const sample = `桜 | さくら | sakura | Bunga sakura | noun | N3
-季節 | きせつ | kisetsu | Musim | noun | N3
-満開 | まんかい | mankai | Mekar penuh | noun | N3
-楽しむ | たのしむ | tanoshimu | Menikmati | verb_godan | N3
-美しい | うつくしい | utsukushii | Indah, elok | adj_i | N3`;
+        const sample = `桜 | さくら | Bunga sakura
+季節 | きせつ | Musim
+満開 | まんかい | Mekar penuh
+楽しむ | たのしむ | Menikmati
+美しい | うつくしい | Indah, elok`;
         setRawInput(sample);
     };
 
@@ -123,10 +123,10 @@ export default function QuickVocabParserDialog({ open, onClose, onApply, default
                         </span>
                         <div>
                             <h3 id="quick-vocab-parser-title" className="text-sm font-black text-gray-900 dark:text-white">
-                                Tempel Glosarium Cepat
+                                Tempel Cepat Kosakata Pilihan
                             </h3>
                             <p className="text-[11px] text-gray-400">
-                                Tempel daftar kosakata massal dengan pemisah pipa (|) atau tab (salinan Excel).
+                                Tempel daftar Kosakata Pilihan dengan pemisah pipa (|) atau tab (salinan Excel).
                             </p>
                         </div>
                     </div>
@@ -143,7 +143,7 @@ export default function QuickVocabParserDialog({ open, onClose, onApply, default
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
                     <div className="flex items-center justify-between">
                         <label className="text-xs font-black text-gray-700 dark:text-gray-300">
-                            Format: <code className="text-indigo-600 dark:text-indigo-400 font-mono">kata | cara baca | arti</code> atau <code className="text-indigo-600 dark:text-indigo-400 font-mono">kata | furigana | romaji | arti</code>
+                            Format: <code className="text-indigo-600 dark:text-indigo-400 font-mono">Kata | Cara baca | Arti Indonesia</code>
                         </label>
                         <button
                             type="button"
@@ -158,7 +158,7 @@ export default function QuickVocabParserDialog({ open, onClose, onApply, default
                         rows={7}
                         value={rawInput}
                         onChange={(e) => setRawInput(e.target.value)}
-                        placeholder={`Contoh:\n桜 | さくら | sakura | Bunga sakura\n季節 | きせつ | kisetsu | Musim\n楽しむ | たのしむ | tanoshimu | Menikmati`}
+                        placeholder={`Contoh:\n桜 | さくら | Bunga sakura\n季節 | きせつ | Musim\n楽しむ | たのしむ | Menikmati`}
                         className="w-full rounded-xl border border-gray-200 bg-white p-3 font-mono text-xs leading-relaxed text-gray-900 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
                     />
 
@@ -220,7 +220,7 @@ export default function QuickVocabParserDialog({ open, onClose, onApply, default
                         className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-black text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-50"
                     >
                         <CheckCircleIcon sx={{ fontSize: 16 }} />
-                        <span>Terapkan {parsed.length} Kata ke Glosarium</span>
+                        <span>Terapkan {parsed.length} Kosakata Pilihan</span>
                     </button>
                 </div>
             </div>

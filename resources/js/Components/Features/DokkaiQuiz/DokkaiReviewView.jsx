@@ -212,7 +212,7 @@ export default function DokkaiReviewView({
                                         type="button"
                                         onClick={() => {
                                             setActiveQuestionIndex(idx);
-                                            if (q.evidence_paragraph_id) {
+                                            if (q.evidence_paragraph_id && typeof window !== 'undefined' && window.innerWidth >= 1024) {
                                                 scrollToEvidence(q.evidence_paragraph_id);
                                             }
                                         }}
@@ -358,25 +358,32 @@ export default function DokkaiReviewView({
                             )}
 
                             {/* Distractor Traps Analysis */}
-                            {currentQuestion.explanation_distractors && (
-                                <div className="space-y-2.5 pt-2">
-                                    <div className="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
-                                        Analisis Jebakan Pilihan (Distractor Traps):
+                            {(() => {
+                                const nonEmptyDistractors = currentQuestion.explanation_distractors
+                                    ? Object.entries(currentQuestion.explanation_distractors).filter(([, exp]) => Boolean(String(exp || '').trim()))
+                                    : [];
+                                if (nonEmptyDistractors.length === 0) return null;
+
+                                return (
+                                    <div className="space-y-2.5 pt-2">
+                                        <div className="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
+                                            Analisis Jebakan Pilihan (Distractor Traps):
+                                        </div>
+                                        <div className="space-y-2 text-xs sm:text-sm text-gray-700 dark:text-gray-300">
+                                            {nonEmptyDistractors.map(([lbl, exp]) => (
+                                                <div key={lbl} className="rounded-xl bg-gray-100/70 p-3 dark:bg-gray-800/80 flex items-start gap-2.5">
+                                                    <span className="font-extrabold text-gray-950 dark:text-white uppercase shrink-0">
+                                                        Opsi {lbl}:
+                                                    </span>
+                                                    <p className="leading-relaxed text-gray-800 dark:text-gray-200 font-normal">
+                                                        {exp}
+                                                    </p>
+                                                </div>
+                                            ))}
+                                        </div>
                                     </div>
-                                    <div className="space-y-2 text-xs sm:text-sm text-gray-700 dark:text-gray-300">
-                                        {Object.entries(currentQuestion.explanation_distractors).map(([lbl, exp]) => (
-                                            <div key={lbl} className="rounded-xl bg-gray-100/70 p-3 dark:bg-gray-800/80 flex items-start gap-2.5">
-                                                <span className="font-extrabold text-gray-950 dark:text-white uppercase shrink-0">
-                                                    Opsi {lbl}:
-                                                </span>
-                                                <p className="leading-relaxed text-gray-800 dark:text-gray-200 font-normal">
-                                                    {exp}
-                                                </p>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
+                                );
+                            })()}
                         </div>
                     )}
 

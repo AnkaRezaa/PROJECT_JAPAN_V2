@@ -38,8 +38,8 @@ export default function DokkaiVocabPopover({
                         <span className="text-lg sm:text-xl font-bold tracking-tight text-gray-900 dark:text-white font-japanese">
                             {vocab.word}
                         </span>
-                        {vocab.furigana && vocab.furigana !== vocab.word && (
-                            <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-japanese">
+                        {vocab.furigana && (
+                            <span className="text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 font-japanese">
                                 {vocab.furigana}
                             </span>
                         )}
@@ -58,7 +58,7 @@ export default function DokkaiVocabPopover({
 
                 <div className="flex items-center gap-1 shrink-0">
                     <JapaneseSpeechButton
-                        text={vocab.reading || vocab.word}
+                        text={vocab.furigana || vocab.word}
                         audioUrl={vocab.audio_url === 'mock' ? null : vocab.audio_url}
                         className="p-1.5 text-gray-400 hover:text-emerald-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-emerald-400 transition"
                         iconClassName="!text-lg"
@@ -119,15 +119,19 @@ export default function DokkaiVocabPopover({
                 </div>
             )}
 
-            <div className="mt-2 text-xs bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg border border-gray-100 dark:border-gray-700 flex items-center justify-between">
-                <span className="flex items-center gap-1 font-mono text-gray-600 dark:text-gray-300 text-[11px]">
-                    <RecordVoiceOverIcon sx={{ fontSize: 13 }} className="text-emerald-600 dark:text-emerald-400" />
-                    <span><span className="font-bold text-emerald-600 dark:text-emerald-400">Pitch:</span> {vocab.pitch_accent || 'Heiban [0]'}</span>
-                </span>
-                {vocab.is_bookmarked && (
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-400 text-[10px]">SRS Aktif</span>
-                )}
-            </div>
+            {(Boolean(vocab.pitch_accent?.trim()) || vocab.is_bookmarked) && (
+                <div className="mt-2 text-xs bg-gray-50 dark:bg-gray-700/50 p-2 rounded-lg border border-gray-100 dark:border-gray-700 flex items-center justify-between">
+                    {vocab.pitch_accent?.trim() ? (
+                        <span className="flex items-center gap-1 font-mono text-gray-600 dark:text-gray-300 text-[11px]">
+                            <RecordVoiceOverIcon sx={{ fontSize: 13 }} className="text-emerald-600 dark:text-emerald-400" />
+                            <span><span className="font-bold text-emerald-600 dark:text-emerald-400">Pitch:</span> {vocab.pitch_accent}</span>
+                        </span>
+                    ) : <span />}
+                    {vocab.is_bookmarked && (
+                        <span className="font-semibold text-emerald-600 dark:text-emerald-400 text-[10px]">SRS Aktif</span>
+                    )}
+                </div>
+            )}
 
             {/* Dynamic Arrow Pointer (Top if flipped down, Bottom if floating up) */}
             {isFlipDown ? (
