@@ -773,16 +773,25 @@ function DayFourArcRing({ day, locked }) {
     const kanjiDone = Boolean(day?.moji_goi?.kanji_done);
     const kotobaDone = Boolean(day?.moji_goi?.kotoba_done);
     const grammarLessons = day?.grammar_lessons || [];
-    const grammarDone = grammarLessons.length > 0 && grammarLessons.every((lesson) => lesson.done);
+    const grammarDoneCount = grammarLessons.filter((lesson) => lesson.done).length;
+    const grammarRatio = grammarLessons.length > 0 ? grammarDoneCount / grammarLessons.length : 0;
+    const dokkaiLessons = day?.dokkai_lessons || [];
+    const hasDokkai = dokkaiLessons.length > 0;
+    const dokkaiDoneCount = dokkaiLessons.filter((lesson) => lesson.done).length;
+    const dokkaiRatio = hasDokkai ? dokkaiDoneCount / dokkaiLessons.length : 0;
     const mixedDone = Boolean(day?.mixed_quiz_summary?.is_done);
 
-    const arcs = [
-        { key: 'kanji', done: kanjiDone, color: '#7C3AED', offset: -2 },
-        { key: 'kotoba', done: kotobaDone, color: '#DB2777', offset: -27 },
-        { key: 'grammar', done: grammarDone, color: '#0284C7', offset: -52 },
-        { key: 'mixed', done: mixedDone, color: '#F97316', offset: -77 },
+    const segments = [
+        { key: 'kanji', ratio: kanjiDone ? 1 : 0, color: '#7C3AED' },
+        { key: 'kotoba', ratio: kotobaDone ? 1 : 0, color: '#DB2777' },
+        { key: 'grammar', ratio: grammarRatio, color: '#0284C7' },
+        ...(hasDokkai ? [{ key: 'dokkai', ratio: dokkaiRatio, color: '#10B981' }] : []),
+        { key: 'mixed', ratio: mixedDone ? 1 : 0, color: '#F97316' },
     ];
 
+    const slot = 100 / segments.length;
+    const gap = 4;
+    const segLen = slot - gap;
     const paleRail = locked ? 'rgba(148, 163, 184, 0.35)' : 'rgba(203, 213, 225, 0.72)';
 
     return (
@@ -791,20 +800,38 @@ function DayFourArcRing({ day, locked }) {
             viewBox="0 0 76 76"
             className="pointer-events-none absolute -inset-[7px] h-[calc(100%+14px)] w-[calc(100%+14px)] -rotate-90 fill-none"
         >
-            {arcs.map((arc) => (
-                <circle
-                    key={arc.key}
-                    cx="38"
-                    cy="38"
-                    r="34"
-                    pathLength="100"
-                    strokeWidth="4.5"
-                    strokeLinecap="round"
-                    strokeDasharray="21 79"
-                    strokeDashoffset={arc.offset}
-                    stroke={arc.done ? arc.color : paleRail}
-                />
-            ))}
+            {segments.map((seg, idx) => {
+                const offset = -(idx * slot + gap / 2);
+                const fillLen = seg.ratio > 0 ? Math.max(2, segLen * Math.min(1, seg.ratio)) : 0;
+                return (
+                    <React.Fragment key={seg.key}>
+                        <circle
+                            cx="38"
+                            cy="38"
+                            r="34"
+                            pathLength="100"
+                            strokeWidth="4.5"
+                            strokeLinecap="round"
+                            strokeDasharray={`${segLen} ${100 - segLen}`}
+                            strokeDashoffset={offset}
+                            stroke={paleRail}
+                        />
+                        {fillLen > 0 && (
+                            <circle
+                                cx="38"
+                                cy="38"
+                                r="34"
+                                pathLength="100"
+                                strokeWidth="4.5"
+                                strokeLinecap="round"
+                                strokeDasharray={`${fillLen} ${100 - fillLen}`}
+                                strokeDashoffset={offset}
+                                stroke={seg.color}
+                            />
+                        )}
+                    </React.Fragment>
+                );
+            })}
         </svg>
     );
 }
