@@ -2755,6 +2755,8 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
                                         submission_token: attemptPayload.submission_token,
                                     }, { timeout: 20000 });
 
+                                    router.reload({ only: ['weeks', 'program', 'auth', 'progress'], preserveState: true, preserveScroll: true });
+
                                     return data;
                                 }}
                                 persist={true}

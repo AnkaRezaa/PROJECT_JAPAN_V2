@@ -124,6 +124,7 @@ export default function DayBulletPopup({
     const mixedDone = Boolean(mixedSummary?.is_done);
 
     const dokkaiLessons = day.dokkai_lessons || [];
+    const dokkaiDoneCount = dokkaiLessons.filter((item) => item.done).length;
     const exam = day.exam_summary;
 
     const handleGrammarClick = async () => {
@@ -265,7 +266,7 @@ export default function DayBulletPopup({
                         gradient="linear-gradient(180deg, #34D399, #059669)"
                         locked={dayLocked}
                         done={dokkaiLessons.every((item) => item.done)}
-                        badge={dokkaiLessons.length > 1 ? dokkaiLessons.length : null}
+                        badge={dokkaiLessons.length > 1 ? (dokkaiDoneCount > 0 ? `${dokkaiDoneCount}/${dokkaiLessons.length}` : dokkaiLessons.length) : null}
                         onClick={handleDokkaiClick}
                     />
                     {dokkaiError && (

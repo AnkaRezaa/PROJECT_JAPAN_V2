@@ -357,7 +357,7 @@ export default function DokkaiQuizRunner({
         return () => {
             window.navigation?.removeEventListener('navigate', onNavigate);
             window.removeEventListener('popstate', onPopState, true);
-            if (window.history.state?.dokkaiGuard === marker) window.history.back();
+            if (window.history.state?.dokkaiGuard === marker) window.history.replaceState(originalState, '');
             historyGuardRef.current = null;
         };
     }, [historyGuardEnabled]);
