@@ -2349,19 +2349,39 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
     const [loadingDokkaiId, setLoadingDokkaiId] = useState(null);
     const [dokkaiDrawerOpen, setDokkaiDrawerOpen] = useState(false);
 
+    const nextDokkaiInDay = useMemo(() => {
+        const currentId = Number(activeDokkaiQuiz?.quiz?.id);
+        if (!currentId) return null;
+        for (const week of displayWeeks) {
+            for (const day of week.days || []) {
+                const lessons = day.dokkai_lessons || [];
+                const currentIdx = lessons.findIndex((item) => Number(item.id) === currentId);
+                if (currentIdx !== -1) {
+                    if (lessons.length <= 1) return null;
+                    const nextUnfinished = lessons.find((item) => Number(item.id) !== currentId && !item.done);
+                    const target = nextUnfinished ?? lessons[currentIdx + 1] ?? null;
+                    return target ? { id: target.id, title: target.title } : null;
+                }
+            }
+        }
+        return null;
+    }, [activeDokkaiQuiz?.quiz?.id, displayWeeks]);
+
     const handleOpenDokkai = async (quizId) => {
         nextGrammarRequest.current?.abort();
         setGrammarFlow(null);
         try {
             setLoadingDokkaiId(quizId);
-            const endpoint = typeof route !== 'undefined'
-                ? route('user.dokkai-quizzes.payload', { quiz: quizId })
-                : `/user/dokkai-quizzes/${quizId}`;
-            const { data } = await window.axios.get(endpoint);
+            const { data } = await window.axios.get(`/user/dokkai-quizzes/${quizId}`);
+            if (!data?.quiz?.id) {
+                throw new Error('Payload Dokkai tidak valid.');
+            }
             setDokkaiDrawerOpen(false);
             setActiveDokkaiQuiz(data);
+            return true;
         } catch (err) {
             console.error('Gagal memuat materi Dokkai:', err);
+            return false;
         } finally {
             setLoadingDokkaiId(null);
         }
@@ -2713,19 +2733,21 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
                     <div role="dialog" aria-modal="true" aria-label="Kuis Dokkai" className="fixed inset-0 z-[10000] flex flex-col overflow-y-auto overscroll-contain bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-white">
                         <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-sm font-semibold">Memuat wacana Dokkai...</div>}>
                             <DokkaiQuizRunner
+                                key={activeDokkaiQuiz.quiz?.id}
                                 quiz={activeDokkaiQuiz.quiz}
                                 paragraphs={activeDokkaiQuiz.paragraphs}
                                 vocabularies={activeDokkaiQuiz.vocabularies}
                                 questions={activeDokkaiQuiz.questions}
+                                nextDokkai={nextDokkaiInDay}
+                                loadingNextDokkai={Boolean(nextDokkaiInDay && loadingDokkaiId === nextDokkaiInDay.id)}
+                                onNextDokkai={nextDokkaiInDay ? () => handleOpenDokkai(nextDokkaiInDay.id) : null}
                                 onClose={() => {
                                     setActiveDokkaiQuiz(null);
                                     router.reload({ only: ['weeks', 'program', 'auth', 'progress'] });
                                 }}
                                 onSubmitAttempt={async (attemptPayload) => {
                                     const quizId = attemptPayload?.quiz_id || activeDokkaiQuiz?.quiz?.id;
-                                    const endpoint = typeof route !== 'undefined'
-                                        ? route('user.dokkai-quizzes.submit', { quiz: quizId })
-                                        : `/user/dokkai-quizzes/${quizId}/submit`;
+                                    const endpoint = `/user/dokkai-quizzes/${quizId}/submit`;
 
                                     const axiosClient = (typeof window !== 'undefined' && window.axios) ? window.axios : (await import('axios')).default;
                                     const { data } = await axiosClient.post(endpoint, {

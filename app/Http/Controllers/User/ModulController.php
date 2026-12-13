@@ -190,7 +190,7 @@ class ModulController extends Controller
             $hasVocabulary = $vocabularyCount > 0;
             $hasDayContent = $modul->days->contains(fn (HariModul $day) => (
                 $day->flashcardSets->isNotEmpty()
-                || $day->quizzes->contains(fn (Kuis $quiz) => $quiz->type !== 'dokkai')
+                || $day->quizzes->isNotEmpty()
                 || $day->presentationDecks->isNotEmpty()
                 || $day->vocabulary->isNotEmpty()
             ));
@@ -303,7 +303,7 @@ class ModulController extends Controller
                 $mixedPassingScore = (int) ($checkpointQuiz->passing_score ?? 70);
                 $mixedProgressStatus = $mixedBestScore === null ? 'not_started' : ($this->quizProgressStatus($mixedBestScore, $mixedPassingScore));
                 $mixedDone = $mixedProgressStatus === 'passed';
-                $hasContent = $presentationCount > 0 || $flashcardCount > 0 || $questionCount > 0 || $day->vocabulary->isNotEmpty();
+                $hasContent = $presentationCount > 0 || $flashcardCount > 0 || $questionCount > 0 || $day->vocabulary->isNotEmpty() || $dokkaiLessons->isNotEmpty();
                 $completionMethod = $checkpointQuiz ? 'checkpoint' : ($flashcardCount > 0 ? 'flashcard' : null);
                 $isReady = $hasContent && $completionMethod;
                 $examSummary = null;

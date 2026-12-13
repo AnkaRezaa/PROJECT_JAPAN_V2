@@ -14,6 +14,9 @@ export default function DokkaiResultView({
     onProceedToGlossary,
     onFinish,
     onRetry,
+    nextDokkai = null,
+    onNextDokkai = null,
+    loadingNextDokkai = false,
     preview = false,
 }) {
     const score = Number(result?.score ?? 0);
@@ -80,11 +83,28 @@ export default function DokkaiResultView({
                     </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-3">
+                    {nextDokkai && onNextDokkai && (
+                        <button
+                            type="button"
+                            disabled={loadingNextDokkai}
+                            onClick={onNextDokkai}
+                            title={nextDokkai.title}
+                            className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-[#58CC02] px-6 py-3 text-xs font-black uppercase tracking-wider text-white shadow-[0_5px_0_#46A302] transition hover:bg-[#61E002] active:translate-y-1 active:shadow-none disabled:opacity-60 sm:w-auto"
+                        >
+                            <span>{loadingNextDokkai ? 'Memuat Dokkai...' : 'Lanjut ke Dokkai Berikutnya'}</span>
+                            <ArrowForwardIcon sx={{ fontSize: 16 }} />
+                        </button>
+                    )}
+
                     <button
                         type="button"
                         onClick={onReviewAnswers}
-                        className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-[#58CC02] px-6 py-3 text-xs font-black uppercase tracking-wider text-white shadow-[0_5px_0_#46A302] transition hover:bg-[#61E002] active:translate-y-1 active:shadow-none sm:w-auto"
+                        className={`inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl px-6 py-3 text-xs font-black uppercase tracking-wider transition active:translate-y-1 active:shadow-none sm:w-auto ${
+                            nextDokkai && onNextDokkai
+                                ? 'border-2 border-emerald-300 bg-emerald-50 text-emerald-900 shadow-[0_4px_0_0_#a7f3d0] hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200'
+                                : 'bg-[#58CC02] text-white shadow-[0_5px_0_#46A302] hover:bg-[#61E002]'
+                        }`}
                     >
                         <span>Lihat Pembahasan & Eviden</span>
                         <ArrowForwardIcon sx={{ fontSize: 16 }} />

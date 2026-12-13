@@ -100,6 +100,8 @@ export default function DayBulletPopup({
     const [grammarLoading, setGrammarLoading] = useState(false);
     const [grammarError, setGrammarError] = useState(false);
     const grammarRequestRef = useRef(null);
+    const [dokkaiLoading, setDokkaiLoading] = useState(false);
+    const [dokkaiError, setDokkaiError] = useState(false);
 
     useEffect(() => () => grammarRequestRef.current?.abort(), []);
 
@@ -157,14 +159,24 @@ export default function DayBulletPopup({
         }
     };
 
-    const handleDokkaiClick = () => {
-        if (dokkaiLessons.length === 0 || dayLocked) return;
-        if (dokkaiLessons.length === 1) {
-            onClose?.();
-            onOpenDokkai?.(dokkaiLessons[0].id);
-            return;
+    const handleDokkaiClick = async () => {
+        if (dokkaiLessons.length === 0 || dayLocked || dokkaiLoading || !onOpenDokkai) return;
+        const nextDokkai = dokkaiLessons.find((item) => !item.done);
+        const targetDokkai = nextDokkai ?? dokkaiLessons[0];
+        setDokkaiLoading(true);
+        setDokkaiError(false);
+        try {
+            const opened = await onOpenDokkai(targetDokkai.id);
+            if (opened !== false) {
+                onClose?.();
+            } else {
+                setDokkaiError(true);
+            }
+        } catch {
+            setDokkaiError(true);
+        } finally {
+            setDokkaiLoading(false);
         }
-        onShowFullDetail?.();
     };
 
     return (
@@ -245,16 +257,23 @@ export default function DayBulletPopup({
             )}
 
             {dokkaiLessons.length > 0 && (
-                <BulletCircle
-                    jp="読解"
-                    furigana="どっかい"
-                    label="Dokkai"
-                    gradient="linear-gradient(180deg, #34D399, #059669)"
-                    locked={dayLocked}
-                    done={dokkaiLessons.every((item) => item.done)}
-                    badge={dokkaiLessons.length > 1 ? dokkaiLessons.length : null}
-                    onClick={handleDokkaiClick}
-                />
+                <>
+                    <BulletCircle
+                        jp={dokkaiLoading ? '...' : '読解'}
+                        furigana={dokkaiLoading ? 'memuat' : 'どっかい'}
+                        label="Dokkai"
+                        gradient="linear-gradient(180deg, #34D399, #059669)"
+                        locked={dayLocked}
+                        done={dokkaiLessons.every((item) => item.done)}
+                        badge={dokkaiLessons.length > 1 ? dokkaiLessons.length : null}
+                        onClick={handleDokkaiClick}
+                    />
+                    {dokkaiError && (
+                        <p role="alert" className="max-w-[78px] text-center text-[9px] font-bold text-rose-600 dark:text-rose-400">
+                            Gagal memuat. Coba lagi.
+                        </p>
+                    )}
+                </>
             )}
 
             <BulletCircle

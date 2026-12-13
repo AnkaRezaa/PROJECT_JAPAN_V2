@@ -35,6 +35,9 @@ export default function DokkaiQuizRunner({
     onClose,
     onSubmitAttempt,
     onBookmark,
+    nextDokkai = null,
+    onNextDokkai = null,
+    loadingNextDokkai = false,
     persist = true,
 }) {
     const displayQuiz = useMemo(() => persist || !quiz ? quiz : { ...quiz, xp_reward: null }, [persist, quiz]);
@@ -699,6 +702,9 @@ export default function DokkaiQuizRunner({
                         quiz={displayQuiz}
                         preview={!persist}
                         result={result}
+                        nextDokkai={nextDokkai}
+                        onNextDokkai={onNextDokkai}
+                        loadingNextDokkai={loadingNextDokkai}
                         onReviewAnswers={() => setStep('review')}
                         onFinish={closeRunner}
                         onRetry={() => {
