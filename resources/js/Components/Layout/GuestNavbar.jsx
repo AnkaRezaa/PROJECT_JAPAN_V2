@@ -30,6 +30,7 @@ export default function GuestNavbar() {
             { href: '/about', label: 'Tentang Kami' },
         ] : []),
         { href: '/roadmap', label: 'Roadmap' },
+        { href: '/berita', label: 'Berita' },
     ];
 
     const isActive = (href) => href === '/' ? url === '/' : url.startsWith(href);

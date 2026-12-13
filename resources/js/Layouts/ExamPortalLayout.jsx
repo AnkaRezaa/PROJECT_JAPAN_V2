@@ -62,12 +62,24 @@ export default function ExamPortalLayout({ children }) {
         <div className="min-h-screen bg-[#f5f8f6] text-[#17231d] dark:bg-[#0d1511] dark:text-gray-100">
             <header className="sticky top-0 z-50 border-b border-[#dce7e0] bg-white/95 backdrop-blur dark:border-white/10 dark:bg-[#111b16]/95">
                 <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:h-[72px]">
-                    <Link href={route('user.exams.index')} className="flex shrink-0 items-center gap-2.5" aria-label="Beranda Ujian TOKU-UP">
-                        <img src="/images/logos/tokuup-mark.png" alt="" className="h-8 w-8 object-contain rounded-full transition-all dark:ring-1 dark:ring-white/20 dark:shadow-[0_0_12px_rgba(34,197,94,0.35)] sm:h-9 sm:w-9" />
-                        <BrandWordmark className="h-6 w-auto    sm:h-7" />
-                    </Link>
+                    <div className="flex shrink-0 items-center gap-2.5">
+                        <Link
+                            href={route('user.dashboard')}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 px-2.5 text-xs font-bold text-gray-700 transition hover:bg-gray-100 hover:text-gray-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:border-white/15 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-white/10 dark:hover:text-white"
+                            title="Kembali ke dashboard"
+                            aria-label="Kembali ke dashboard"
+                        >
+                            <ArrowBackRoundedIcon sx={{ fontSize: 16 }} />
+                            <span className="hidden sm:inline">Dashboard</span>
+                        </Link>
+                        <span className="hidden h-5 w-px bg-gray-200 sm:block dark:bg-white/15" aria-hidden="true" />
+                        <Link href={route('user.exams.index')} className="flex shrink-0 items-center gap-2.5" aria-label="Beranda Ujian TOKU-UP">
+                            <img src="/images/logos/tokuup-mark.png" alt="" className="h-8 w-8 object-contain rounded-full transition-all dark:ring-1 dark:ring-white/20 dark:shadow-[0_0_12px_rgba(34,197,94,0.35)] sm:h-9 sm:w-9" />
+                            <BrandWordmark className="h-6 w-auto sm:h-7" />
+                        </Link>
+                    </div>
 
-                    <nav className="ml-auto hidden h-full items-center gap-1 lg:flex" aria-label="Navigasi portal ujian">
+                    <nav className="mx-auto hidden h-full items-center gap-1 lg:flex" aria-label="Navigasi portal ujian">
                         {navigation.map((item) => {
                             const Icon = item.icon;
                             const active = isActive(item);
@@ -85,23 +97,15 @@ export default function ExamPortalLayout({ children }) {
                         })}
                     </nav>
 
-                    <div className="ml-auto flex items-center gap-1.5 lg:ml-3">
-                        <Link
-                            href={route('user.dashboard')}
-                            className="grid h-10 w-10 place-items-center rounded-lg text-gray-600 transition hover:bg-gray-100 hover:text-gray-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white"
-                            title="Kembali ke dashboard"
-                            aria-label="Kembali ke dashboard"
-                        >
-                            <ArrowBackRoundedIcon sx={{ fontSize: 21 }} />
-                        </Link>
+                    <div className="ml-auto flex items-center gap-2 lg:ml-0">
                         <button
                             type="button"
                             onClick={toggleTheme}
-                            className="grid h-10 w-10 place-items-center rounded-lg text-gray-600 transition hover:bg-gray-100 hover:text-gray-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white"
+                            className="grid h-9 w-9 place-items-center rounded-lg border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-100 hover:text-gray-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:border-white/15 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white"
                             title={darkMode ? 'Gunakan tema terang' : 'Gunakan tema gelap'}
                             aria-label={darkMode ? 'Gunakan tema terang' : 'Gunakan tema gelap'}
                         >
-                            {darkMode ? <LightModeOutlinedIcon sx={{ fontSize: 21 }} /> : <DarkModeOutlinedIcon sx={{ fontSize: 21 }} />}
+                            {darkMode ? <LightModeOutlinedIcon sx={{ fontSize: 20 }} /> : <DarkModeOutlinedIcon sx={{ fontSize: 20 }} />}
                         </button>
                         <div className="hidden items-center gap-2 border-l border-gray-200 pl-3 sm:flex dark:border-white/10">
                             <span className="grid h-9 w-9 place-items-center rounded-full bg-[#e2f7e8] text-sm font-black text-brand-800 dark:bg-green-900/50 dark:text-green-200">

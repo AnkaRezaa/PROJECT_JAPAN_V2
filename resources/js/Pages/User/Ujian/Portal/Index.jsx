@@ -66,9 +66,9 @@ export default function Index({ active_exam, exam_packages = [], sessions = [], 
             tone: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200',
         },
         {
-            label: 'Kategori ujian',
-            value: active_exam ? examCategoryLabel(active_exam) : 'Belum ada',
-            note: active_exam ? active_exam.session : 'Pilih dari katalog ujian',
+            label: 'Paket tersedia',
+            value: exam_packages.length || '0',
+            note: exam_packages.length ? 'Simulasi & latihan' : 'Belum ada paket',
             icon: CheckCircleOutlineRoundedIcon,
             tone: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-200',
         },
@@ -164,13 +164,22 @@ export default function Index({ active_exam, exam_packages = [], sessions = [], 
             <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:pb-16">
                 <section className="relative z-10 -mt-7 rounded-lg border border-[#d6e2da] bg-white p-4 shadow-[0_18px_45px_-28px_rgba(23,61,43,0.5)] dark:border-white/10 dark:bg-[#142019] sm:p-5">
                     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-                        <label>
-                            <FieldLabel>Paket ujian</FieldLabel>
-                            <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)} className={inputClassName} disabled={!exam_packages.length}>
-                                {!exam_packages.length && <option value="">Belum ada paket</option>}
-                                {exam_packages.map((item) => <option key={item.id} value={item.id}>{item.title} · {examCategoryLabel(item)}{item.session ? ` · ${item.session}` : ''}</option>)}
-                            </select>
-                        </label>
+                        <div>
+                            <label>
+                                <FieldLabel>Paket ujian</FieldLabel>
+                                <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)} className={inputClassName} disabled={!exam_packages.length}>
+                                    {!exam_packages.length && <option value="">Belum ada paket</option>}
+                                    {exam_packages.map((item) => <option key={item.id} value={item.id}>{item.title} · {examCategoryLabel(item)}{item.session ? ` · ${item.session}` : ''}</option>)}
+                                </select>
+                            </label>
+                            {selectedExam && (
+                                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-gray-500 dark:text-gray-400">
+                                    <span>{selectedExam.duration_minutes} menit</span>
+                                    <span>{selectedExam.question_count} soal</span>
+                                    <span>{selectedExam.section_count} bagian</span>
+                                </div>
+                            )}
+                        </div>
                         {selectedExam ? (
                             <a
                                 href={route('user.exams.show', selectedExam.slug)}
@@ -226,13 +235,13 @@ export default function Index({ active_exam, exam_packages = [], sessions = [], 
                             ].map((item) => {
                                 const Icon = item.icon;
                                 return (
-                                    <Link key={item.title} href={item.href} className={`group relative min-h-[220px] overflow-hidden rounded-lg border p-5 transition hover:-translate-y-0.5 hover:shadow-md ${item.tone}`}>
+                                    <Link key={item.title} href={item.href} className={`group relative flex min-h-[180px] flex-col overflow-hidden rounded-lg border p-5 transition hover:-translate-y-0.5 hover:shadow-md ${item.tone}`}>
                                         <div className="absolute -right-3 -top-5 select-none text-[7rem] font-black leading-none opacity-[0.07]" aria-hidden="true">{item.kanji}</div>
                                         <span className="grid h-11 w-11 place-items-center rounded-lg bg-white/80 shadow-sm dark:bg-white/10"><Icon /></span>
                                         <p className="mt-5 text-xs font-black uppercase opacity-70">{item.eyebrow}</p>
                                         <h3 className="mt-1 text-lg font-black">{item.title}</h3>
                                         <p className="mt-2 max-w-sm text-sm leading-6 opacity-80">{item.text}</p>
-                                        <span className="mt-4 inline-flex items-center gap-1 text-xs font-black">Buka halaman <ArrowForwardRoundedIcon className="transition group-hover:translate-x-1" sx={{ fontSize: 17 }} /></span>
+                                        <span className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-black">Buka halaman <ArrowForwardRoundedIcon className="transition group-hover:translate-x-1" sx={{ fontSize: 17 }} /></span>
                                     </Link>
                                 );
                             })}
@@ -245,7 +254,7 @@ export default function Index({ active_exam, exam_packages = [], sessions = [], 
                             <div className="grid gap-px bg-[#dbe5df] sm:grid-cols-3 dark:bg-white/10">
                                 {[
                                     ['01', 'Siapkan Perangkat', 'Pastikan koneksi internet stabil dan baterai perangkat mencukupi.'],
-                                    ['02', 'Periksa Audio', 'Gunakan earphone saat mengerjakan bagian mendengarkan.'],
+                                    ['02', 'Periksa Audio', 'Gunakan earphone di tempat tenang agar suara bagian mendengarkan terdengar jelas.'],
                                     ['03', 'Jaga Sesi', 'Jangan tutup halaman selama ujian berlangsung.'],
                                 ].map(([number, title, text]) => (
                                     <div key={number} className="bg-white p-5 dark:bg-[#142019]">
@@ -304,14 +313,6 @@ export default function Index({ active_exam, exam_packages = [], sessions = [], 
                             </div>
                         )}
                     </aside>
-                </section>
-
-                <section className="mt-8 flex items-start gap-4 rounded-lg border border-[#cbe6d3] bg-[#e7f8ec] p-5 text-brand-900 dark:border-green-900 dark:bg-green-950/40 dark:text-green-100 sm:items-center">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white/70 dark:bg-white/10"><HeadphonesOutlinedIcon /></span>
-                    <div>
-                        <p className="text-sm font-black">Bagian mendengarkan membutuhkan suara yang jelas.</p>
-                        <p className="mt-1 text-sm text-brand-800/80 dark:text-green-100/75">Gunakan earphone dan pilih tempat yang tenang sebelum memulai ujian.</p>
-                    </div>
                 </section>
             </div>
         </ExamPortalLayout>

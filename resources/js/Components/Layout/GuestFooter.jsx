@@ -11,7 +11,7 @@ const footerLinks = {
         { href: '/pricing', label: 'Harga Premium', marketing: true },
     ],
     Perusahaan: [
-        { href: '/berita', label: 'Berita', marketing: true },
+        { href: '/berita', label: 'Berita' },
         { href: '/about', label: 'Tentang Kami', marketing: true },
         { href: '/#fitur', label: 'Fitur Belajar', marketing: true },
         { href: '/privacy-policy', label: 'Kebijakan Privasi' },
