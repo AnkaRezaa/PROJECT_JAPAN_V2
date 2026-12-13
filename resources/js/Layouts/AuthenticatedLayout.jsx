@@ -27,6 +27,7 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import ReplayIcon from '@mui/icons-material/Replay';
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 
 // Ikon Bawah
@@ -559,6 +560,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             items: [
                 { href: '/superadmin/content', icon: <MonitorHeartIcon sx={{ fontSize: 18 }} />, label: 'News & Konten' },
                 { href: '/superadmin/course-reviews', icon: <ChatBubbleOutlineIcon sx={{ fontSize: 18 }} />, label: 'Ulasan Kelas' },
+                { href: '/superadmin/mascots', icon: <AutoAwesomeIcon sx={{ fontSize: 18 }} />, label: 'Pustaka Maskot' },
             ],
         },
         {
@@ -639,6 +641,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
         ['/admin/modules', 'Roadmap Kelas'],
         ['/admin/module-days', 'Roadmap Kelas'],
         ['/admin/programs', 'Kelas'],
+        ['/superadmin/mascots', 'Pustaka Maskot'],
         ['/admin/users', 'Kloter & Siswa'],
         ['/admin/kloters', 'Kloter & Siswa'],
         ['/admin/analytics', 'Monitoring Kloter'],
