@@ -185,11 +185,6 @@ class ProgresRoadmapService
         return $this->selesaikanHari($user, $day, $score);
     }
 
-    public function selesaikanDariUjianMingguan(Pengguna $user, Kuis $quiz, int $score): array
-    {
-        return $this->incompleteResult();
-    }
-
     public function selesaikanDariFlashcard(Pengguna $user, SetFlashcard $flashcardSet): array
     {
         $flashcardSet->loadMissing('day.module.programPembelajaran', 'day.checkpointQuiz');

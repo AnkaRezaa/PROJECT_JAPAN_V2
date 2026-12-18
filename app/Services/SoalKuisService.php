@@ -297,11 +297,6 @@ class SoalKuisService
         ];
     }
 
-    public function generateFromVocabulary(Kuis $quiz, array $filters): int
-    {
-        return $this->storeGeneratedQuestions($quiz, $this->vocabularyQuestionPayloads($quiz, $filters));
-    }
-
     public function storeGeneratedQuestions(Kuis $quiz, array $generated): int
     {
         if (empty($generated)) {

@@ -396,7 +396,7 @@ function resolveUserPageKey(component = '', path = '') {
     if (component === 'User/Kuis/KuisCampuranRunner' || cleanPath.startsWith('/user/kuis-campuran')) return 'mixed_quiz';
     if (component === 'User/Kuis/QuickKuis' || cleanPath.startsWith('/user/dashboard-quiz')) return 'quick_quiz';
     if (component === 'User/Dokkai/Index' || cleanPath === '/user/dokkai') return 'dokkai_index';
-    if (component === 'User/Dokkai/KerjakanDokkai' || cleanPath.startsWith('/user/dokkai/')) return 'dokkai_runner';
+    if (component === 'User/Dokkai/PreviewDemo' || cleanPath.startsWith('/user/dokkai/')) return 'dokkai_runner';
     if (component === 'User/Review/Index' || cleanPath.startsWith('/user/review')) return 'review';
     if (component === 'User/RuangKelas/Index' || cleanPath === '/user/live-classes') return 'live_classes';
     if (component === 'User/Progress/Progress' || cleanPath.startsWith('/user/progress')) return 'progress';
