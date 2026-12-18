@@ -329,6 +329,11 @@ try {
     if (!process.argv.includes('--mobile-only') && !process.argv.includes('--exit-only')) {
     for (const [width, height] of [[360,800], [390,844], [768,1024], [1366,768]]) {
         await open('mixed',{clear:true, mobile:width < 800, width, height});
+        if (width === 360) {
+            await waitFor('document.querySelector("[aria-labelledby=guided-tour-title]")');
+            await evaluate('document.querySelector("[aria-labelledby=guided-tour-title] [aria-hidden=true]").click()');
+            await waitFor('!document.querySelector("[aria-labelledby=guided-tour-title]")');
+        }
         await clickSelector('button[aria-label="Lapor"]');
         await delay(550);
         assert.equal(await evaluate('document.querySelectorAll("[aria-labelledby=guided-tour-title]").length'), 0);
