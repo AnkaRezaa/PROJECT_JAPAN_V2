@@ -96,7 +96,11 @@ class HalamanController extends Controller
 
         $seo['robots'] = 'noindex, nofollow';
 
-        return Inertia::render('Public/ReleaseSoon', ['seo' => $seo, 'beta' => app(\App\Services\BetaAccessService::class)->payload()]);
+        return Inertia::render('Public/ReleaseSoon', [
+            'seo' => $seo,
+            'beta' => fn () => app(\App\Services\BetaAccessService::class)->payload(),
+            'instagramFeed' => fn () => app(\App\Services\SocialLinksSettings::class)->feed(),
+        ]);
     }
 
     public function news(Request $request, PublicNewsService $newsService)

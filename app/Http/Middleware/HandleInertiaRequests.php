@@ -33,8 +33,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'socialLinks' => fn () => app(\App\Services\SocialLinksSettings::class)->all(),
-            'instagramFeed' => fn () => app(\App\Services\SocialLinksSettings::class)->feed(),
-            'auth' => [
+            'auth' => fn () => [
                 'user' => $request->user() ? array_merge(
                     $request->user()->only([
                         'id', 'username', 'email', 'role', 'admin_scope',
@@ -44,7 +43,7 @@ class HandleInertiaRequests extends Middleware
                     [
                         'name' => $request->user()->username,
                         'access_status' => app(AksesPremiumService::class)->statusAkses($request->user()),
-                        'notifications' => $request->user()->unreadNotifications->map(function ($notification) {
+                        'notifications' => $request->user()->unreadNotifications()->limit(10)->get()->map(function ($notification) {
                             return [
                                 'id' => $notification->id,
                                 'type' => class_basename($notification->type),
@@ -52,11 +51,11 @@ class HandleInertiaRequests extends Middleware
                                 'created_at' => $notification->created_at ? $notification->created_at->diffForHumans() : 'Baru saja',
                                 'read_at' => $notification->read_at,
                             ];
-                        })->take(10), // Tampilkan 10 terbaru
+                        }),
                     ]
                 ) : null,
             ],
-            'featureFlags' => [
+            'featureFlags' => fn () => [
                 'contextualFeedback' => (bool) config('beta.contextual_feedback_enabled'),
                 'hidePublicMarketing' => config('beta.prelaunch_enabled') && ! $request->user(),
                 'hidePublicLogin' => (config('beta.prelaunch_enabled') || app(\App\Services\BetaAccessService::class)->isLockedSafely()) && ! $request->user(),
