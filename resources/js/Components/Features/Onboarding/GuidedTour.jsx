@@ -115,14 +115,14 @@ const USER_PAGE_TOURS = {
         steps: [
             {
                 id: 'quiz-header',
-                title: 'Progres, Nyawa & Audio',
-                description: 'Pantau sisa soal/nyawa di bagian atas, dan klik ikon speaker di kanan atas untuk mengatur narator otomatis.',
+                title: 'Progres & Audio',
+                description: 'Bilah di atas menunjukkan progres sesi. Tekan ikon speaker di kanan atas untuk menyalakan atau mematikan suara.',
                 selector: '[data-tour="quiz-header"]',
             },
             {
                 id: 'quiz-answer',
-                title: 'Jawab & Penguatan Otomatis',
-                description: 'Pilih atau ketik jawabanmu di sini. Soal yang keliru otomatis diulang di akhir sesi hingga kamu paham.',
+                title: 'Jawaban & Pengulangan',
+                description: 'Pilih atau ketik jawabanmu di sini. Soal yang masih salah akan muncul lagi di putaran tambahan.',
                 selector: '[data-tour="quiz-answer-area"]',
             },
         ],
