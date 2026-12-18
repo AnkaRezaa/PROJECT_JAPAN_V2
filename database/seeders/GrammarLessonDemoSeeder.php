@@ -67,8 +67,7 @@ class GrammarLessonDemoSeeder extends Seeder
                     ]
                 );
 
-                $this->grammarService->sync($quiz, $payload);
-                $quiz->update(['status' => 'published']);
+                $quiz = $this->grammarService->sync($quiz, $payload);
                 $this->grammarService->assertPublishable($quiz);
             }
         }
