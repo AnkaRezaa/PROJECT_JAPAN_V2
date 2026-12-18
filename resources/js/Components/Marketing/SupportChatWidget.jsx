@@ -3,7 +3,6 @@ import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import SendIcon from '@mui/icons-material/Send';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import { getSupportEcho, leaveSupportChannel } from '@/lib/echo';
 
 export default function SupportChatWidget() {
     const [open, setOpen] = useState(false);
@@ -45,9 +44,20 @@ export default function SupportChatWidget() {
 
     useEffect(() => {
         if (!chat?.id) return undefined;
-        const echo = getSupportEcho();
-        echo?.private(`support-chat.${chat.id}`).listen('.support.updated', refresh);
-        return () => leaveSupportChannel(`support-chat.${chat.id}`);
+        let disposed = false;
+        let unsubscribe;
+        import('@/lib/echo').then(({ getSupportEcho, leaveSupportChannel }) => {
+            if (disposed) return;
+            const channel = `support-chat.${chat.id}`;
+            getSupportEcho()?.private(channel).listen('.support.updated', refresh);
+            unsubscribe = () => leaveSupportChannel(channel);
+        }).catch(() => {
+            // The open conversation still refreshes through polling.
+        });
+        return () => {
+            disposed = true;
+            unsubscribe?.();
+        };
     }, [chat?.id]);
 
     useEffect(() => {

@@ -6,13 +6,14 @@ import Card from '@/Components/UI/Card';
 import StatCard from '@/Components/Features/Dashboard/StatCard';
 import ChartCard from '@/Components/Features/Dashboard/ChartCard';
 import ConfirmActionDialog, { useConfirmAction } from '@/Components/UI/ConfirmActionDialog';
-import NewsEditor from '@/Components/Features/Editor/NewsEditor';
 import ArticleBody from '@/Components/Features/News/ArticleBody';
 import JapaneseReading, { kanaToRomaji } from '@/Components/Features/Learning/JapaneseReading';
 import PopupManager from '@/Components/Features/Marketing/PopupManager';
 import { TooltipHelp } from '@/Components/UI/QuizField';
 import { Bar, BarChart, CartesianGrid, Legend, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartEmpty, ChartTooltip, ChartTooltipContent } from '@/Components/UI/Chart';
+
+const NewsEditor = React.lazy(() => import('@/Components/Features/Editor/NewsEditor'));
 
 const emptyNews = {
     title: '',
@@ -655,11 +656,13 @@ export default function Konten({
                                             <span>Isi Berita</span>
                                             <TooltipHelp text="Konten lengkap artikel berita, mendukung teks kaya dan penyematan gambar." />
                                         </label>
-                                        <NewsEditor
-                                            value={data.body}
-                                            onChange={(value) => setData('body', value)}
-                                            uploadImageUrl={route('superadmin.content.news.editor-images.store')}
-                                        />
+                                        <React.Suspense fallback={<div role="status" className="min-h-48">Memuat editor...</div>}>
+                                            <NewsEditor
+                                                value={data.body}
+                                                onChange={(value) => setData('body', value)}
+                                                uploadImageUrl={route('superadmin.content.news.editor-images.store')}
+                                            />
+                                        </React.Suspense>
                                         {errors.body && <p className="mt-1 text-xs font-bold text-red-500">{errors.body}</p>}
                                     </div>
                                     <section className="rounded-2xl border border-sky-100 bg-sky-50/50 p-4 dark:border-sky-900/40 dark:bg-sky-950/20 sm:p-5">

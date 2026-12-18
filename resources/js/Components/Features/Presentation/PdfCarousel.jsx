@@ -1,16 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerVite from 'pdfjs-dist/build/pdf.worker.mjs?url';
 import PauseIcon from '@mui/icons-material/Pause';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import ReaderControls, { useReaderFullscreen } from './ReaderControls';
-
-if (typeof window !== 'undefined') {
-    // Prioritaskan file worker berekstensi .js statis agar Nginx/Apache selalu mengirimkan
-    // header Content-Type: application/javascript (menghindari penolakan modul .mjs oleh browser).
-    pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.js';
-}
 
 const debug = (...args) => console.log('[PdfCarousel]', ...args);
 const transportKey = new TextEncoder().encode('toku-up-pdf-viewer');
@@ -148,6 +140,9 @@ export default function PdfCarousel({ url, title = 'PDF Presentasi', studentRead
 
                 if (cancelled) return;
 
+                const pdfjsLib = await import('pdfjs-dist');
+                if (cancelled) return;
+                pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.js';
                 loadingTask = pdfjsLib.getDocument({ data: bytes });
                 const document = await loadingTask.promise;
                 debug('load:ready', { pages: document.numPages });

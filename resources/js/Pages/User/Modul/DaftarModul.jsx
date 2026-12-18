@@ -7,7 +7,6 @@ import theme from '@/Components/theme/themes';
 import ConfirmActionDialog, { useConfirmAction } from '@/Components/UI/ConfirmActionDialog';
 import { playSoundEffect } from '@/Components/UI/SoundEffects';
 import { useScrollLock } from '@/lib/scrollLock';
-import GrammarQuizPreviewDialog from '@/Components/Features/GrammarQuiz/GrammarQuizPreviewDialog';
 import Popper from '@mui/material/Popper';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import LiveSessionDialog from '@/Components/Features/LiveClass/LiveSessionDialog';
@@ -16,6 +15,7 @@ import TokuSenseiDialog from '@/Components/Features/TokuDialog/TokuSenseiDialog'
 import { examCategoryLabel } from '@/Components/Features/ExamPortal/ExamPortalUI';
 
 const DokkaiQuizRunner = lazy(() => import('@/Components/Features/DokkaiQuiz/DokkaiQuizRunner'));
+const GrammarQuizPreviewDialog = lazy(() => import('@/Components/Features/GrammarQuiz/GrammarQuizPreviewDialog'));
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
@@ -2790,16 +2790,20 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
                     document.body,
                 )}
 
-                <GrammarQuizPreviewDialog
-                    open={Boolean(grammarFlow)}
-                    quiz={grammarFlow?.quiz}
-                    persist
-                    onClose={closeGrammar}
-                    onLessonSaved={handleGrammarSaved}
-                    sequenceProgress={grammarFlow ? `${grammarFlow.passedIds.length}/${grammarFlow.ids.length} selesai` : null}
-                    continuation={grammarFlow?.continuation}
-                    onRetryNext={() => openNextGrammar(grammarFlow.continuation.nextId)}
-                />
+                {grammarFlow && (
+                    <Suspense fallback={<div role="status" className="fixed inset-0 z-50 grid place-items-center bg-white/90 text-gray-900">Memuat Grammar...</div>}>
+                        <GrammarQuizPreviewDialog
+                            open
+                            quiz={grammarFlow.quiz}
+                            persist
+                            onClose={closeGrammar}
+                            onLessonSaved={handleGrammarSaved}
+                            sequenceProgress={`${grammarFlow.passedIds.length}/${grammarFlow.ids.length} selesai`}
+                            continuation={grammarFlow.continuation}
+                            onRetryNext={() => openNextGrammar(grammarFlow.continuation.nextId)}
+                        />
+                    </Suspense>
+                )}
 
                 <TokuSenseiDialog
                     open={programOpeningOpen}
