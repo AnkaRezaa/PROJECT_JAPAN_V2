@@ -302,6 +302,7 @@ class KuisDokkaiService
                 ->first();
 
             if ($existing) {
+                abort_unless($existing->focus === null, 409, 'Sesi kuis tidak sesuai.');
                 $answers = DokkaiAttemptAnswer::where('attempt_id', $existing->id)->get();
 
                 return [

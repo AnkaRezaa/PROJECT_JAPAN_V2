@@ -627,7 +627,12 @@ it('locks a later Day until the previous Day is complete', function () {
         'user_id' => $user->id,
         'flashcard_id' => $firstCard->id,
         'status' => 'learning',
+        'last_result' => 'correct',
     ]);
+    $review = ReviewFlashcard::where('flashcard_id', $firstCard->id)->firstOrFail();
+    $review->update(['last_result' => 'wrong']);
+    expect($roadmap->selesaikanDariFlashcard($user, $firstSet)['day_completed'])->toBeFalse();
+    $review->update(['last_result' => 'correct']);
     $first = $roadmap->selesaikanDariFlashcard($user, $firstSet);
 
     expect($first['day_completed'])->toBeTrue()
@@ -638,6 +643,7 @@ it('locks a later Day until the previous Day is complete', function () {
         'user_id' => $user->id,
         'flashcard_id' => $secondCard->id,
         'status' => 'learning',
+        'last_result' => 'correct',
     ]);
     $second = $roadmap->selesaikanDariFlashcard($user, $secondSet);
 
@@ -680,6 +686,7 @@ it('only completes a Day from its checkpoint quiz', function () {
         'user_id' => $user->id,
         'flashcard_id' => $card->id,
         'status' => 'learning',
+        'last_result' => 'correct',
     ]);
 
     $flashcardResult = $roadmap->selesaikanDariFlashcard($user, $flashcardSet);
@@ -702,6 +709,7 @@ it('completes the Week automatically after all Days are completed', function () 
         'user_id' => $user->id,
         'flashcard_id' => $setOne->flashcards()->firstOrFail()->id,
         'status' => 'learning',
+        'last_result' => 'correct',
     ]);
     $resOne = $roadmap->selesaikanDariFlashcard($user, $setOne);
     expect($resOne['module_completed'])->toBeFalse()
@@ -712,6 +720,7 @@ it('completes the Week automatically after all Days are completed', function () 
         'user_id' => $user->id,
         'flashcard_id' => $setTwo->flashcards()->firstOrFail()->id,
         'status' => 'learning',
+        'last_result' => 'correct',
     ]);
     $resTwo = $roadmap->selesaikanDariFlashcard($user, $setTwo);
     expect($resTwo['module_completed'])->toBeTrue()
@@ -1105,7 +1114,7 @@ it('opens a Day checkpoint quiz without requiring a standalone flashcard session
 
     $this->actingAs($user)
         ->get(route('user.flashcards.show', $secondSet))
-        ->assertRedirect(route('user.quizzes.show', $checkpoint));
+        ->assertRedirect(route('user.moji-goi.show', ['moduleDay' => $fixture['dayOne'], 'focus' => 'kotoba']));
 });
 
 it('does not expose a manual Day completion route', function () {

@@ -293,6 +293,7 @@ class PembelajaranPenggunaService
             ->keyBy('question_id');
 
         $attemptsUsed = PengerjaanKuis::query()
+            ->regularQuiz()
             ->where('user_id', $user->id)
             ->where('quiz_id', $quiz->id)
             ->when(

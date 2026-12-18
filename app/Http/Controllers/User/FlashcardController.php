@@ -106,7 +106,9 @@ class FlashcardController extends Controller
                     'Menyelesaikan sesi flashcard.'
                 );
             }
+        }
 
+        if (($validated['skill'] ?? 'recognition') === 'recognition' && $validated['action'] === 'known') {
             $flashcard->loadMissing('set.day.module.programPembelajaran');
             if ($flashcard->set) {
                 $completion = $roadmapProgress->selesaikanDariFlashcard($user, $flashcard->set);

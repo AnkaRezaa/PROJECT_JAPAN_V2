@@ -48,9 +48,33 @@ class PengerjaanKuis extends Model
         return $this->hasMany(JawabanPengerjaanKuis::class, 'attempt_id');
     }
 
+    public function scopeRegularQuiz(Builder $query): Builder
+    {
+        return $query->where(fn ($q) => $q->whereIn('attempts.focus', ['kanji', 'kosakata'])
+            ->orWhere(fn ($legacy) => $legacy->whereNull('attempts.focus')
+                ->whereDoesntHave('answers', fn ($answers) => $answers->whereNotNull('answer_payload->source_type'))
+                ->where(fn ($normal) => $normal->whereHas('quiz', fn ($quiz) => $quiz->where('type', 'dokkai'))
+                    ->orWhereNotExists(fn ($answers) => $answers->selectRaw('1')
+                        ->from('dokkai_attempt_answers')->whereColumn('attempt_id', 'attempts.id')))));
+    }
+
+    public function scopeDayMixed(Builder $query): Builder
+    {
+        // Old Dashboard and Day attempts share the same answer shape. Only attribute confirmed Day rewards.
+        return $query->where(fn ($q) => $q->where('attempts.focus', 'mixed_day')
+            ->orWhere(fn ($legacy) => $legacy->whereNull('attempts.focus')
+                ->whereExists(fn ($reward) => $reward->selectRaw('1')->from('reward_logs')
+                    ->whereColumn('reward_logs.user_id', 'attempts.user_id')
+                    ->where('reward_logs.source_type', 'quiz')
+                    ->whereColumn('reward_logs.source_id', 'attempts.quiz_id')
+                    ->whereColumn('reward_logs.xp_amount', 'attempts.xp_earned')
+                    ->whereColumn('reward_logs.created_at', 'attempts.created_at')
+                    ->where('reward_logs.description', 'like', 'Menyelesaikan Kuis Campuran: %'))));
+    }
+
     public function scopeWithCompleteGrammarAnswers(Builder $query): Builder
     {
-        return $query->whereNotExists(fn ($questions) => $questions->selectRaw('1')
+        return $query->regularQuiz()->whereNotExists(fn ($questions) => $questions->selectRaw('1')
             ->from('questions')
             ->whereColumn('questions.quiz_id', 'attempts.quiz_id')
             ->where('questions.type', '!=', 'handwriting')

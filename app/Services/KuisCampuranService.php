@@ -124,7 +124,7 @@ class KuisCampuranService
 
     public function submitAttempt(HariModul $day, Pengguna $user, array $data): array
     {
-        $quiz = $day->checkpointQuiz ?? $day->quizzes()->firstOrFail();
+        $quiz = $day->checkpointQuiz ?? $day->quizzes()->where('status', 'published')->firstOrFail();
         $submissionToken = $data['submission_token'] ?? (string) Str::uuid();
 
         return DB::transaction(function () use ($user, $quiz, $data, $submissionToken, $day) {
@@ -135,6 +135,8 @@ class KuisCampuranService
                 ->first();
 
             if ($existing) {
+                abort_unless($existing->focus === 'mixed_day', 409);
+
                 return $this->replayAttempt($existing, $user, (int) ($quiz->passing_score ?? 70));
             }
 
@@ -148,6 +150,7 @@ class KuisCampuranService
             $attempt = PengerjaanKuis::create([
                 'user_id' => $user->id,
                 'quiz_id' => $quiz->id,
+                'focus' => 'mixed_day',
                 'submission_token' => $submissionToken,
                 'status' => 'completed',
                 'score' => $score,
@@ -178,31 +181,9 @@ class KuisCampuranService
                 }
             }
 
-            // Gamifikasi & Anti-Farming Policy
-            $xpEarned = 0;
-            if ($passed) {
-                $todayAttemptsCount = PengerjaanKuis::where('user_id', $user->id)
-                    ->where('quiz_id', $quiz->id)
-                    ->whereNull('focus')
-                    ->whereDate('created_at', now()->toDateString())
-                    ->count();
+            $xpEarned = $passed ? $this->rewardMixedPass($user, $attempt) : 0;
 
-                // Sesi pertama hari ini = 30 XP, sesi pengulangan = 5 XP
-                $xpEarned = ($todayAttemptsCount <= 1) ? 30 : 5;
-
-                $user->increment('xp', $xpEarned);
-                LogReward::create([
-                    'user_id' => $user->id,
-                    'source_type' => 'quiz',
-                    'source_id' => $quiz->id,
-                    'xp_amount' => $xpEarned,
-                    'description' => "Menyelesaikan Kuis Campuran: {$quiz->id}",
-                ]);
-
-                $attempt->update(['xp_earned' => $xpEarned]);
-            }
-
-            event(new KuisSelesai($user, $quiz->id, $score, $xpEarned));
+            event(new KuisSelesai($user, $quiz->id, $score, $xpEarned, $attempt->focus, xpAlreadyAwarded: true));
             $this->summaryService->forget($user);
 
             $result = [
@@ -332,7 +313,7 @@ class KuisCampuranService
             ? "Kuis Titik Lemah: {$categoryLabels[$normCategory]}"
             : 'Kuis Titik Lemah: Pemulihan Materi';
 
-        return [
+        return $this->rememberSession($user, 'weakspot', fn () => [
             'has_weakspot' => true,
             'is_weakspot' => true,
             'quiz_id' => $fallbackQuiz?->id ?? 1,
@@ -343,7 +324,7 @@ class KuisCampuranService
             'session_token' => (string) Str::uuid(),
             'total_questions' => count($selectedQuestions),
             'questions' => $selectedQuestions,
-        ];
+        ], true);
     }
 
     public function submitWeakspotAttempt(Pengguna $user, array $data): array
@@ -351,32 +332,30 @@ class KuisCampuranService
         $submissionToken = $data['submission_token'] ?? (string) Str::uuid();
 
         return DB::transaction(function () use ($user, $data, $submissionToken) {
+            Pengguna::whereKey($user->id)->lockForUpdate()->firstOrFail();
             $existing = PengerjaanKuis::where('user_id', $user->id)
                 ->where('submission_token', $submissionToken)
                 ->first();
 
             if ($existing) {
-                return [
-                    'score' => $existing->score,
-                    'xp_earned' => $existing->xp_earned,
-                    'passed' => $existing->score >= 70,
-                    'idempotent' => true,
-                ];
+                abort_unless($existing->focus === 'weakspot', 409);
+
+                return [...$this->replayAttempt($existing, $user, 70), 'is_weakspot' => true];
             }
 
-            $submittedAnswers = collect($data['answers'] ?? []);
+            $session = $this->sessionForSubmit($user, $submissionToken, 'weakspot');
+            $submittedAnswers = $this->sessionAnswers($session, $data['answers'] ?? []);
             $evaluated = $this->evaluateAnswers($submittedAnswers, null);
 
             $score = $evaluated['score'];
             $passed = $score >= 70;
 
-            // Cari quiz_id fallback
-            $fallbackQuiz = Kuis::where('status', 'published')->first();
-            $quizId = $fallbackQuiz?->id ?? 1;
+            $quizId = $session['quiz']['quiz_id'];
 
             $attempt = PengerjaanKuis::create([
                 'user_id' => $user->id,
                 'quiz_id' => $quizId,
+                'focus' => 'weakspot',
                 'submission_token' => $submissionToken,
                 'status' => 'completed',
                 'score' => $score,
@@ -432,18 +411,18 @@ class KuisCampuranService
                 $user->increment('xp', $xpEarned);
                 LogReward::create([
                     'user_id' => $user->id,
-                    'source_type' => 'quiz',
-                    'source_id' => $quizId,
+                    'source_type' => 'weakspot',
+                    'source_id' => $attempt->id,
                     'xp_amount' => $xpEarned,
                     'description' => 'Menyelesaikan Kuis Titik Lemah (Pemulihan Materi)',
                 ]);
                 $attempt->update(['xp_earned' => $xpEarned]);
             }
 
-            event(new KuisSelesai($user, $quizId, $score, $xpEarned));
+            event(new KuisSelesai($user, $quizId, $score, $xpEarned, $attempt->focus, xpAlreadyAwarded: true));
             $this->summaryService->forget($user);
 
-            return [
+            $result = [
                 'score' => $score,
                 'passed' => $passed,
                 'xp_earned' => $xpEarned,
@@ -454,6 +433,9 @@ class KuisCampuranService
                 'weakspot_category' => $evaluated['weakspot_category'],
                 'is_weakspot' => true,
             ];
+            $this->completeSession($user, $submissionToken, $session, $result);
+
+            return $result;
         });
     }
 
@@ -620,6 +602,8 @@ class KuisCampuranService
                 ->first();
 
             if ($existing) {
+                abort_unless($existing->focus === 'mixed_dashboard', 409);
+
                 return $this->replayAttempt($existing, $user, 70, true);
             }
 
@@ -646,6 +630,7 @@ class KuisCampuranService
             $attempt = PengerjaanKuis::create([
                 'user_id' => $user->id,
                 'quiz_id' => $quizId,
+                'focus' => 'mixed_dashboard',
                 'submission_token' => $submissionToken,
                 'status' => 'completed',
                 'score' => $score,
@@ -694,30 +679,9 @@ class KuisCampuranService
                 }
             }
 
-            // Gamifikasi & Anti-Farming Policy: Sesi pertama = 30 XP, pengulangan = 5 XP
-            $xpEarned = 0;
-            if ($passed) {
-                $todayAttemptsCount = PengerjaanKuis::where('user_id', $user->id)
-                    ->whereDate('created_at', now()->toDateString())
-                    ->where('quiz_id', $quizId)
-                    ->whereNull('focus')
-                    ->count();
+            $xpEarned = $passed ? $this->rewardMixedPass($user, $attempt) : 0;
 
-                $xpEarned = ($todayAttemptsCount <= 1) ? 30 : 5;
-
-                $user->increment('xp', $xpEarned);
-                LogReward::create([
-                    'user_id' => $user->id,
-                    'source_type' => 'quiz',
-                    'source_id' => $quizId,
-                    'xp_amount' => $xpEarned,
-                    'description' => 'Menyelesaikan Kuis Campuran Harian (Dashboard)',
-                ]);
-
-                $attempt->update(['xp_earned' => $xpEarned]);
-            }
-
-            event(new KuisSelesai($user, $quizId, $score, $xpEarned));
+            event(new KuisSelesai($user, $quizId, $score, $xpEarned, $attempt->focus, xpAlreadyAwarded: true));
             $this->summaryService->forget($user);
 
             $result = [
@@ -735,6 +699,41 @@ class KuisCampuranService
 
             return $result;
         });
+    }
+
+    private function rewardMixedPass(Pengguna $user, PengerjaanKuis $attempt): int
+    {
+        // Dashboard questions can originate from a different quiz on each run.
+        $daily = $attempt->focus === 'mixed_day';
+        $repeat = PengerjaanKuis::where('user_id', $user->id)
+            ->where('focus', $attempt->focus)
+            ->when($daily, fn ($query) => $query->where('quiz_id', $attempt->quiz_id))
+            ->where('created_at', '>=', today())
+            ->whereKeyNot($attempt->id)
+            ->exists();
+        $xp = $repeat ? 5 : 30;
+        LogReward::create([
+            'user_id' => $user->id,
+            'source_type' => $attempt->focus,
+            'source_id' => $attempt->id,
+            'xp_amount' => $xp,
+            'description' => $daily ? "Menyelesaikan Kuis Campuran: {$attempt->quiz_id}"
+                : 'Menyelesaikan Kuis Campuran Harian (Dashboard)',
+        ]);
+        $user->increment('xp', $xp);
+        $attempt->update(['xp_earned' => $xp]);
+
+        return $xp;
+    }
+
+    public function assertReportableQuestion(Pengguna $user, string $token, string $source, int $id): void
+    {
+        $session = Cache::get($this->sessionKey($user, $token));
+        abort_unless(isset($session['quiz']) && $session['expires_at'] > now()->timestamp, 409);
+        abort_unless(collect($session['quiz']['questions'])->contains(
+            fn ($q) => $q['source_type'] === $source && (int) $q['raw_id'] === $id
+        ), 422, 'Soal tidak termasuk dalam sesi ini.');
+        $this->assertSessionAccess($user, $session);
     }
 
     private function sessionKey(Pengguna $user, string $token): string
@@ -773,7 +772,7 @@ class KuisCampuranService
     private function sessionForSubmit(Pengguna $user, string $token, string $context): array
     {
         $session = Cache::get($this->sessionKey($user, $token));
-        abort_unless(is_array($session) && $session['expires_at'] > now()->timestamp, 409, 'Sesi kuis kedaluwarsa atau tidak tersedia. Mulai ulang kuis.');
+        abort_unless(isset($session['quiz']) && $session['expires_at'] > now()->timestamp, 409, 'Sesi kuis kedaluwarsa atau tidak tersedia. Mulai ulang kuis.');
         $matches = $context === 'dashboard:'
             ? str_starts_with($session['context'], $context) : $session['context'] === $context;
         abort_unless($matches, 409, 'Sesi kuis tidak sesuai dengan halaman ini. Mulai ulang kuis.');

@@ -399,6 +399,93 @@ it('exposes dashboardMixedQuiz summary in Beranda page', function () {
             ->has('weakspotSummary'));
 });
 
+test('fresh mixed sessions reward each pass once and never count as checkpoint scores', function (bool $dashboard) {
+    $f = kuisCampuranFixture();
+    $f['dokkaiQuiz']->update(['status' => 'draft']);
+    $service = app(KuisCampuranService::class);
+    $this->actingAs($f['user']);
+    $dayUrl = route('user.kuis-campuran.submit', $f['day']);
+    $dashboardUrl = route('user.kuis-campuran.dashboard.submit');
+    $url = $dashboard ? $dashboardUrl : $dayUrl;
+    $focus = $dashboard ? 'mixed_dashboard' : 'mixed_day';
+    $initialXp = $f['user']->xp;
+    foreach ([0, 5, 5] as $index => $reward) {
+        $quiz = $dashboard ? $service->generateDashboardPayload($f['user'], null, true)
+            : $service->generatePayload($f['day'], $f['user'], true);
+        $data = [
+            'submission_token' => $quiz['session_token'],
+            'answers' => collect($quiz['questions'])->map(fn ($q) => [
+                'source_type' => $q['source_type'], 'raw_id' => $q['raw_id'],
+                'answer' => $index ? Soal::findOrFail($q['raw_id'])->correct_answer : 'salah',
+            ])->all(),
+        ];
+        $saved = $this->postJson($url, $data)->assertOk()
+            ->assertJsonPath('score', $index ? 100 : 0)->assertJsonPath('xp_earned', $reward);
+        $this->postJson($url, $data)->assertOk()->assertJsonPath('idempotent', true)
+            ->assertJsonPath('attempt_id', $saved->json('attempt_id'));
+        $this->postJson($dashboard ? $dayUrl : $dashboardUrl, $data)->assertConflict();
+        $this->postJson(route('user.weakspot.submit'), $data)->assertConflict();
+    }
+    expect(PengerjaanKuis::where('focus', $focus)->count())->toBe(3)
+        ->and(LogReward::where('source_type', $focus)->sum('xp_amount'))->toEqual(10)
+        ->and($f['user']->fresh()->xp - $initialXp)->toBe(10)
+        ->and(LogReward::where('source_type', 'quiz')->count())->toBe(0);
+    $day = $this->get(route('user.modul.program', $f['program']->slug))->assertOk()
+        ->viewData('page')['props']['weeks'][0]['days'][0];
+    expect($day['checkpoint_summary']['best_score'])->toBeNull()
+        ->and($day['mixed_quiz_summary']['best_score'])->toBe($dashboard ? null : 100);
+})->with([false, true]);
+
+test('question reports are scoped to the active student session independently of beta surveys', function (bool $enabled) {
+    config()->set('beta.contextual_feedback_enabled', $enabled);
+    $f = kuisCampuranFixture();
+    $session = app(KuisCampuranService::class)->generatePayload($f['day'], $f['user']);
+    $url = route('contextual-feedback.store');
+    foreach (['kosakata', 'bunpo', 'dokkai'] as $source) {
+        $question = collect($session['questions'])->firstWhere('source_type', $source);
+        $data = [
+            'feature' => 'question', 'response_type' => 'submitted', 'reason' => 'typo_kanji',
+            'source_type' => $source, 'context_id' => $question['raw_id'], 'session_token' => $session['session_token'],
+        ];
+        $this->actingAs($f['user'])->postJson($url, $data)->assertCreated();
+        $this->postJson($url, $data)->assertOk()->assertJsonPath('idempotent', true);
+        $type = $source === 'dokkai' ? 'dokkai_question' : 'question';
+        $this->assertDatabaseHas('product_feedback', [
+            'context_key' => $type.':'.$question['raw_id'], 'rating' => null, 'status' => 'new',
+        ]);
+    }
+    $this->postJson($url, ['context_id' => 999999] + $data)->assertUnprocessable();
+    $this->postJson($url, ['reason' => ''] + $data)->assertUnprocessable();
+    $this->postJson($url, ['response_type' => 'skipped'] + $data)->assertUnprocessable();
+    $this->actingAs(Pengguna::factory()->create())->postJson($url, $data)->assertConflict();
+    $this->assertDatabaseCount('product_feedback', 3);
+})->with([false, true]);
+
+test('legacy audit distinguishes confirmed rewards without changing ambiguous records or XP', function () {
+    $f = kuisCampuranFixture();
+    $this->freezeTime();
+    $service = app(KuisCampuranService::class);
+    foreach ([true, false] as $passed) {
+        $session = $service->generatePayload($f['day'], $f['user'], true);
+        $answers = collect($session['questions'])->map(fn ($q) => [
+            'raw_id' => $q['raw_id'], 'source_type' => $q['source_type'],
+            'answer' => $q['source_type'] === 'dokkai' ? DokkaiQuestion::findOrFail($q['raw_id'])->options[0]['option_text']
+                : Soal::findOrFail($q['raw_id'])->correct_answer,
+        ])->all();
+        $result = $service->submitAttempt($f['day'], $f['user'], [
+            'submission_token' => $session['session_token'], 'answers' => $passed ? $answers : [],
+        ]);
+        PengerjaanKuis::whereKey($result['attempt_id'])->update(['focus' => null]);
+    }
+    LogReward::where('source_type', 'mixed_day')->update(['source_type' => 'quiz', 'source_id' => $f['vocabQuiz']->id]);
+    $xp = $f['user']->fresh()->xp;
+    $this->artisan('quiz:audit-mixed-attempts')->expectsOutput('Campuran Hari terkonfirmasi: 1')
+        ->expectsOutput('Asal belum pasti: 1')->assertSuccessful();
+    expect(PengerjaanKuis::whereNull('focus')->count())->toBe(2)
+        ->and(PengerjaanKuis::regularQuiz()->count())->toBe(0)
+        ->and($f['user']->fresh()->xp)->toBe($xp);
+});
+
 test('mixed sessions preserve question identity order and expiry without extending TTL', function () {
     $f = kuisCampuranFixture();
     $service = app(KuisCampuranService::class);

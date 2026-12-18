@@ -19,14 +19,14 @@ class ContextualFeedbackService
         'question' => ['typo_kanji', 'wrong_answer_key', 'unclear_prompt', 'audio_issue', 'other'],
     ];
 
-    public function resolve(Pengguna $user, string $feature, int $contextId): array
+    public function resolve(Pengguna $user, string $feature, int $contextId, array $data = []): array
     {
         return match ($feature) {
             'quiz' => $this->quiz($user, $contextId),
             'exam' => $this->exam($user, $contextId),
             'lesson_day' => $this->lessonDay($user, $contextId),
             'live_class' => $this->liveClass($user, $contextId),
-            'question' => $this->question($user, $contextId),
+            'question' => $this->question($user, $contextId, $data),
             default => throw ValidationException::withMessages(['feature' => 'Fitur feedback tidak dikenal.']),
         };
     }
@@ -80,18 +80,17 @@ class ContextualFeedbackService
         return $this->resolvedOrFail($participant, 'live_session', $sessionId, 'class_session_completed');
     }
 
-    private function question(Pengguna $user, int $questionId): array
+    private function question(Pengguna $user, int $questionId, array $data): array
     {
-        if ($questionId <= 0) {
-            throw ValidationException::withMessages([
-                'context_id' => 'ID butir soal tidak valid.',
-            ]);
-        }
+        app(KuisCampuranService::class)->assertReportableQuestion(
+            $user, $data['session_token'], $data['source_type'], $questionId
+        );
+        $type = $data['source_type'] === 'dokkai' ? 'dokkai_question' : 'question';
 
         return [
-            'context_type' => 'question',
+            'context_type' => $type,
             'context_id' => $questionId,
-            'context_key' => 'question:'.$questionId,
+            'context_key' => $type.':'.$questionId,
             'trigger' => 'question_in_situ_report',
         ];
     }

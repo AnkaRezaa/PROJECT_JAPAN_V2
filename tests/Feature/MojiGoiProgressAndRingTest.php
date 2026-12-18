@@ -107,6 +107,33 @@ function makeMojiGoiFixture(): array
     return compact('level', 'program', 'module', 'day', 'set', 'kanjiCard', 'kotobaCard', 'quiz', 'user');
 }
 
+it('uses a passing focus score without requiring recognition and rechecks card-only completion in either order', function (string $focus, bool $cardsFirst) {
+    $f = makeMojiGoiFixture();
+    $kanji = $focus === 'kanji';
+    $question = $f['quiz']->questions()->create([
+        'type' => 'multiple_choice', 'content_type' => $focus,
+        'question_text' => 'Pilih jawaban', 'options' => ['A', 'B'], 'correct_answer' => 'A', 'order' => 1,
+    ]);
+    $this->actingAs($f['user']);
+    $review = fn () => $this->post(route('user.flashcards.review', $f[$kanji ? 'kotobaCard' : 'kanjiCard']), [
+        'skill' => 'recognition', 'action' => 'known', 'completed' => false,
+    ])->assertSessionHasNoErrors();
+    $submit = fn () => $this->postJson(route('user.attempts.store'), [
+        'quiz_id' => $f['quiz']->id, 'focus' => $focus, 'submission_token' => (string) Illuminate\Support\Str::uuid(),
+        'answers' => [['question_id' => $question->id, 'answer_text' => 'A']],
+    ])->assertOk()->assertJsonPath('passed', true);
+    $roadmap = fn () => $this->get(route('user.modul.program', $f['program']->slug))->assertOk()
+        ->viewData('page')['props']['weeks'][0]['days'][0];
+    $cardsFirst ? $review() : $submit();
+    expect($roadmap()['moji_goi']['moji_goi_done'])->toBeFalse();
+    $cardsFirst ? $submit() : $review();
+    $day = $roadmap();
+    expect($day['moji_goi'][$kanji ? 'kanji_known' : 'kotoba_known'])->toBe(0)
+        ->and($day['moji_goi']['kanji_done'])->toBeTrue()
+        ->and($day['moji_goi']['kotoba_done'])->toBeTrue()
+        ->and($day['status'])->toBe('done');
+})->with(['kanji', 'kosakata'])->with([false, true]);
+
 it('serves separated kanji and kotoba sessions with kotoba intro metadata', function () {
     $fixture = makeMojiGoiFixture();
 

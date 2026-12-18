@@ -60,11 +60,14 @@ class ProgresController extends Controller
                 ->first();
 
             if ($tokenAttempt) {
+                abort_if($tokenAttempt->focus !== $normalizedFocus, 409, 'Sesi kuis tidak sesuai.');
+
                 return $tokenAttempt;
             }
 
             if ($lockedQuiz->max_attempts !== null) {
                 $completedCount = PengerjaanKuis::query()
+                    ->regularQuiz()
                     ->where('user_id', $user->id)
                     ->where('quiz_id', $quiz->id)
                     ->when(
@@ -254,6 +257,7 @@ class ProgresController extends Controller
                     ->first();
 
                 if ($existingByToken && $existingByToken->status === 'completed') {
+                    abort_if($existingByToken->focus !== $normalizedFocus, 409, 'Sesi kuis tidak sesuai.');
                     $attemptAlreadyCompleted = true;
 
                     return $existingByToken;
@@ -270,6 +274,7 @@ class ProgresController extends Controller
                     ->firstOrFail();
 
                 if ($attempt->status === 'completed') {
+                    abort_if($attempt->focus !== $normalizedFocus, 409, 'Sesi kuis tidak sesuai.');
                     $attemptAlreadyCompleted = true;
 
                     return $attempt;
@@ -278,6 +283,7 @@ class ProgresController extends Controller
                 abort_unless($attempt->status === 'in_progress', 422, 'Sesi ujian sudah tidak aktif.');
             } elseif ($lockedQuiz->max_attempts !== null) {
                 $completedCount = PengerjaanKuis::query()
+                    ->regularQuiz()
                     ->where('user_id', $user->id)
                     ->where('quiz_id', $quiz->id)
                     ->when(

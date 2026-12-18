@@ -150,6 +150,7 @@ class ProgresRoadmapService
 
             if ((int) $requiredQuiz->id === (int) $checkpoint->id && $requiresBothMojiFocuses) {
                 $passingAttempts = PengerjaanKuis::query()
+                    ->regularQuiz()
                     ->where('user_id', $user->id)
                     ->where('quiz_id', $checkpoint->id)
                     ->where('status', 'completed')
@@ -168,6 +169,7 @@ class ProgresRoadmapService
             }
 
             return PengerjaanKuis::query()
+                ->regularQuiz()
                 ->where('user_id', $user->id)
                 ->where('quiz_id', $requiredQuiz->id)
                 ->where('status', 'completed')
@@ -197,8 +199,16 @@ class ProgresRoadmapService
             && $checkpointQuiz->status === 'published'
             && ($checkpointQuiz->questions()->exists() || $checkpointQuiz->dokkaiPassage()->whereHas('questions')->exists());
 
-        if (! $day || $hasPlayableCheckpoint) {
+        if (! $day || $this->hariSelesai($user, $day)) {
             return $this->incompleteResult();
+        }
+
+        if ($hasPlayableCheckpoint) {
+            $bestScore = $checkpointQuiz->attempts()->regularQuiz()
+                ->where('user_id', $user->id)->where('status', 'completed')->max('score');
+
+            return $bestScore === null ? $this->incompleteResult()
+                : $this->selesaikanDariKuis($user, $checkpointQuiz, (int) $bestScore);
         }
 
         $cardIds = Flashcard::query()

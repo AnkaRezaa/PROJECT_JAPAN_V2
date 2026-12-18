@@ -386,6 +386,7 @@ class BerandaController extends Controller
     private function lastCompletedQuizPayload(int $userId): ?array
     {
         $attempt = PengerjaanKuis::query()
+            ->regularQuiz()
             ->with([
                 'quiz' => fn ($query) => $query
                     ->withCount('questions')

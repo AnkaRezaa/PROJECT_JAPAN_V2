@@ -35,7 +35,7 @@ class ProsesRewardGamifikasi
             default => 'Penyelesaian Kuis',
         };
 
-        if ($event->xpEarned > 0) {
+        if ($event->xpEarned > 0 && ! $event->xpAlreadyAwarded) {
             $this->xpService->awardXP($event->user, $event->xpEarned, $sourceType, $event->quizId, $description);
         }
 

@@ -100,6 +100,7 @@ class ModulController extends Controller
                                 'grammarLesson:id,quiz_id,lesson_key,pattern,title',
                                 'dokkaiPassage:id,quiz_id,title,sub_title,jlpt_level,theme_category,estimated_reading_time,xp_reward',
                                 'attempts' => fn ($attemptQuery) => $attemptQuery
+                                    ->regularQuiz()
                                     ->where('user_id', $user->id)
                                     ->where('status', 'completed')
                                     ->select(['id', 'user_id', 'quiz_id', 'focus', 'score', 'status']),
@@ -227,11 +228,7 @@ class ModulController extends Controller
                 ->where('user_id', $user->id)
                 ->whereIn('quiz_id', $allQuizIdsInModul)
                 ->where('status', 'completed')
-                ->whereExists(function ($q) {
-                    $q->select(DB::raw(1))
-                        ->from('dokkai_attempt_answers')
-                        ->whereColumn('dokkai_attempt_answers.attempt_id', 'attempts.id');
-                })
+                ->dayMixed()
                 ->get(['id', 'quiz_id', 'score'])
                 ->groupBy('quiz_id');
 
@@ -383,18 +380,12 @@ class ModulController extends Controller
                 $kotobaQuizCount = $checkpointNonHandwriting->isNotEmpty()
                     ? \App\Services\PembelajaranPenggunaService::filterQuestionsByFocus($checkpointNonHandwriting, 'kosakata', true)->count()
                     : 0;
-                $kanjiBestScore = $checkpointAttempts->where('focus', 'kanji')->max('score');
-                $kotobaBestScore = $checkpointAttempts->where('focus', 'kosakata')->max('score');
+                $kanjiBestScore = $kanjiQuizCount ? $checkpointAttempts->whereIn('focus', [null, 'kanji'])->max('score') : null;
+                $kotobaBestScore = $kotobaQuizCount ? $checkpointAttempts->whereIn('focus', [null, 'kosakata'])->max('score') : null;
                 $kanjiQuizPassed = $kanjiBestScore !== null && (int) $kanjiBestScore >= $checkpointPassingScore;
                 $kotobaQuizPassed = $kotobaBestScore !== null && (int) $kotobaBestScore >= $checkpointPassingScore;
-                $kanjiCardsDone = $kanjiTotalCards === 0 || $kanjiKnownCount >= $kanjiTotalCards;
-                $kotobaCardsDone = $kotobaTotalCards === 0 || $kotobaKnownCount >= $kotobaTotalCards;
-                $kanjiDone = ($kanjiTotalCards > 0 || $kanjiQuizCount > 0)
-                    && $kanjiCardsDone
-                    && ($kanjiQuizCount === 0 || $kanjiQuizPassed);
-                $kotobaDone = ($kotobaTotalCards > 0 || $kotobaQuizCount > 0)
-                    && $kotobaCardsDone
-                    && ($kotobaQuizCount === 0 || $kotobaQuizPassed);
+                $kanjiDone = $kanjiQuizCount > 0 ? $kanjiQuizPassed : ($kanjiTotalCards > 0 && $kanjiKnownCount >= $kanjiTotalCards);
+                $kotobaDone = $kotobaQuizCount > 0 ? $kotobaQuizPassed : ($kotobaTotalCards > 0 && $kotobaKnownCount >= $kotobaTotalCards);
                 $dayUnlockedForMoji = $weekCanOpen && $previousDayDone && $isReady;
                 $mojiGoiDone = ($kanjiTotalCards > 0 || $kotobaTotalCards > 0 || $kanjiQuizCount > 0 || $kotobaQuizCount > 0)
                     ? ((($kanjiTotalCards === 0 && $kanjiQuizCount === 0) || $kanjiDone)
@@ -1020,6 +1011,7 @@ class ModulController extends Controller
         $bestScore = $quiz->relationLoaded('attempts')
             ? $quiz->attempts->max('score')
             : PengerjaanKuis::where('user_id', $userId)
+                ->regularQuiz()
                 ->where('quiz_id', $quiz->id)
                 ->where('status', 'completed')
                 ->max('score');
