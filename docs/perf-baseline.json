@@ -1,0 +1,330 @@
+{
+  "resources/js/app.jsx": {
+    "js": 124415,
+    "css": 51496
+  },
+  "resources/js/Pages/About.jsx": {
+    "js": 188964,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Analitik/Analitik.jsx": {
+    "js": 354820,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/BankSoalKonten/PusatBankSoalKonten.jsx": {
+    "js": 246924,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Beranda/Beranda.jsx": {
+    "js": 355484,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/DataUser/DataUser.jsx": {
+    "js": 245558,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/DataUser/DetailUser.jsx": {
+    "js": 352549,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Flashcard/BuilderFlashcard.jsx": {
+    "js": 249533,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Kosakata/Kosakata.jsx": {
+    "js": 283123,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Kuis/BuilderKuisKosakata.jsx": {
+    "js": 352290,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Level/ManajemenLevel.jsx": {
+    "js": 243187,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Mascots/Index.jsx": {
+    "js": 241327,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/ModulMateri/ManajemenKelas.jsx": {
+    "js": 262831,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/ModulMateri/ManajemenModulMateri.jsx": {
+    "js": 398106,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Presentasi/BuilderPresentasi.jsx": {
+    "js": 495948,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Presentasi/ModePresentasi.jsx": {
+    "js": 479863,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Profil/Profil.jsx": {
+    "js": 241328,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/RuangKelas/Show.jsx": {
+    "js": 249931,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Ujian/BankSoal/Index.jsx": {
+    "js": 245941,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Ujian/BankSoal/Show.jsx": {
+    "js": 248333,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Ujian/BuilderUjian.jsx": {
+    "js": 254280,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Ujian/Index.jsx": {
+    "js": 240772,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Ujian/Preview.jsx": {
+    "js": 238710,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Ujian/Results.jsx": {
+    "js": 242050,
+    "css": 51496
+  },
+  "resources/js/Pages/Admin/Ujian/Sessions.jsx": {
+    "js": 245368,
+    "css": 51496
+  },
+  "resources/js/Pages/Auth/ConfirmPassword.jsx": {
+    "js": 126272,
+    "css": 51496
+  },
+  "resources/js/Pages/Auth/Login.jsx": {
+    "js": 156348,
+    "css": 51496
+  },
+  "resources/js/Pages/Auth/PasswordResetOtp.jsx": {
+    "js": 155797,
+    "css": 51496
+  },
+  "resources/js/Pages/Auth/Register.jsx": {
+    "js": 156005,
+    "css": 51496
+  },
+  "resources/js/Pages/Auth/VerifyEmail.jsx": {
+    "js": 154933,
+    "css": 51496
+  },
+  "resources/js/Pages/Errors/Status.jsx": {
+    "js": 154653,
+    "css": 51496
+  },
+  "resources/js/Pages/Kelas/Ulasan.jsx": {
+    "js": 273460,
+    "css": 51496
+  },
+  "resources/js/Pages/LandingPage.jsx": {
+    "js": 247539,
+    "css": 51496
+  },
+  "resources/js/Pages/Legal/LegalPage.jsx": {
+    "js": 183612,
+    "css": 51496
+  },
+  "resources/js/Pages/Notifikasi/Index.jsx": {
+    "js": 240331,
+    "css": 51496
+  },
+  "resources/js/Pages/Pricing.jsx": {
+    "js": 243638,
+    "css": 51496
+  },
+  "resources/js/Pages/Public/Berita/Index.jsx": {
+    "js": 187174,
+    "css": 51496
+  },
+  "resources/js/Pages/Public/Beta/Confirmation.jsx": {
+    "js": 195389,
+    "css": 51496
+  },
+  "resources/js/Pages/Public/Beta/Register.jsx": {
+    "js": 195234,
+    "css": 51496
+  },
+  "resources/js/Pages/Public/Kelas/Show.jsx": {
+    "js": 191160,
+    "css": 51496
+  },
+  "resources/js/Pages/Public/ReleaseSoon.jsx": {
+    "js": 195254,
+    "css": 51496
+  },
+  "resources/js/Pages/Roadmap.jsx": {
+    "js": 195686,
+    "css": 51496
+  },
+  "resources/js/Pages/SuperAdmin/Aktivitas/Aktivitas.jsx": {
+    "js": 242735,
+    "css": 51496
+  },
+  "resources/js/Pages/SuperAdmin/Beranda/Beranda.jsx": {
+    "js": 360942,
+    "css": 51496
+  },
+  "resources/js/Pages/SuperAdmin/DataAdmin/DataAdmin.jsx": {
+    "js": 246097,
+    "css": 51496
+  },
+  "resources/js/Pages/SuperAdmin/DataUser/DataUser.jsx": {
+    "js": 241313,
+    "css": 51496
+  },
+  "resources/js/Pages/SuperAdmin/Gamifikasi/Gamifikasi.jsx": {
+    "js": 360046,
+    "css": 51496
+  },
+  "resources/js/Pages/SuperAdmin/Kloter/Kloter.jsx": {
+    "js": 361726,
+    "css": 51496
+  },
+  "resources/js/Pages/SuperAdmin/Konten/Konten.jsx": {
+    "js": 493657,
+    "css": 51496
+  },
+  "resources/js/Pages/SuperAdmin/Konten/Ulasan.jsx": {
+    "js": 241023,
+    "css": 51496
+  },
+  "resources/js/Pages/SuperAdmin/Pemasukan/Pemasukan.jsx": {
+    "js": 366686,
+    "css": 51496
+  },
+  "resources/js/Pages/SuperAdmin/Profil/Profil.jsx": {
+    "js": 241126,
+    "css": 51496
+  },
+  "resources/js/Pages/SuperAdmin/Sistem/Sistem.jsx": {
+    "js": 250204,
+    "css": 51496
+  },
+  "resources/js/Pages/SuperAdmin/Support/Index.jsx": {
+    "js": 261312,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Beranda/Beranda.jsx": {
+    "js": 253760,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Berita/DaftarBerita.jsx": {
+    "js": 238607,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Berita/DetailBerita.jsx": {
+    "js": 275481,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Beta/Waiting.jsx": {
+    "js": 194412,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Checkout/Checkout.jsx": {
+    "js": 220743,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Dokkai/Index.jsx": {
+    "js": 240680,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Dokkai/PreviewDemo.jsx": {
+    "js": 241647,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Kelas/KelasPage.jsx": {
+    "js": 241911,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Kosakata/KosakataPage.jsx": {
+    "js": 247045,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Kuis/DaftarKuis.jsx": {
+    "js": 243232,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Kuis/KuisCampuranRunner.jsx": {
+    "js": 225951,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Kuis/QuickKuis.jsx": {
+    "js": 239313,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Modul/DaftarModul.jsx": {
+    "js": 301307,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Peringkat/Leaderboard.jsx": {
+    "js": 245512,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Presentasi/PresentasiPage.jsx": {
+    "js": 469760,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Profil/Profil.jsx": {
+    "js": 251019,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Progress/Progress.jsx": {
+    "js": 243630,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Referral/Index.jsx": {
+    "js": 238156,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Review/Index.jsx": {
+    "js": 240793,
+    "css": 51496
+  },
+  "resources/js/Pages/User/RuangKelas/Index.jsx": {
+    "js": 261976,
+    "css": 51496
+  },
+  "resources/js/Pages/User/RuangKelas/Show.jsx": {
+    "js": 526106,
+    "css": 51496
+  },
+  "resources/js/Pages/User/RuangKelas/ShowUpgradeRequired.jsx": {
+    "js": 153574,
+    "css": 51496
+  },
+  "resources/js/Pages/User/RuangKelas/ShowWaitingMentor.jsx": {
+    "js": 175937,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Ujian/Portal/History.jsx": {
+    "js": 216009,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Ujian/Portal/Index.jsx": {
+    "js": 213039,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Ujian/Portal/Library.jsx": {
+    "js": 210593,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Ujian/Portal/Ranking.jsx": {
+    "js": 209897,
+    "css": 51496
+  },
+  "resources/js/Pages/User/Ujian/Portal/Show.jsx": {
+    "js": 226478,
+    "css": 51496
+  }
+}
