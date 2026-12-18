@@ -22,6 +22,9 @@ import PromoPopup from '@/Components/Marketing/PromoPopup';
 import FallEffect from '@/Components/theme/FallEffect';
 import SeoHead from '@/Components/SEO/SeoHead';
 import heroStaticImage from '@/../Images/Mount-Fuji-New.jpg';
+import fujiSmall from '@/../Images/fuji-960.webp';
+import fujiMedium from '@/../Images/fuji-1600.webp';
+import fujiLarge from '@/../Images/fuji-2400.webp';
 import { Link } from '@inertiajs/react';
 import NewsPreview from '@/Components/Features/News/NewsPreview';
 import CourseRatingSummary from '@/Components/Features/CourseReviews/CourseRatingSummary';
@@ -192,14 +195,24 @@ export default function LandingPage({ programs = [], seo = {}, activePopup = nul
             style={!reduceMotion ? { y: fujiParallaxY } : undefined}
             className="pointer-events-none absolute inset-0 -z-20 overflow-hidden"
           >
-            <motion.img
-              src={heroStaticImage}
-              alt="Pemandangan Gunung Fuji dan pagoda Jepang"
-              initial={reduceMotion ? false : { scale: 1.04 }}
-              animate={reduceMotion ? undefined : { scale: [1.04, 1.1, 1.04] }}
-              transition={reduceMotion ? undefined : { duration: 24, repeat: Infinity, ease: 'easeInOut' }}
-              className="h-full w-full object-cover object-[45%_center] sm:object-center"
-            />
+            <picture className="block h-full w-full">
+              <source
+                type="image/webp"
+                srcSet={`${fujiSmall} 960w, ${fujiMedium} 1600w, ${fujiLarge} 2400w`}
+                sizes="(max-width: 640px) 480px, 100vw"
+              />
+              <motion.img
+                src={heroStaticImage}
+                fetchPriority="high"
+                width={2716}
+                height={1810}
+                alt="Pemandangan Gunung Fuji dan pagoda Jepang"
+                initial={reduceMotion ? false : { scale: 1.04 }}
+                animate={reduceMotion ? undefined : { scale: [1.04, 1.1, 1.04] }}
+                transition={reduceMotion ? undefined : { duration: 24, repeat: Infinity, ease: 'easeInOut' }}
+                className="h-full w-full object-cover object-[45%_center] sm:object-center"
+              />
+            </picture>
           </motion.div>
 
           {/* Scrim atmosferik: teks kiri sangat tajam, Gunung Fuji & Pagoda kanan terbuka lebar */}
