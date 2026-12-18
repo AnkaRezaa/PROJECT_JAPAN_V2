@@ -187,7 +187,8 @@ it('resolves Grammar highlights on the situation without changing instruction pr
     expect($highlight['prompt'])->toBe('Pilih 学校.')->and($highlight['target'])->toBe('学校');
 });
 
-it('keeps quiz import limits and returns an actionable error for both request types', function () {
+it('shares a 30 per minute quiz import limit across preview and commit and recovers after expiry', function () {
+    $this->freezeTime();
     $fixture = grammarFixture();
     $quiz = $fixture['checkpoint'];
     $csv = fn () => UploadedFile::fake()->createWithContent('soal.csv', "type,question_text,correct_answer,options\nmultiple_choice,Arti kata?,api,api|air\n");
@@ -205,9 +206,22 @@ it('keeps quiz import limits and returns an actionable error for both request ty
         unlink($file);
     }
     $client->from($builder)->post($commit, ['import_file' => $csv()])->assertRedirect($builder)->assertSessionHas('success');
-    $client->post($preview, ['import_file' => $csv()], ['Accept' => 'application/json'])->assertTooManyRequests()->assertHeader('Retry-After')->assertJsonStructure(['errors' => ['import_file']]);
-    $client->from($builder)->withHeader('X-Inertia', 'true')->post($commit, ['import_file' => $csv()])
-        ->assertStatus(303)->assertRedirect($builder)->assertSessionHasErrors('import_file');
+
+    // Two previews and one import have already used three requests.
+    for ($request = 4; $request <= 30; $request++) {
+        $client->post($preview, ['import_file' => $csv()], ['Accept' => 'application/json'])
+            ->assertOk()->assertHeader('X-RateLimit-Remaining', (string) (30 - $request));
+    }
+
+    $message = 'Batas impor tercapai. Coba lagi dalam 1 menit.';
+    $client->post($preview, ['import_file' => $csv()], ['Accept' => 'application/json'])
+        ->assertTooManyRequests()->assertHeader('Retry-After', '60')->assertJsonPath('errors.import_file.0', $message);
+    $client->from($builder)->post($commit, ['import_file' => $csv()], ['X-Inertia' => 'true'])
+        ->assertStatus(303)->assertRedirect($builder)->assertSessionHasErrors(['import_file' => $message]);
+
+    $this->travel(61)->seconds();
+    $client->post($preview, ['import_file' => $csv()], ['Accept' => 'application/json'])
+        ->assertOk()->assertHeader('X-RateLimit-Remaining', '29');
 });
 
 it('reports flashcard rows added, updated and skipped', function () {
