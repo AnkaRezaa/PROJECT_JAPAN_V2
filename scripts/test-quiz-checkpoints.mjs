@@ -26,6 +26,7 @@ import Grammar from '@/Components/Features/GrammarQuiz/GrammarQuizRunner';
 import Mixed from '@/Pages/User/Kuis/KuisCampuranRunner';
 import '/resources/css/app.css';
 const scenario = new URLSearchParams(location.search).get('scenario') || 'dokkai';
+if (scenario === 'mixed' && innerWidth !== 360) localStorage.setItem('tokuup:tour:v2:user:4242:mixed_quiz', 'done');
 window.route = (name) => '/fixture/' + name;
 window.__quiz = { requests: [], mode: 'fail', closed: 0, writes: 0 };
 const originalSetItem = Storage.prototype.setItem;
@@ -48,7 +49,12 @@ axios.post = async (url, data) => {
     window.__quiz.requests.push({ url, data });
     if (url.endsWith('/start')) return { data: { attempt_id: 1, submission_token: 'grammar-session' } };
     if (url.endsWith('/answers/first')) return { data: { correct: true, recorded: true, explanation: scenario === 'grammar-mobile' ? 'Long feedback for layout. '.repeat(90) : undefined } };
+    if (url === '/fixture/contextual-feedback.store') {
+        if (window.__quiz.mode === 'fail') throw { response: { status: 429 } };
+        return { data: { feedback: { id: 55 }, idempotent: window.__quiz.mode === 'duplicate' } };
+    }
     if (url === '/mixed-submit') {
+        if (window.__quiz.mode === 'server-error') throw { response: { status: 500, data: { message: 'SQLSTATE' } } };
         if (window.__quiz.mode === 'expired') throw { response: { status: 409, data: { message: 'Sesi kuis kedaluwarsa.' } } };
         return { data: { score: 50, total_questions: 2, correct_count: 1, xp_earned: 0, passed: false, breakdown: {} } };
     }
@@ -84,10 +90,11 @@ window.__quizReady = true;
 const server = await createServer({
     configFile: false,
     root,
-    cacheDir: path.join(profile, 'vite-cache'),
+    cacheDir: path.join(root, 'node_modules', '.cache', 'tokuup-quiz-checkpoints'),
     optimizeDeps: {
         entries: [],
         include: ['react', 'react-dom', 'react-dom/client', '@headlessui/react', '@inertiajs/react', 'axios', 'framer-motion', 'tiny-segmenter',
+            '@mui/icons-material/Check', '@mui/icons-material/ChevronLeft', '@mui/icons-material/Explore',
             ...['AccessTime', 'ArrowBack', 'ArrowForward', 'AutoAwesome', 'AutoStories', 'BackspaceOutlined', 'Bookmark', 'BookmarkAdd', 'BookmarkBorder', 'Cancel', 'CheckCircle', 'ChevronRight', 'Close', 'EmojiEvents', 'ErrorOutlineOutlined', 'ExpandLess', 'ExpandMore', 'FindInPage', 'FlagOutlined', 'FlashOn', 'InfoOutlined', 'LightbulbOutlined', 'MenuBook', 'Pause', 'PlayArrow', 'Quiz', 'RecordVoiceOver', 'Refresh', 'Replay', 'Restore', 'School', 'Search', 'Star', 'StarBorder', 'TimerOutlined', 'Translate', 'VolumeOff', 'VolumeUp', 'WarningAmber'].map(icon => '@mui/icons-material/' + icon)],
     },
     resolve: { alias: { '@': path.join(root, 'resources/js') } },
@@ -148,7 +155,16 @@ async function clickSelector(selector) {
 }
 async function clickElement(expression) {
     await waitFor('Boolean(' + expression + ')');
-    const point = await evaluate(`(() => { const button=${expression}; button.scrollIntoView({block:'center',behavior:'instant'}); const box=button.getBoundingClientRect(); return {x:box.x+box.width/2,y:box.y+box.height/2}; })()`);
+    await evaluate(`(${expression}).scrollIntoView({block:'center',behavior:'instant'})`);
+    await delay(90);
+    const point = await evaluate(`(() => {
+        const button=${expression};
+        const box=button.getBoundingClientRect();
+        const x=box.x+box.width/2, y=box.y+box.height/2;
+        const hit=document.elementFromPoint(x,y);
+        if (!button.contains(hit)) throw new Error('Click blocked at '+x+','+y+' by '+hit?.outerHTML.slice(0,160));
+        return {x,y};
+    })()`);
     await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point});
     await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point});
     await delay(120);
@@ -213,7 +229,7 @@ try {
     await waitFor('document.body?.innerText.includes("Fixture home")');
 
     let saved;
-    if (!process.argv.includes('--mobile-only')) {
+    if (!process.argv.includes('--mixed-only') && !process.argv.includes('--mobile-only')) {
     if (!process.argv.includes('--exit-only')) {
     await open('dokkai', {clear:true});
     await click('Lanjut ke Soal Kuis');
@@ -248,7 +264,7 @@ try {
     await screenshot('dokkai-submit-error-dark-mobile');
     await evaluate('window.__quiz.mode="success"');
     await click('Coba Kirim Ulang');
-    await waitFor('document.body.innerText.includes("Lihat Pembahasan & Eviden")');
+    await waitFor('document.body.textContent.includes("Lihat Pembahasan & Eviden")');
     assert.equal(await checkpoint(dokkaiKey),null);
     assert.equal(await evaluate('window.__quiz.requests[0].data.submission_token'),saved.submission_token);
     results.push('Dokkai: failed/null submit, stable retry token, resume position, paused timer, no per-second writes, confirmed cleanup');
@@ -267,7 +283,7 @@ try {
     await click('Berikutnya');
     await click('Kumpulkan Jawaban');
     await click('Ya, Kumpulkan');
-    await waitFor('document.body.innerText.includes("Lihat Pembahasan & Eviden")');
+    await waitFor('document.body.textContent.includes("Lihat Pembahasan & Eviden")');
     assert.equal(await evaluate('window.__quiz.requests.length'),0);
     assert.equal(await checkpoint(dokkaiKey),null);
     results.push('Admin preview: local result only, no submission and no persistent checkpoint');
@@ -308,8 +324,58 @@ try {
     await screenshot('grammar-resumed-draft-dark-mobile');
     results.push('Grammar: first-question choice draft and sentence-builder order restored without grading or XP requests');
 
+    }
+    }
+    if (!process.argv.includes('--mobile-only') && !process.argv.includes('--exit-only')) {
+    for (const [width, height] of [[360,800], [390,844], [768,1024], [1366,768]]) {
+        await open('mixed',{clear:true, mobile:width < 800, width, height});
+        await clickSelector('button[aria-label="Lapor"]');
+        await delay(550);
+        assert.equal(await evaluate('document.querySelectorAll("[aria-labelledby=guided-tour-title]").length'), 0);
+        await screenshot('report-open-'+width);
+        await click('Kirim Laporan');
+        assert.match(await evaluate('document.body.innerText'), /Pilih kendala/);
+        assert.equal(await evaluate('window.__quiz.requests.length'), 0);
+        assert.equal(await evaluate('document.querySelectorAll("[aria-label*=bintang]").length'), 0);
+        await click('Soal ambigu');
+        await screenshot('report-selected-'+width);
+        assert.equal(await evaluate('document.querySelector("[role=dialog] button[aria-pressed=true]")?.textContent'), 'Soal ambigu');
+        await clickSelector('textarea');
+        await send('Input.insertText', {text: 'Soal'});
+        await send('Input.insertText', {text: ' ambigu'});
+        assert.equal(await evaluate('document.activeElement.value'), 'Soal ambigu');
+        await click('Kirim Laporan');
+        assert.match(await evaluate('document.body.innerText'), /Terlalu banyak percobaan/);
+        await screenshot('report-'+width);
+        await evaluate("window.__quiz.mode='duplicate'");
+        await click('Kirim Laporan');
+        await waitFor('document.body.innerText.includes("Soal ini sudah kamu laporkan")');
+        const report = await evaluate('window.__quiz.requests.at(-1).data');
+        assert.equal(report.session_token, 'mixed-token');
+        assert.equal(report.source_type, 'kosakata');
+        assert.equal(report.context_id, 11);
+        assert.equal(report.rating, undefined);
+        await waitFor('!document.querySelector("[role=dialog]")');
+        await click('1Mixed A');
+        await click('Selanjutnya →');
+        await delay(400);
+        await click('1Mixed A');
+        await evaluate("window.__quiz.mode='server-error'");
+        await click('Selesai & Kirim');
+        await waitFor('document.body.textContent.includes("Nilai belum tersimpan")');
+        assert.equal(await evaluate('document.body.innerText.includes("SQLSTATE")'), false);
+        assert.equal((await checkpoint(mixedKey)).currentIndex, 1);
+        await evaluate("window.__quiz.mode='success'");
+        await click('Coba Lagi');
+        await waitFor('document.body.textContent.includes("Latihan Selesai")');
+        assert.equal(await checkpoint(mixedKey), null);
+        const retries = await evaluate('window.__quiz.requests.filter(r => r.url === "/mixed-submit")');
+        assert.equal(retries.length, 2);
+        assert.deepEqual(retries[0].data, retries[1].data);
+    }
+    results.push('Mixed: issue reports and idempotent retries at 360, 390, 768 and 1366 px');
     await open('mixed',{clear:true});
-    await click('AMixed A');
+    await click('1Mixed A');
     await click('Selanjutnya →');
     saved = await checkpoint(mixedKey);
     assert.equal(saved.currentIndex,1);
@@ -326,9 +392,8 @@ try {
     assert.equal(await evaluate('document.body.innerText.includes("Question 2")'),false);
     results.push('Mixed: mismatched session never applies old answers to new questions');
     }
-    }
 
-    if (!process.argv.includes('--exit-only')) {
+    if (!process.argv.includes('--mixed-only') && !process.argv.includes('--exit-only')) {
     await open('grammar-mobile', {clear:true,mobile:true,width:320,height:568});
     await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
     await click('Mulai Lesson');

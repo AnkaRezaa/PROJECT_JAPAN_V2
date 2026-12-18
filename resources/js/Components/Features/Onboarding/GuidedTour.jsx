@@ -576,6 +576,7 @@ export default function GuidedTour({ role: propRole = null, userId: propUserId =
             const seenPage = window.localStorage.getItem(pageStorageKey(role, userId, resolvedPageKey));
             if (!dismissedAll && !seenPage) {
                 const timer = window.setTimeout(() => {
+                    if (resolvedPageKey === 'mixed_quiz' && document.querySelector('[role="dialog"][aria-modal="true"]')) return;
                     setActiveSteps(resolveActiveSteps());
                     setStepIndex(0);
                     setOpen(true);

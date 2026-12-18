@@ -16,7 +16,7 @@ export default function FeedbackRatingStars({
 }) {
     return (
         <div className={`space-y-3 ${className}`}>
-            <div className="flex items-center gap-1.5" role="group" aria-label="Rating 1 sampai 5 bintang">
+            {onRatingChange && <div className="flex items-center gap-1.5" role="group" aria-label="Rating 1 sampai 5 bintang">
                 {[1, 2, 3, 4, 5].map((star) => {
                     const isFilled = rating >= star;
                     return (
@@ -37,7 +37,7 @@ export default function FeedbackRatingStars({
                         </button>
                     );
                 })}
-            </div>
+            </div>}
 
             {reasons.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 pt-1" role="group" aria-label="Pilihan alasan">
@@ -65,6 +65,7 @@ export default function FeedbackRatingStars({
 
             {typeof onMessageChange === 'function' && (
                 <textarea
+                    aria-label="Keterangan tambahan"
                     value={message || ''}
                     onChange={(e) => onMessageChange(e.target.value)}
                     disabled={disabled}

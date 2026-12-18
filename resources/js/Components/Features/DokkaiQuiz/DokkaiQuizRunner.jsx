@@ -26,11 +26,13 @@ const STEPS = [
     { key: 'review', label: '4. Pembahasan & Eviden', icon: FindInPageIcon },
 ];
 
+const EMPTY_ITEMS = [];
+
 export default function DokkaiQuizRunner({
     quiz,
-    paragraphs = [],
-    vocabularies = [],
-    questions = [],
+    paragraphs = EMPTY_ITEMS,
+    vocabularies = EMPTY_ITEMS,
+    questions = EMPTY_ITEMS,
     initialAttempt = null,
     onClose,
     onSubmitAttempt,

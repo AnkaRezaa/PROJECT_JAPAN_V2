@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { quizRequestError } from '@/Utils/quizRequestError';
 import axios from 'axios';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -94,6 +95,7 @@ function DonutScoreGauge({ score = 0, correctCount = 0, totalQuestions = 10 }) {
 }
 
 export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUrl, isWeakspot = false, isDashboard = false }) {
+    const surveysEnabled = usePage().props.featureFlags?.contextualFeedback;
     const questions = useMemo(() => quiz?.questions || [], [quiz]);
     const totalQuestions = questions.length || 10;
 
@@ -145,7 +147,7 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
             clearCheckpoint();
             router.get(data.redirect_url, {}, { preserveState: false });
         } catch (error) {
-            setSubmitError(error.response?.data?.message || 'Sesi baru gagal dibuat. Coba lagi.');
+            setSubmitError(quizRequestError(error, 'Sesi baru gagal dibuat. Coba lagi.'));
         } finally {
             setIsSubmitting(false);
         }
@@ -333,14 +335,15 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
                 answers: formattedAnswers,
             });
 
+            if (!Number.isFinite(response.data?.score)) {
+                setSubmitError('Nilai belum tersimpan. Coba kirim lagi.');
+                return;
+            }
             clearCheckpoint();
             setResultData(response.data);
         } catch (err) {
             if (err?.response?.status === 409) setSessionExpired(true);
-            console.error('Submit error:', err);
-            setSubmitError(
-                err?.response?.data?.message || 'Gagal mengirim jawaban. Periksa koneksi internet Anda.'
-            );
+            setSubmitError(quizRequestError(err, 'Nilai belum tersimpan. Coba kirim lagi.'));
         } finally {
             setIsSubmitting(false);
         }
@@ -535,13 +538,13 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
                             </div>
                         </div>
 
-                        <UniversalFeedbackWidget
+                        {surveysEnabled && <UniversalFeedbackWidget
                             variant="inline"
                             mode="experience"
                             contextType="quiz"
                             contextId={resultData?.attempt_id || quiz?.id}
                             collapsibleLabel="Ada masukan untuk materi kuis ini?"
-                        />
+                        />}
 
                         {/* Action Buttons */}
                         <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -583,6 +586,9 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
                             </div>
                             <div className="flex items-center gap-2">
                                 <UniversalFeedbackWidget
+                                    key={currentQuestion.id}
+                                    questionSource={currentQuestion.source_type}
+                                    sessionToken={quiz.session_token}
                                     variant="trigger_button"
                                     mode="issue"
                                     contextType="question"

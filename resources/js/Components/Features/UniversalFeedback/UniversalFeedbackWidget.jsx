@@ -27,11 +27,15 @@ const DEFAULT_REASONS = {
     ],
 };
 
+import { quizRequestError } from '@/Utils/quizRequestError';
+
 export default function UniversalFeedbackWidget({
     variant = 'inline',
     mode = 'pedagogic',
     contextType = 'quiz',
     contextId = null,
+    questionSource,
+    sessionToken,
     title,
     subtitle,
     collapsibleLabel = null,
@@ -77,6 +81,11 @@ export default function UniversalFeedbackWidget({
     };
 
     const submitFeedback = async () => {
+        if (isSubmitting) return;
+        if (mode === 'issue' && !reason && !message.trim()) {
+            setStatusMessage({ type: 'error', text: 'Pilih kendala atau tulis keterangan.' });
+            return;
+        }
         if (!rating && mode !== 'issue') {
             setStatusMessage({ type: 'error', text: 'Pilih penilaian terlebih dahulu.' });
             return;
@@ -94,29 +103,34 @@ export default function UniversalFeedbackWidget({
                 setStatusMessage({ type: 'success', text: 'Feedback intensitas tersimpan.' });
                 if (typeof onSubmitted === 'function') onSubmitted(response.data);
             } else if (typeof window !== 'undefined' && window.route) {
-                const targetFeature = contextType === 'question' ? 'question' : contextType;
                 const payload = {
-                    feature: targetFeature,
+                    feature: contextType,
                     context_id: Number(contextId),
                     response_type: 'submitted',
-                    rating: typeof rating === 'number' && rating > 0 ? rating : 5,
+                    ...(mode === 'issue' ? { source_type: questionSource, session_token: sessionToken } : { rating }),
                     reason: reason || null,
                     message: message.trim() || null,
                     page_url: `${window.location.pathname}${window.location.search}`,
                 };
                 const response = await window.axios.post(window.route('contextual-feedback.store'), payload);
-                setStatusMessage({ type: 'success', text: 'Terima kasih, laporanmu sudah kami terima.' });
+                if (!response.data?.feedback?.id) {
+                    setStatusMessage({ type: 'error', text: 'Pengiriman belum terkonfirmasi. Coba lagi.' });
+                    return;
+                }
+                setStatusMessage({ type: 'success', text: response.data.idempotent && mode === 'issue'
+                    ? 'Soal ini sudah kamu laporkan.' : 'Terima kasih, laporanmu sudah kami terima.' });
                 if (typeof onSubmitted === 'function') onSubmitted(response.data);
-            } else if (typeof onSubmitted === 'function') {
-                onSubmitted({ rating, reason, message });
-                setStatusMessage({ type: 'success', text: 'Tersimpan.' });
+            } else {
+                setStatusMessage({ type: 'error', text: 'Layanan belum tersedia. Muat ulang halaman.' });
+                return;
             }
 
             if (variant === 'trigger_button') {
                 setTimeout(() => setIsModalOpen(false), 900);
             }
         } catch (error) {
-            const errText = error.response?.data?.message || 'Gagal menyimpan feedback. Silakan coba lagi.';
+            const errText = quizRequestError(error, mode === 'issue'
+                ? 'Laporan belum terkirim. Coba lagi.' : 'Masukan belum tersimpan. Coba lagi.');
             setStatusMessage({ type: 'error', text: errText });
         } finally {
             setIsSubmitting(false);
@@ -145,7 +159,7 @@ export default function UniversalFeedbackWidget({
                     <div className="space-y-4">
                         <FeedbackRatingStars
                             rating={typeof rating === 'number' ? rating : 0}
-                            onRatingChange={handleRatingSelect}
+                            onRatingChange={mode === 'issue' ? undefined : handleRatingSelect}
                             reason={reason}
                             onReasonChange={setReason}
                             reasons={activeReasons}
@@ -156,7 +170,7 @@ export default function UniversalFeedbackWidget({
                         />
 
                         {statusMessage.text && (
-                            <p className={`text-xs font-bold ${statusMessage.type === 'error' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                            <p role="status" className={`text-xs font-bold ${statusMessage.type === 'error' ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                                 {statusMessage.text}
                             </p>
                         )}

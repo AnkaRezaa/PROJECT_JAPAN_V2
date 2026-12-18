@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import CloseIcon from '@mui/icons-material/Close';
 
 export default function FeedbackModalDialog({
@@ -12,6 +13,11 @@ export default function FeedbackModalDialog({
     const dialogRef = useRef(null);
     const closeBtnRef = useRef(null);
 
+    const closeRef = useRef(onClose);
+    useEffect(() => {
+        closeRef.current = onClose;
+    }, [onClose]);
+
     useEffect(() => {
         if (!isOpen) return;
 
@@ -21,7 +27,7 @@ export default function FeedbackModalDialog({
         const handleKeyDown = (event) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
-                onClose();
+                closeRef.current();
                 return;
             }
 
@@ -46,11 +52,11 @@ export default function FeedbackModalDialog({
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, onClose]);
+    }, [isOpen]);
 
     if (!isOpen) return null;
 
-    return (
+    return createPortal(
         <div
             className="fixed inset-0 z-[120] flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-xs sm:items-center sm:p-4 animate-in fade-in duration-200"
             role="presentation"
@@ -61,7 +67,7 @@ export default function FeedbackModalDialog({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="feedback-dialog-title"
-                className={`w-full rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:max-w-lg sm:rounded-3xl sm:p-6 animate-in slide-in-from-bottom-4 duration-200 ${className}`}
+                className={`max-h-[95dvh] w-full overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:max-w-lg sm:rounded-3xl sm:p-6 animate-in slide-in-from-bottom-4 duration-200 ${className}`}
             >
                 <div className="flex items-start justify-between gap-3 mb-4">
                     <div className="min-w-0">
@@ -87,6 +93,7 @@ export default function FeedbackModalDialog({
 
                 {children}
             </section>
-        </div>
+        </div>,
+        document.body,
     );
 }

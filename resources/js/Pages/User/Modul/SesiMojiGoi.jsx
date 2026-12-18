@@ -1,3 +1,4 @@
+import { quizRequestError } from '@/Utils/quizRequestError';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -155,6 +156,7 @@ export default function SesiMojiGoi({
     const [stats, setStats] = useState({ totalAnswered: 0, correctAnswered: 0, roundsCompleted: 0 });
     const [attemptResult, setAttemptResult] = useState(null);
     const [attemptSubmitting, setAttemptSubmitting] = useState(false);
+    const [reviewError, setReviewError] = useState('');
     const [attemptError, setAttemptError] = useState('');
 
     const [learningFeedback, setLearningFeedback] = useState(initialLearningFeedback);
@@ -226,6 +228,7 @@ export default function SesiMojiGoi({
     const persistCheckpointState = (overrides = {}) => {
         if (preview || !(day?.id || quiz?.id) || (cards.length === 0 && unmatched_questions.length === 0)) return;
         saveCheckpoint({
+            submissionToken: submissionTokenRef.current,
             showIntro,
             phase,
             cardIndex,
@@ -250,6 +253,7 @@ export default function SesiMojiGoi({
             dismissResume();
             return;
         }
+        if (cp.submissionToken) submissionTokenRef.current = cp.submissionToken;
         if (typeof cp.showIntro === 'boolean') setShowIntro(cp.showIntro);
         if (cp.phase && cp.phase !== 'completed') setPhase(cp.phase);
         if (Number.isInteger(cp.cardIndex)) setCardIndex(Math.min(cp.cardIndex, Math.max(0, cards.length - 1)));
@@ -294,12 +298,12 @@ export default function SesiMojiGoi({
     const resolveInitialWritingPhase = () => (handwritingMode === 'blank_only' ? 'blank' : 'guided');
 
     const submitQuizAttemptAndFinish = async (completedRoundsCount, { timeout = false } = {}) => {
-        if (submittedRef.current && !timeout) return;
+        if (submittedRef.current) return;
         submittedRef.current = true;
         setStats((prev) => ({ ...prev, roundsCompleted: completedRoundsCount }));
         playSoundEffect('complete');
         setPhase('completed');
-        clearCheckpoint();
+        if (preview) clearCheckpoint();
 
         if (preview) {
             const firstTryEntries = Array.from(firstTryResultsRef.current.values());
@@ -319,9 +323,11 @@ export default function SesiMojiGoi({
         }
 
         // Synthetic-only or no DB quiz: finalize flashcard completion & award flashcard XP
-        if (!hasDbQuiz || finalDbAnswersRef.current.size === 0) {
+        if (!hasDbQuiz) {
             const lastKnownCard = cards.find((c) => knownIds.has(c.id)) || cards[cards.length - 1];
             if (lastKnownCard && knownIds.size >= totalUnique) {
+                setAttemptSubmitting(true);
+                setAttemptError('');
                 router.post(
                     route('user.flashcards.review', lastKnownCard.id),
                     {
@@ -330,10 +336,22 @@ export default function SesiMojiGoi({
                         completed: true,
                         focus: effectiveQuizFocus,
                     },
-                    { preserveScroll: true, preserveState: true },
+                    {
+                        preserveScroll: true, preserveState: true,
+                        onSuccess: () => {
+                            clearCheckpoint();
+                            pushAnalyticsEvent('quiz_completed', { quiz_type: effectiveQuizFocus, passed: true });
+                        },
+                        onError: () => {
+                            submittedRef.current = false;
+                            setAttemptError('Progres kartu belum tersimpan. Coba lagi.');
+                        },
+                        onFinish: () => setAttemptSubmitting(false),
+                    },
                 );
+            } else {
+                clearCheckpoint();
             }
-            pushAnalyticsEvent('quiz_completed', { quiz_type: effectiveQuizFocus, passed: true });
             return;
         }
 
@@ -358,7 +376,13 @@ export default function SesiMojiGoi({
                 interleaved_mastery: !timeout,
                 finished_by_timeout: timeout,
             });
-            setAttemptResult(response.data || null);
+            if (!response.data?.attempt_id) {
+                submittedRef.current = false;
+                setAttemptError('Nilai belum tersimpan. Coba kirim lagi.');
+                return;
+            }
+            clearCheckpoint();
+            setAttemptResult(response.data);
             pushAnalyticsEvent('quiz_completed', {
                 quiz_type: effectiveQuizFocus || 'standalone',
                 passed: Boolean(response.data?.passed),
@@ -370,7 +394,7 @@ export default function SesiMojiGoi({
             }
         } catch (err) {
             submittedRef.current = false;
-            setAttemptError(err.response?.data?.message || 'Skor kuis belum tersimpan. Kamu dapat mencoba menyimpan ulang.');
+            setAttemptError(quizRequestError(err, 'Nilai belum tersimpan. Coba kirim lagi.'));
         } finally {
             setAttemptSubmitting(false);
         }
@@ -497,8 +521,13 @@ export default function SesiMojiGoi({
     };
 
     const persistCardReview = (card, finalAction, nextKnownSet, onDone) => {
-        if (preview) {
+        const saved = () => {
+            setKnownIds(nextKnownSet);
             onDone?.();
+        };
+        setReviewError('');
+        if (preview) {
+            saved();
             return;
         }
 
@@ -519,10 +548,9 @@ export default function SesiMojiGoi({
             {
                 preserveScroll: true,
                 preserveState: true,
-                onFinish: () => {
-                    setSubmitting(false);
-                    onDone?.();
-                },
+                onSuccess: saved,
+                onError: () => setReviewError('Progres kartu belum tersimpan. Coba lagi.'),
+                onFinish: () => setSubmitting(false),
             },
         );
     };
@@ -566,8 +594,6 @@ export default function SesiMojiGoi({
         } else {
             nextKnown.delete(activeCard.id);
         }
-        setKnownIds(nextKnown);
-
         persistCardReview(activeCard, action, nextKnown, () => {
             launchCardQuestionsOrAdvance(activeCard, nextKnown);
         });
@@ -637,12 +663,10 @@ export default function SesiMojiGoi({
         } else {
             nextKnown.delete(handwritingPractice.flashcard_id);
         }
-        setKnownIds(nextKnown);
-
         const targetCard = handwritingPractice.card;
         recordWritingSkillReview(handwritingPractice.flashcard_id, !nextHasSkipped, () => {
-            setHandwritingPractice(null);
             persistCardReview(targetCard, finalAction, nextKnown, () => {
+                setHandwritingPractice(null);
                 launchCardQuestionsOrAdvance(targetCard, nextKnown);
             });
         });
@@ -807,7 +831,8 @@ export default function SesiMojiGoi({
 
     if (phase === 'completed') {
         const unmasteredCards = cards.filter((card) => !knownIds.has(card.id));
-        const hasUnmastered = unmasteredCards.length > 0 && !hasAnyQuizQuestions;
+        const hasUnmastered = unmasteredCards.length > 0 && !hasDbQuiz;
+        const pendingResult = attemptSubmitting || Boolean(attemptError);
         const firstTryEntries = Array.from(firstTryResultsRef.current.values());
         const fallbackAcc = stats.totalAnswered > 0 ? Math.round((stats.correctAnswered / stats.totalAnswered) * 100) : 100;
         const firstTryAccuracy = attemptResult?.accuracy ?? (firstTryEntries.length > 0
@@ -815,9 +840,9 @@ export default function SesiMojiGoi({
             : fallbackAcc);
         const finalScore = Number(attemptResult?.score ?? (hasDbQuiz ? Math.max(Number(quiz?.passing_score || 70), firstTryAccuracy) : 100));
         const xpEarned = Number(attemptResult?.xp_earned ?? 0);
-        const isSuccess = typeof attemptResult?.passed === 'boolean'
+        const isSuccess = !pendingResult && (typeof attemptResult?.passed === 'boolean'
             ? attemptResult.passed
-            : (!finishedByTimeout && !hasUnmastered);
+            : (!finishedByTimeout && !hasUnmastered));
 
         return (
             <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[#f7f9f8] px-4 py-8 font-sans dark:bg-gray-950">
@@ -827,9 +852,9 @@ export default function SesiMojiGoi({
                 <div className="relative z-10 w-full max-w-xl space-y-4">
                     <RewardSummary
                         status={isSuccess ? 'success' : 'review'}
-                        title={finishedByTimeout ? 'Waktu Habis!' : (preview ? `Pratinjau ${isKanjiSession ? 'Kanji' : 'Kotoba'} Selesai!` : (hasUnmastered ? `Sesi ${isKanjiSession ? 'Kanji' : 'Kotoba'} Belum Tuntas` : `Sesi ${isKanjiSession ? '漢字 Kanji' : '言葉 Kotoba'} Selesai!`))}
+                        title={pendingResult ? (attemptSubmitting ? 'Menyimpan hasil...' : 'Hasil belum tersimpan') : finishedByTimeout ? 'Waktu Habis!' : (preview ? `Pratinjau ${isKanjiSession ? 'Kanji' : 'Kotoba'} Selesai!` : (hasUnmastered ? `Sesi ${isKanjiSession ? 'Kanji' : 'Kotoba'} Belum Tuntas` : `Sesi ${isKanjiSession ? '漢字 Kanji' : '言葉 Kotoba'} Selesai!`))}
                         message={
-                            finishedByTimeout
+                            pendingResult ? '' : finishedByTimeout
                                 ? 'Waktu pengerjaan telah habis.'
                                 : totalUnique === 0
                                     ? `Belum ada kartu ${isKanjiSession ? 'Kanji' : 'Kotoba'} pada hari ini.`
@@ -840,7 +865,7 @@ export default function SesiMojiGoi({
                                             : `Kamu sudah menuntaskan seluruh ${totalUnique} kartu ${isKanjiSession ? 'Kanji' : 'Kotoba'} Hari ${day?.day_number}.`
                         }
                         stats={hasAnyQuizQuestions ? [
-                            { label: 'Skor', value: attemptSubmitting ? '...' : `${finalScore}%` },
+                            { label: 'Skor', value: pendingResult ? '...' : `${finalScore}%` },
                             { label: 'Akurasi', value: `${firstTryAccuracy}%` },
                             { label: 'Putaran', value: `${stats.roundsCompleted || totalMainRounds}` },
                             ...(!preview && xpEarned > 0 ? [{ label: 'Bonus XP', value: `+${xpEarned}` }] : []),
@@ -959,7 +984,7 @@ export default function SesiMojiGoi({
                     preview={preview}
                     onExit={confirmExit}
                     disabled={submitting}
-                    errorMessage={handwritingReviewError}
+                    errorMessage={handwritingReviewError || reviewError}
                     onChange={trackHandwritingMistake}
                     onJumpToBlank={() => setHandwritingPractice((prev) => (prev ? { ...prev, phase: 'blank' } : prev))}
                     onSkip={() => finishHandwritingStep({ outcome: 'skipped' })}
@@ -1017,6 +1042,7 @@ export default function SesiMojiGoi({
     return (
         <div className="flex min-h-[100dvh] flex-col items-center bg-[#f7f9f8] px-4 pb-8 pt-4 font-sans dark:bg-gray-950">
             {!preview && <Head title={day?.day_number ? `${sessionTitle} — Hari ${day.day_number}` : sessionTitle} />}
+            <QuizErrorMessage>{reviewError}</QuizErrorMessage>
             <header className="mb-5 flex w-full max-w-4xl items-center gap-3" data-tour="quiz-header">
                 <button
                     type="button"

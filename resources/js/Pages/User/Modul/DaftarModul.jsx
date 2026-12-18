@@ -562,10 +562,9 @@ function dayCompletionPercent(day) {
     if (day.status === 'done') return 100;
     if (day.status !== 'active') return 0;
 
-    if (day.moji_goi && (day.moji_goi.kanji_count > 0 || day.moji_goi.kotoba_count > 0)) {
-        const steps = [];
-        if (day.moji_goi.kanji_count > 0) steps.push(Boolean(day.moji_goi.kanji_done));
-        if (day.moji_goi.kotoba_count > 0) steps.push(Boolean(day.moji_goi.kotoba_done));
+    const mojiSteps = ['kanji', 'kotoba'].filter((focus) => hasMojiFocus(day.moji_goi, focus));
+    if (mojiSteps.length) {
+        const steps = mojiSteps.map((focus) => Boolean(day.moji_goi[`${focus}_done`]));
         (day.grammar_lessons || []).forEach((lesson) => steps.push(lesson.progress_status === 'passed'));
         return steps.length > 0 ? progressPercent(100 * steps.filter(Boolean).length / steps.length) : 0;
     }
@@ -699,8 +698,8 @@ function weeklyMainItems(week) {
 function dayChildItems(day) {
     const available = ['active', 'done'].includes(day.status);
     const moji = day.moji_goi || null;
-    const hasKanji = Boolean(moji && ((moji.kanji_count || 0) > 0 || (moji.kanji_quiz_count || 0) > 0));
-    const hasKotoba = Boolean(moji && ((moji.kotoba_count || 0) > 0 || (moji.kotoba_quiz_count || 0) > 0));
+    const hasKanji = hasMojiFocus(moji, 'kanji');
+    const hasKotoba = hasMojiFocus(moji, 'kotoba');
 
     if (hasKanji || hasKotoba) {
         const rows = [];
@@ -723,9 +722,10 @@ function dayChildItems(day) {
                 status: !kanjiUnlocked ? 'locked' : moji.kanji_done ? 'done' : 'active',
                 progressStatus: moji.kanji_done ? 'passed' : (moji.kanji_best_score != null ? 'needs_retry' : 'not_started'),
                 bestScore: moji.kanji_best_score,
-                progressValue: moji.kanji_best_score != null ? moji.kanji_best_score : kanjiCardPercent,
+                progressValue: moji.kanji_quiz_count > 0 ? (moji.kanji_best_score ?? 0) : kanjiCardPercent,
                 progressLabel: moji.kanji_best_score != null
                     ? `Nilai terbaik Kanji: ${progressPercent(moji.kanji_best_score)}%`
+                    : moji.kanji_quiz_count > 0 ? 'Kuis belum dikerjakan'
                     : (moji.kanji_count > 0 ? `${moji.kanji_known || 0}/${moji.kanji_count} kartu tuntas` : 'Belum ada nilai'),
                 activityKey: 'kanji',
                 hasQuiz: true,
@@ -752,9 +752,10 @@ function dayChildItems(day) {
                 status: !kotobaUnlocked ? 'locked' : moji.kotoba_done ? 'done' : 'active',
                 progressStatus: moji.kotoba_done ? 'passed' : (moji.kotoba_best_score != null ? 'needs_retry' : 'not_started'),
                 bestScore: moji.kotoba_best_score,
-                progressValue: moji.kotoba_best_score != null ? moji.kotoba_best_score : kotobaCardPercent,
+                progressValue: moji.kotoba_quiz_count > 0 ? (moji.kotoba_best_score ?? 0) : kotobaCardPercent,
                 progressLabel: moji.kotoba_best_score != null
                     ? `Nilai terbaik Kotoba: ${progressPercent(moji.kotoba_best_score)}%`
+                    : moji.kotoba_quiz_count > 0 ? 'Kuis belum dikerjakan'
                     : (moji.kotoba_count > 0 ? `${moji.kotoba_known || 0}/${moji.kotoba_count} kartu tuntas` : 'Belum ada nilai'),
                 activityKey: 'kotoba',
                 hasQuiz: true,
@@ -767,6 +768,10 @@ function dayChildItems(day) {
     }
 
     return [quizItem(day, available)];
+}
+
+function hasMojiFocus(moji, focus) {
+    return moji?.[`${focus}_count`] > 0 || moji?.[`${focus}_quiz_count`] > 0;
 }
 
 function DayFourArcRing({ day, locked }) {
@@ -782,9 +787,9 @@ function DayFourArcRing({ day, locked }) {
     const mixedDone = Boolean(day?.mixed_quiz_summary?.is_done);
 
     const segments = [
-        { key: 'kanji', ratio: kanjiDone ? 1 : 0, color: '#7C3AED' },
-        { key: 'kotoba', ratio: kotobaDone ? 1 : 0, color: '#DB2777' },
-        { key: 'grammar', ratio: grammarRatio, color: '#0284C7' },
+        ...(hasMojiFocus(day.moji_goi, 'kanji') ? [{ key: 'kanji', ratio: kanjiDone ? 1 : 0, color: '#7C3AED' }] : []),
+        ...(hasMojiFocus(day.moji_goi, 'kotoba') ? [{ key: 'kotoba', ratio: kotobaDone ? 1 : 0, color: '#DB2777' }] : []),
+        ...(grammarLessons.length ? [{ key: 'grammar', ratio: grammarRatio, color: '#0284C7' }] : []),
         ...(hasDokkai ? [{ key: 'dokkai', ratio: dokkaiRatio, color: '#10B981' }] : []),
         { key: 'mixed', ratio: mixedDone ? 1 : 0, color: '#F97316' },
     ];
@@ -841,17 +846,9 @@ function PathNodeCircle({ item, selected = false, size = 68 }) {
     const active = item.status === 'active';
     const locked = ['locked', 'unavailable'].includes(item.status);
     const day = item.kind === 'day' ? item.day : null;
-    const grammarLessons = day?.grammar_lessons || [];
-    const allFourDone = Boolean(
-        day
-        && day.moji_goi?.kanji_done
-        && day.moji_goi?.kotoba_done
-        && grammarLessons.length > 0
-        && grammarLessons.every((lesson) => lesson.done)
-        && day.mixed_quiz_summary?.is_done,
-    );
-    const resolvedBg = allFourDone ? '#059669' : colors.color;
-    const resolvedShadow = allFourDone ? '#047857' : colors.shadow;
+    const dayCompleted = day?.status === 'done';
+    const resolvedBg = dayCompleted ? '#059669' : colors.color;
+    const resolvedShadow = dayCompleted ? '#047857' : colors.shadow;
 
     return (
         <span
@@ -880,7 +877,7 @@ function PathNodeCircle({ item, selected = false, size = 68 }) {
                 />
             )}
             {item.kind === 'day' && <DayFourArcRing day={day} locked={locked} />}
-            {item.kind === 'day' && allFourDone && (
+            {item.kind === 'day' && dayCompleted && (
                 <span
                     aria-label="Semua 4 aktivitas hari selesai"
                     className="absolute -right-2 -top-2 z-20 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-emerald-600 text-white shadow-sm dark:border-gray-950"
@@ -1322,7 +1319,7 @@ export function DayDetailContent({ day, onClose, mobile = false, dragControls = 
                                         {badgeLabel}
                                     </span>
                                     <span className="text-[10px] font-bold text-gray-600 dark:text-gray-300">
-                                        {locked ? item.status === 'unavailable' ? 'Belum tersedia' : 'Terkunci' : passed ? 'Selesai' : item.progressStatus === 'needs_retry' ? 'Coba lagi' : 'Belum dimulai'}
+                                        {locked ? item.status === 'unavailable' ? 'Belum tersedia' : 'Terkunci' : passed ? 'Selesai' : item.progressStatus === 'needs_retry' ? 'Coba lagi' : item.progressLabel === 'Kuis belum dikerjakan' ? 'Kuis belum dikerjakan' : item.progressValue > 0 ? 'Sedang belajar' : 'Belum dimulai'}
                                     </span>
                                 </span>
                                 <span className="mt-1 block line-clamp-2 break-words text-xs font-extrabold leading-tight text-[#2d3742] dark:text-white min-[380px]:text-[13px] sm:text-sm" title={rowTitle}>
@@ -1482,7 +1479,7 @@ export function DayDetailContent({ day, onClose, mobile = false, dragControls = 
                                 </span>
                                 {!isMixedLocked && (
                                     <span className="mt-0.5 block line-clamp-2 text-[10px] font-medium leading-4 text-gray-600 dark:text-gray-300 min-[380px]:text-xs">
-                                        {isMixedDone ? 'Latihan kembali gabungan Kanji, Bunpo, & Dokkai kilat (+30 XP).' : 'Gabungan Kanji, Bunpo, & Dokkai kilat (+30 XP)'}
+                                        Latihan gabungan materi yang tersedia.
                                     </span>
                                 )}
                                 {isMixedLocked && (
