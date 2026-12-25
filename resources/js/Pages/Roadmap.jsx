@@ -1,3 +1,4 @@
+import StudyScene from '@/Components/Marketing/StudyScene';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import AutoStoriesIcon from '@mui/icons-material/AutoStories';
@@ -20,7 +21,6 @@ import GuestFooter from '@/Components/Layout/GuestFooter';
 import GuestNavbar from '@/Components/Layout/GuestNavbar';
 import FallEffect from '@/Components/theme/FallEffect';
 import theme from '@/Components/theme/themes';
-import MountFujiBg from '../../Images/Mount-Fuji-New.jpg';
 import SeoHead from '@/Components/SEO/SeoHead';
 
 const roadmapNodePositions = ['50%', '26%', '70%', '50%'];
@@ -175,14 +175,11 @@ export default function Roadmap({ roadmapOptions = [], selectedRoadmap = null, s
             <SeoHead seo={seo} />
             <GuestNavbar />
 
-            <main className="overflow-hidden bg-[#f7f8f8] text-slate-900">
-                <section className="relative min-h-[620px] overflow-hidden bg-slate-950">
-                    <img src={MountFujiBg} alt="Gunung Fuji" className="absolute inset-0 h-full w-full object-cover object-center opacity-80" />
-                    <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(2,6,23,0.92)_0%,rgba(2,6,23,0.72)_47%,rgba(2,6,23,0.25)_100%)]" />
-                    <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#f7f8f8]" />
-
-                    <div className="relative mx-auto flex min-h-[620px] max-w-7xl items-center px-5 py-20 sm:px-8 lg:px-10">
-                        <div className="max-w-2xl">
+            <main className="study-pages study-roadmap overflow-hidden bg-[#f7f8f8] text-slate-900">
+                <section className="study-hero">
+                    <img src="/images/study/Mount-Fuji-New.webp" alt="Gunung Fuji" />
+                    <div className="study-inner">
+                        <div className="study-copy">
                             <h1 className="text-4xl font-black leading-tight text-white sm:text-5xl lg:text-6xl">
                                 Ikuti Roadmap Belajar Bahasa Jepangmu.
                             </h1>
@@ -198,10 +195,11 @@ export default function Roadmap({ roadmapOptions = [], selectedRoadmap = null, s
                                 </Link>
                             </div>
                         </div>
+                        <StudyScene page="roadmap" />
                     </div>
                 </section>
 
-                <section className="relative border-y border-slate-200 bg-white py-14 sm:py-18">
+                <section className="study-map relative border-y border-slate-200 bg-white py-14 sm:py-18">
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(90deg,rgba(190,24,93,0.035)_0_1px,transparent_1px_58px),repeating-linear-gradient(0deg,rgba(190,24,93,0.028)_0_1px,transparent_1px_58px)]" />
                     <div className="relative mx-auto max-w-5xl px-5 sm:px-8">
                         <div className="mx-auto max-w-2xl text-center">
@@ -320,7 +318,8 @@ export default function Roadmap({ roadmapOptions = [], selectedRoadmap = null, s
 
                                 <div className="relative mx-auto mt-10 max-w-md" style={{ height: `${roadmapHeight}px` }}>
                                     {visibleWeeks.length > 1 && (
-                                        <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox={`0 0 400 ${roadmapHeight}`} preserveAspectRatio="xMidYMin meet" aria-hidden="true">
+                                        <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox={`0 0 400 ${roadmapHeight}`} preserveAspectRatio="none" aria-hidden="true">
+                                            <polyline key={roadmapPoints + weekPage + selectedRoadmap.slug} className="study-route" points={roadmapPoints} fill="none" stroke={theme.pathGrad[0]} strokeWidth="22" strokeLinecap="round" strokeLinejoin="round" pathLength="1" strokeDasharray="1" opacity=".15" />
                                             <polyline points={roadmapPoints} fill="none" stroke={theme.pathGrad[0]} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="12 10" opacity="0.76" />
                                             <polyline points={roadmapPoints} fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="12 10" opacity="0.75" />
                                         </svg>
@@ -331,7 +330,7 @@ export default function Roadmap({ roadmapOptions = [], selectedRoadmap = null, s
                                 </div>
 
                                 {selectedWeek && (
-                                    <div className="mx-auto mt-3 max-w-2xl rounded-2xl border border-brand-100 bg-brand-50 p-5 shadow-sm sm:p-6">
+                                    <div key={selectedWeek.id} className="study-week mx-auto mt-3 max-w-2xl rounded-2xl border border-brand-100 bg-brand-50 p-5 shadow-sm sm:p-6">
                                         <div className="text-center">
                                             <p className="text-[10px] font-black uppercase tracking-[0.14em] text-brand-700">Minggu {selectedWeek.week_number}</p>
                                             <h3 className="mt-1 text-xl font-black text-slate-950">{selectedWeek.title}</h3>
@@ -368,7 +367,7 @@ export default function Roadmap({ roadmapOptions = [], selectedRoadmap = null, s
                     </div>
                 </section>
 
-                <section className="bg-[#f7f8f8] py-16 sm:py-20">
+                <section className="study-paper bg-[#f7f8f8] py-16 sm:py-20">
                     <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                         <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-center">
                             <div>
@@ -385,7 +384,7 @@ export default function Roadmap({ roadmapOptions = [], selectedRoadmap = null, s
                                     const Icon = resource.icon;
 
                                     return (
-                                        <article key={resource.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                                        <article key={resource.title} className="study-card rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
                                             <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${resource.tone}`}><Icon sx={{ fontSize: 23 }} /></div>
                                             <h3 className="mt-4 text-base font-black text-slate-950">{resource.title}</h3>
                                             <p className="mt-2 text-sm font-medium leading-6 text-slate-600">{resource.description}</p>

@@ -1,7 +1,7 @@
+import StudyScene from '@/Components/Marketing/StudyScene';
 import React, { useState, useMemo } from 'react';
 import CourseRatingSummary from '@/Components/Features/CourseReviews/CourseRatingSummary';
 import { Link, usePage } from '@inertiajs/react';
-import { motion, useReducedMotion } from 'framer-motion';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import CheckIcon from '@mui/icons-material/Check';
 import GroupsIcon from '@mui/icons-material/Groups';
@@ -15,7 +15,6 @@ import GuestNavbar from '@/Components/Layout/GuestNavbar';
 import FallEffect from '@/Components/theme/FallEffect';
 import SeoHead from '@/Components/SEO/SeoHead';
 import GuidedTour from '@/Components/Features/Onboarding/GuidedTour';
-import heroStaticImage from '@/../Images/Mount-Fuji-New.jpg';
 
 const faqs = [
   {
@@ -224,15 +223,6 @@ export default function Pricing({ programs = [], seo = {} }) {
   const { auth } = usePage().props;
   const [openFaq, setOpenFaq] = useState(null);
   const [modelFilter, setModelFilter] = useState('all');
-  const reduceMotion = useReducedMotion();
-  const reveal = reduceMotion
-    ? {}
-    : {
-      initial: { opacity: 0, y: 20 },
-      whileInView: { opacity: 1, y: 0 },
-      viewport: { once: true, amount: 0.14 },
-      transition: { duration: 0.5, ease: 'easeOut' },
-    };
 
   const filteredPrograms = useMemo(() => {
     if (modelFilter === 'mentor') {
@@ -252,40 +242,37 @@ export default function Pricing({ programs = [], seo = {} }) {
       <SeoHead seo={seo} />
       <GuestNavbar />
 
-      <main className="overflow-hidden bg-white">
-        <section className="relative isolate overflow-hidden border-b border-gray-100 bg-[#F7FAF8] px-5 py-16 sm:px-8 sm:py-20 lg:px-20 lg:py-24">
-          <img
-            src={heroStaticImage}
-            alt="Pemandangan Gunung Fuji Jepang"
-            className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_35%] sm:object-center opacity-45"
-          />
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/85 via-white/55 to-white/95" />
+      <main className="study-pages study-pricing overflow-hidden bg-white">
+        <section className="study-hero">
+          <img src="/images/study/Mount-Fuji-New.webp" alt="Pemandangan Gunung Fuji Jepang" />
+          <div className="study-inner">
+            <div className="study-copy">
+              <h1 className="mx-auto mt-4 max-w-3xl break-words text-[2rem] font-black leading-tight text-ink-900 sm:text-4xl lg:text-5xl">Pilih Kelas dan Cara Belajar yang Sesuai dengan Kebutuhanmu.</h1>
+              <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-ink-600 sm:text-base">Temukan pilihan kelas JLPT N3 di TokuUp. Mulai belajar secara mandiri atau dapatkan pendampingan mentor sesuai dengan kebutuhan dan ritme belajarmu.</p>
 
-          <div className="relative mx-auto max-w-4xl text-center">
-            <h1 className="mx-auto mt-4 max-w-3xl break-words text-[2rem] font-black leading-tight text-ink-900 sm:text-4xl lg:text-5xl">Pilih Kelas dan Cara Belajar yang Sesuai dengan Kebutuhanmu.</h1>
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-ink-600 sm:text-base">Temukan pilihan kelas JLPT N3 di TokuUp. Mulai belajar secara mandiri atau dapatkan pendampingan mentor sesuai dengan kebutuhan dan ritme belajarmu.</p>
-            
-            <div className="mx-auto mt-9 grid min-w-0 max-w-xl grid-cols-3 gap-2.5 sm:gap-4">
-              {[
-                { label: 'Pilihan Kelas', value: `${programs.length} Program`, icon: <SchoolIcon sx={{ fontSize: 18 }} className="text-brand-700" /> },
-                { label: 'Metode Belajar', value: 'Mandiri atau bersama mentor', icon: <GroupsIcon sx={{ fontSize: 18 }} className="text-emerald-700" /> },
-                { label: 'Materi Belajar', value: 'Materi dan latihan pendukung pembelajaran', icon: <CheckIcon sx={{ fontSize: 18 }} className="text-achievement-700" /> },
-              ].map(({ label, value, icon }) => (
-                <div key={label} className="flex flex-col items-center justify-center rounded-2xl border border-white/90 bg-white/80 p-3 shadow-sm backdrop-blur-sm transition-all hover:border-brand-200 hover:shadow-md sm:p-4">
-                  <div className="mb-1.5 flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50/80 sm:h-8 sm:w-8">
-                    {icon}
+              <div className="study-stats mx-auto mt-9 grid min-w-0 max-w-xl grid-cols-3 gap-2.5 sm:gap-4">
+                {[
+                  { label: 'Pilihan Kelas', value: `${programs.length} Program`, icon: <SchoolIcon sx={{ fontSize: 18 }} className="text-brand-700" /> },
+                  { label: 'Metode Belajar', value: 'Mandiri atau bersama mentor', icon: <GroupsIcon sx={{ fontSize: 18 }} className="text-emerald-700" /> },
+                  { label: 'Materi Belajar', value: 'Materi dan latihan pendukung pembelajaran', icon: <CheckIcon sx={{ fontSize: 18 }} className="text-achievement-700" /> },
+                ].map(({ label, value, icon }) => (
+                  <div key={label} className="flex flex-col items-center justify-center rounded-2xl border border-white/90 bg-white/80 p-3 shadow-sm backdrop-blur-sm transition-colors hover:border-brand-200 hover:shadow-md sm:p-4">
+                    <div className="mb-1.5 flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50/80 sm:h-8 sm:w-8">
+                      {icon}
+                    </div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-ink-500 sm:text-[11px]">{label}</p>
+                    <p className="mt-0.5 text-xs font-black text-ink-900 sm:text-sm">{value}</p>
                   </div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-500 sm:text-[11px]">{label}</p>
-                  <p className="mt-0.5 text-xs font-black text-ink-900 sm:text-sm">{value}</p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
+            <StudyScene page="pricing" />
           </div>
         </section>
 
         <SeigaihaBand />
 
-        <motion.section {...reveal} className="bg-slate-900 px-5 py-16 text-white sm:px-8 lg:px-20 lg:py-24">
+        <section id="pilihan-kelas" className="study-catalog bg-slate-900 px-5 py-16 text-white sm:px-8 lg:px-20 lg:py-24">
           <div className="mx-auto max-w-7xl">
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div><p className="text-xs font-black uppercase text-brand-300">Katalog Program</p><h2 className="mt-2 text-3xl font-black">Pilihan Kelas Aktif</h2><p className="mt-1.5 text-sm text-slate-300">Temukan kelas yang tepat untuk perjalanan belajarmu.</p></div>
@@ -337,9 +324,9 @@ export default function Pricing({ programs = [], seo = {} }) {
               <Button href={auth?.user ? (programs[0]?.slug ? route('user.modul.program', programs[0].slug) : '#pilihan-kelas') : route('register')} className="w-full !rounded-xl !bg-brand-600 !text-white hover:!bg-brand-500 sm:w-auto">Coba Gratis</Button>
             </div>
           </div>
-        </motion.section>
+        </section>
 
-        <motion.section {...reveal} className="bg-white px-5 py-16 sm:px-8 lg:px-20 lg:py-24">
+        <section className="bg-white px-5 py-16 sm:px-8 lg:px-20 lg:py-24">
           <div className="mx-auto max-w-6xl">
             <div className="grid gap-6 border-b border-gray-200 pb-8 md:grid-cols-[0.8fr_1.2fr] md:items-end">
               <div><p className="text-xs font-black uppercase text-learning-700">Bandingkan akses</p><h2 className="mt-3 text-3xl font-black text-ink-900">Belajar Mandiri atau Bersama Mentor?</h2></div>
@@ -347,7 +334,7 @@ export default function Pricing({ programs = [], seo = {} }) {
             </div>
 
             <div className="mt-8 overflow-x-auto">
-              <div className="min-w-[660px]">
+              <div className="study-table">
                 <div className="grid grid-cols-[0.8fr_1fr_1fr] border-b border-gray-200 pb-4 text-sm"><span className="font-bold text-ink-600">Perbandingan</span><span className="font-black text-brand-700">Kelas Mandiri</span><span className="font-black text-learning-700">Kelas Mentor</span></div>
                 {comparisons.map((row) => (
                   <div key={row.label} className="grid grid-cols-[0.8fr_1fr_1fr] border-b border-gray-100 py-5 text-sm">
@@ -359,16 +346,16 @@ export default function Pricing({ programs = [], seo = {} }) {
               </div>
             </div>
           </div>
-        </motion.section>
+        </section>
 
-        <motion.section {...reveal} className="bg-[#F7FAF8] px-5 py-16 sm:px-8 lg:px-20 lg:py-24">
+        <section className="study-paper bg-[#F7FAF8] px-5 py-16 sm:px-8 lg:px-20 lg:py-24">
           <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.72fr_1.28fr]">
             <div>
               <AccessTimeIcon className="text-brand-600" sx={{ fontSize: 30 }} />
               <h2 className="mt-4 text-3xl font-black text-ink-900">Pertanyaan Sebelum Memilih Kelas</h2>
               <p className="mt-4 text-sm leading-7 text-ink-600">Temukan jawaban tentang aktivasi kelas, materi preview, masa akses, dan Access Key.</p>
             </div>
-            <div className="divide-y divide-gray-200 border-y border-gray-200">
+            <div className="study-faq divide-y divide-gray-200 border-y border-gray-200">
               {faqs.map((faq, index) => {
                 const isOpen = openFaq === index;
                 return (
@@ -383,7 +370,7 @@ export default function Pricing({ programs = [], seo = {} }) {
               })}
             </div>
           </div>
-        </motion.section>
+        </section>
       </main>
 
       <Footer />

@@ -117,6 +117,15 @@
                 }
             })();
         </script>
+        @php
+            $studyPose = ['Pricing' => 'detective', 'About' => 'front', 'Roadmap' => 'guide'][$page['component'] ?? ''] ?? null;
+        @endphp
+        @if ($studyPose)
+            <link rel="preload" as="image" href="/images/study/toku-{{ $studyPose }}.webp" fetchpriority="high">
+        @endif
+        @if ($studyPose || ($page['component'] ?? '') === 'LandingPage')
+            <link rel="preload" as="image" href="/images/study/Mount-Fuji-New.webp">
+        @endif
         @viteReactRefresh
         @vite('resources/js/app.jsx')
         @inertiaHead

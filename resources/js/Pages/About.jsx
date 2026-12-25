@@ -1,3 +1,4 @@
+import StudyScene from '@/Components/Marketing/StudyScene';
 import { Link } from '@inertiajs/react';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import GuestFooter from '@/Components/Layout/GuestFooter';
@@ -6,7 +7,6 @@ import FallEffect from '@/Components/theme/FallEffect';
 import guru1 from '@/../Images/bahasa-jepang-guru-1.jpg';
 import guru2 from '@/../Images/bahasa-jepangnya-guru.jpg';
 import studentImage from '@/../Images/japannese_student.jpg';
-import MountFujiBg from '../../Images/Mount-Fuji-New.jpg';
 import SeoHead from '@/Components/SEO/SeoHead';
 
 const teamMembers = [
@@ -54,14 +54,11 @@ export default function About({ seo = {} }) {
             <SeoHead seo={seo} />
             <GuestNavbar />
 
-            <main className="overflow-hidden bg-[#f7f8f8] text-slate-900">
-                <section className="relative min-h-[570px] overflow-hidden bg-slate-950">
-                    <img src={MountFujiBg} alt="Gunung Fuji" className="absolute inset-0 h-full w-full object-cover object-center opacity-80" />
-                    <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(2,6,23,0.93)_0%,rgba(2,6,23,0.74)_48%,rgba(2,6,23,0.28)_100%)]" />
-                    <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-b from-transparent to-[#f7f8f8]" />
-
-                    <div className="relative mx-auto flex min-h-[570px] max-w-7xl items-center px-5 py-20 sm:px-8 lg:px-10">
-                        <div className="max-w-2xl">
+            <main className="study-pages study-about overflow-hidden bg-[#f7f8f8] text-slate-900">
+                <section className="study-hero">
+                    <img src="/images/study/Mount-Fuji-New.webp" alt="Gunung Fuji" />
+                    <div className="study-inner">
+                        <div className="study-copy">
                             <h1 className="text-4xl font-black leading-tight text-white sm:text-5xl lg:text-6xl">
                                 Kelas terstruktur yang memberi arah belajar nyata.
                             </h1>
@@ -77,6 +74,7 @@ export default function About({ seo = {} }) {
                                 </Link>
                             </div>
                         </div>
+                        <StudyScene page="about" />
                     </div>
                 </section>
 
@@ -124,7 +122,7 @@ export default function About({ seo = {} }) {
                     </div>
                 </section>
 
-                <section className="bg-[#f7f8f8] py-16 sm:py-20">
+                <section className="study-paper bg-[#f7f8f8] py-16 sm:py-20">
                     <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                         <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-7 sm:flex-row sm:items-end">
                             <div>
@@ -136,7 +134,7 @@ export default function About({ seo = {} }) {
 
                         <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                             {teamMembers.map((member) => (
-                                <article key={member.name} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                                <article key={member.name} className="study-card group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
                                     <div className="relative overflow-hidden">
                                         <img src={member.image} alt={member.name} className="h-60 w-full object-cover object-center transition duration-500 group-hover:scale-105" />
                                         <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/65 to-transparent" />

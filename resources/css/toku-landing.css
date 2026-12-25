@@ -1,0 +1,211 @@
+.toku-landing {
+  --tu-ink: #172b24;
+  --tu-forest: #14532d;
+  --tu-matcha: #15803d;
+  --tu-stroke: #d9e6dc;
+  --tu-shadow: 0 18px 54px -26px rgba(15, 58, 37, .23);
+}
+
+.toku-landing .tu-title,
+.toku-landing .tu-heading {
+  text-wrap: balance;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+
+.toku-landing .tu-title {
+  color: var(--tu-ink);
+  font-size: clamp(2rem, 4.05vw, 3.3rem);
+  line-height: 1.15;
+}
+
+.toku-landing .tu-title > span { color: var(--tu-forest); }
+.toku-landing .tu-heading { font-size: clamp(1.625rem, 2.75vw, 2.25rem); }
+.toku-landing .tu-ink { color: var(--tu-ink); }
+
+.toku-landing .tu-lead {
+  color: #40554a;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+.toku-landing .tu-label {
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  line-height: 1.5;
+}
+
+.toku-landing .tu-panel {
+  border: 1px solid var(--tu-stroke);
+  border-radius: 1.5rem;
+  box-shadow: var(--tu-shadow);
+}
+
+.toku-landing .tu-deck {
+  position: relative;
+  isolation: isolate;
+}
+
+.toku-landing .tu-deck::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: .65rem .1rem;
+  border-radius: 1.5rem;
+  border: 1px solid #adcbb6;
+  background: transparent;
+  transform: rotate(-2deg);
+  opacity: .55;
+}
+
+.toku-landing .tu-study {
+  background: radial-gradient(ellipse at top, #fff, transparent 82%), #eef6ee;
+  border: 1px solid var(--tu-stroke);
+}
+
+.toku-landing .tu-kanji {
+  font-size: clamp(2.75rem, 4.6vw, 3.625rem);
+  color: var(--tu-ink);
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.toku-landing .tu-kanji span { display: inline-block; }
+.toku-landing .tu-sentence { font-size: .9375rem; line-height: 1.8; font-weight: 500; }
+.toku-landing .tu-reading { font-size: .875rem; letter-spacing: .12em; font-weight: 500; }
+
+.toku-landing .tu-brush {
+  display: block;
+  width: 7rem;
+  height: .625rem;
+  margin-top: .5rem;
+  color: var(--tu-matcha);
+  pointer-events: none;
+}
+
+.toku-landing .tu-path {
+  position: relative;
+  padding-inline-start: 1rem;
+}
+.toku-landing .tu-path::before,
+.toku-landing .tu-path-line {
+  position: absolute;
+  inset: .5rem auto .5rem 0;
+  width: 3px;
+  border-radius: 4px;
+  background: var(--tu-stroke);
+}
+.toku-landing .tu-path::before { content: ''; }
+.toku-landing .tu-path-line {
+  background: var(--tu-matcha);
+  transform-origin: top;
+}
+.toku-landing .tu-week + .tu-week { margin-top: .75rem; }
+.toku-landing .tu-week h4 { color: var(--tu-ink); line-height: 1.45; }
+.toku-landing .tu-week p { font-size: .875rem; color: #496055; }
+.toku-landing .tu-week::before {
+  content: '';
+  position: absolute;
+  left: calc(-1rem - 4px);
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: #fff;
+  border: 2px solid var(--tu-matcha);
+}
+.toku-landing .tu-week[data-active="true"]::before { background: var(--tu-matcha); }
+.toku-landing .tu-week:focus-visible { outline: 2px solid var(--tu-matcha); outline-offset: 2px; }
+
+@media (max-width: 420px) {
+  .toku-landing .tu-card-header { flex-wrap: wrap; }
+  .toku-landing .tu-panel { padding: 1rem; }
+  .toku-landing .tu-metrics { grid-template-columns: 1fr; }
+  .toku-landing .tu-metrics > div { display: flex; justify-content: space-between; align-items: center; }
+  .toku-landing .tu-metrics p { margin: 0; }
+}
+
+/* The screens open over the photograph, behind the content. */
+.toku-landing .tu-shoji {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+  z-index: -15;
+}
+.toku-landing .tu-shoji span {
+  flex: 1;
+  border-right: 2px solid #d8dfcd;
+  background: repeating-linear-gradient(to bottom, #faf9f6 0 88px, #e5e8dc 88px 90px);
+}
+.toku-landing .tu-panorama {
+  --scene-height: min(16vw, 260px);
+  padding-bottom: calc(var(--scene-height) + 1.75rem);
+}
+.toku-landing .fuji-journey {
+  position: absolute;
+  inset: auto 0 -1px;
+  width: 100%;
+  height: var(--scene-height);
+  pointer-events: none;
+  overflow: visible;
+  background: linear-gradient(transparent, rgba(250,249,246,.74) 46%, #faf9f6 92%);
+}
+.toku-landing .tu-steps-line {
+  background: linear-gradient(90deg, #95dfac, #78cea3 85%, transparent);
+}
+.toku-landing .tu-road-ink { color: rgb(20 83 45 / .07); }
+.toku-landing .tu-study { backface-visibility: hidden; }
+@media (max-width: 640px) {
+  .toku-landing .tu-panorama { --scene-height: 100px; }
+  .toku-landing .fuji-journey { width: max(100%, 540px); left: min(0px, calc(72% - 389px)); }
+}
+
+/* Keep the transparent margins in the original artwork out of the layout. */
+.toku-landing .tu-mascot {
+  display: block;
+  position: relative;
+  pointer-events: none;
+  user-select: none;
+  flex: none;
+}
+.toku-landing .tu-mascot img {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  filter: drop-shadow(0 6px 4px rgb(23 43 36 / 10%));
+}
+.toku-landing .tu-word-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 28px);
+}
+.toku-landing .tu-detective {
+  width: min(30%, 104px);
+  aspect-ratio: 435 / 555;
+  transform-origin: bottom center;
+}
+.toku-landing .tu-detective img { width: 207%; left: -62%; top: -29%; }
+.toku-landing .tu-road-pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  max-width: 610px;
+}
+.toku-landing .tu-guide {
+  width: min(30%, 132px);
+  aspect-ratio: 402 / 545;
+}
+.toku-landing .tu-guide img { width: 224%; left: -54%; top: -34%; }
+@media (max-width: 420px) {
+  .toku-landing .tu-road-pair { gap: 8px; }
+  .toku-landing .tu-guide { width: 25%; }
+}
+@media (max-width: 345px) {
+  .toku-landing .tu-guide { display: none; }
+}
