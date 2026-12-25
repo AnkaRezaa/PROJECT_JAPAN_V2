@@ -126,6 +126,9 @@
         @if ($studyPose || ($page['component'] ?? '') === 'LandingPage')
             <link rel="preload" as="image" href="/images/study/Mount-Fuji-New.webp">
         @endif
+        @if (in_array($page['component'] ?? '', ['Auth/Login', 'Auth/Register'], true))
+            <link rel="preload" as="image" href="/images/study/toku-{{ $page['component'] === 'Auth/Login' ? 'front' : 'guide' }}.webp" fetchpriority="high">
+        @endif
         @viteReactRefresh
         @vite('resources/js/app.jsx')
         @inertiaHead

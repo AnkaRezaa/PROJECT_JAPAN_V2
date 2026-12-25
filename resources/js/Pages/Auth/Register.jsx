@@ -1,4 +1,4 @@
-import GuestAuthLayout from '@/Components/Layout/GuestAuthLayout';
+import AccountLayout, { GoogleMark } from '@/Components/Layout/AccountLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import PersonIcon from '@mui/icons-material/Person';
 import EmailIcon from '@mui/icons-material/Email';
@@ -21,53 +21,63 @@ export default function Register({ referralsEnabled = false, referralCode = '', 
     };
 
     return (
-        <GuestAuthLayout>
+        <AccountLayout register>
             <Head title="Daftar" />
 
-            <div className="rounded-2xl border border-white/70 bg-white/85 p-5 shadow-[0_24px_80px_-40px_rgba(48,192,96,0.32)] backdrop-blur-md sm:p-8">
+            <div>
                 {/* Tabs */}
-                <div className="flex border-b border-gray-200 mb-6">
-                    <Link href={route('login')} className="flex-1 pb-3 text-sm font-medium text-gray-400 text-center no-underline hover:text-gray-600 transition-colors">
+                <div className="account-tabs">
+                    <Link href={route('login')}>
                         Masuk ログイン
                     </Link>
-                    <button className="flex-1 pb-3 text-sm font-bold text-brand-600 border-b-2 border-brand-600">
+                    <span aria-current="page">
                         Daftar 登録
-                    </button>
+                    </span>
                 </div>
 
-                <h2 className="mb-1 text-xl font-extrabold text-[#2D3742]">Buat Akun Baru</h2>
+                <h2>Buat Akun Baru</h2>
                 <p className="mb-6 text-sm text-[#55616D]">Mulai perjalanan belajar bahasa Jepang Anda hari ini.</p>
 
                 <form onSubmit={submit} className="space-y-4">
                     {(errors.beta || betaClosed) && <p role="alert" className="text-sm font-semibold text-red-700">{errors.beta || (beta.participants >= beta.limit ? 'Kuota beta penuh.' : 'Pendaftaran beta belum dibuka.')}</p>}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1.5">Nama Lengkap</label>
+                        <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1.5">Nama Lengkap</label>
                         <div className="relative">
                             <PersonIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" sx={{ fontSize: 18 }} />
                             <input
                                 type="text"
+                                id="name"
+                                name="name"
+                                autoComplete="name"
+                                aria-invalid={Boolean(errors.name)}
+                                aria-describedby={errors.name ? 'name-error' : undefined}
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
                                 placeholder="Nama Anda"
                                 className="toku-input w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none transition-all"
                             />
                         </div>
-                        {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
+                        {errors.name && <p id="name-error" role="alert" className="mt-1 text-xs text-red-600">{errors.name}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1.5">Alamat Email</label>
+                        <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1.5">Alamat Email</label>
                         <div className="relative">
                             <EmailIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" sx={{ fontSize: 18 }} />
                             <input
                                 type="email"
+                                id="email"
+                                name="email"
+                                autoComplete="email"
+                                aria-invalid={Boolean(errors.email)}
+                                aria-describedby={errors.email ? 'email-error' : undefined}
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
                                 placeholder="name@example.com"
                                 className="toku-input w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none transition-all"
                             />
                         </div>
-                        {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
+                        {errors.email && <p id="email-error" role="alert" className="mt-1 text-xs text-red-600">{errors.email}</p>}
                     </div>
 
                     {referralsEnabled && <div>
@@ -77,33 +87,43 @@ export default function Register({ referralsEnabled = false, referralCode = '', 
                     </div>}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1.5">Kata Sandi</label>
+                        <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1.5">Kata Sandi</label>
                         <div className="relative">
                             <LockIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" sx={{ fontSize: 18 }} />
                             <input
                                 type="password"
+                                id="password"
+                                name="password"
+                                autoComplete="new-password"
+                                aria-invalid={Boolean(errors.password)}
+                                aria-describedby={errors.password ? 'password-error' : undefined}
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
                                 placeholder="••••••••"
                                 className="toku-input w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none transition-all"
                             />
                         </div>
-                        {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password}</p>}
+                        {errors.password && <p id="password-error" role="alert" className="mt-1 text-xs text-red-600">{errors.password}</p>}
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1.5">Konfirmasi Kata Sandi</label>
+                        <label htmlFor="password_confirmation" className="block text-sm font-medium text-gray-700 mb-1.5">Konfirmasi Kata Sandi</label>
                         <div className="relative">
                             <LockIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" sx={{ fontSize: 18 }} />
                             <input
                                 type="password"
+                                id="password_confirmation"
+                                name="password_confirmation"
+                                autoComplete="new-password"
+                                aria-invalid={Boolean(errors.password_confirmation)}
+                                aria-describedby={errors.password_confirmation ? 'password_confirmation-error' : undefined}
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
                                 placeholder="••••••••"
                                 className="toku-input w-full rounded-xl border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 focus:outline-none transition-all"
                             />
                         </div>
-                        {errors.password_confirmation && <p className="mt-1 text-xs text-red-600">{errors.password_confirmation}</p>}
+                        {errors.password_confirmation && <p id="password_confirmation-error" role="alert" className="mt-1 text-xs text-red-600">{errors.password_confirmation}</p>}
                     </div>
                     </div>
 
@@ -134,16 +154,16 @@ export default function Register({ referralsEnabled = false, referralCode = '', 
 
                    <div>
                         <a href={route('auth.google.redirect', referralsEnabled && data.referral_code ? { referral_code: data.referral_code } : {})} className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white py-2.5 text-sm font-bold text-gray-700 shadow-sm no-underline transition-all hover:border-gray-400 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
-                            <img src="https://img.icons8.com/?size=100&id=V5cGWnc9R4xj&format=png&color=000000" className="w-5 h-5" alt="" />
+                            <GoogleMark />
                             <span>Daftar dengan Google</span>
                         </a>
-                    </div>  
+                    </div>
                 </form>
             </div>
 
             <p className="text-center text-sm text-gray-500 mt-6">
                 Sudah punya akun? <Link href={route('login')} className="text-brand-600 font-semibold no-underline hover:underline">Masuk.</Link>
             </p>
-        </GuestAuthLayout>
+        </AccountLayout>
     );
 }

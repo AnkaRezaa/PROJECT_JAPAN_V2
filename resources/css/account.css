@@ -1,0 +1,69 @@
+.account {
+    display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh;
+    background: #fffefa; color: #102f25; padding: 16px;
+}
+.account-story {
+    display: flex; flex-direction: column; position: sticky; top: 16px;
+    height: max(660px, 100svh - 32px); overflow: hidden; border-radius: 28px;
+    background: #102f25; color: white;
+}
+.account-home { position: absolute; z-index: 1; left: 7%; top: 5%; }
+.account-home img { height: 36px; }
+.account-land {
+    position: relative; background: linear-gradient(#c9ebdc,#fff3d9 60%);
+    flex: 1; min-height: 0;
+}
+.account-register .account-land { background: linear-gradient(#fce8c9,#fff4da 65%); }
+.account-land svg { width: 100%; height: 101%; position: absolute; inset: 0; }
+.account-pose {
+    position: absolute; left: 66%; bottom: 17%; height: 64%; aspect-ratio: 94/140;
+    translate: -50% 0; transform-origin: bottom;
+}
+.account-pose img { position: absolute; width: 223.4%; max-width: none; left: -70%; top: -24%; }
+.account-register .account-pose { aspect-ratio: 402/545; left: 64%; }
+.account-register .account-pose img { width: 224%; left: -54%; top: -34%; }
+.account-title { padding: 0 7% clamp(30px,6vh,76px); position: relative; }
+.account-title > div { font-size: 11px; letter-spacing: .13em; font-weight: 800; color: #a7e1b9; }
+.account-title h1 { margin: 18px 0; font-size: clamp(28px,3vw,60px); font-weight: 800; line-height: 1.13; letter-spacing: -.045em; }
+.account-title p { max-width: 52ch; line-height: 1.7; color: #d4e3db; }
+.account-title footer { font-size: 13px; color: #e4eee8; margin-top: 26px; }
+.account-title footer span { color: #ffcd74; letter-spacing: 3px; margin-right: 8px; }
+.account-panel { display: flex; flex-direction: column; align-items: center; padding: 24px 6% 6px; }
+.account-content { margin: auto; width: min(100%,460px); }
+.account-panel > footer { display: flex; gap: 22px; font-size: 12px; margin-top: 25px; color: #53685f; }
+.account-tabs { display: flex; border-radius: 15px; background: #edf2ec; padding: 5px; margin-bottom: 26px; }
+.account-tabs > * { flex: 1; text-align: center; font-size: 14px; line-height: 42px; font-weight: 700; color: #4d6657; }
+.account-tabs [aria-current] { background: white; color: #11623b; border-radius: 11px; box-shadow: 0 2px 7px #173e2720; }
+.account-tabs a:hover { color: #0c482c; }
+.account h2 { font-size: clamp(25px,2.2vw,38px); line-height: 1.2; font-weight: 800; letter-spacing: -.04em; margin-bottom: 7px; }
+.account form label { font-weight: 650; color: #243c30; }
+.account form label span { font-weight: 450; }
+.account form input:not([type=checkbox]) { min-height: 46px; background: white; border-color: #cddbd2; box-shadow: 0 2px 3px #16402705; }
+.account form input:not([type=checkbox]):focus { border-color: #14824b; box-shadow: 0 0 0 3px #168a4820; }
+.account form input[aria-invalid=true] { border-color: #b33b31; }
+.account form .relative:focus-within > svg { color: #15804b; }
+.account form .text-gray-400, .account .text-gray-500 { color: #596c63; }
+.account a.text-brand-600 { color: #107042; font-weight: 700; }
+.account form button[type=submit] { background: #126a40; color: white; min-height: 48px; box-shadow: 0 6px 16px -8px #11523066; }
+.account form button[type=submit]:enabled:hover { background: #104a31; }
+.account form input[type=checkbox] { flex-shrink: 0; }
+@media (min-width: 960px) and (max-height: 780px) {
+    .account-title { padding-bottom: 26px; }
+    .account-title h1 { font-size: min(3vw,38px); margin-block: 12px; }
+    .account-title p { font-size: 14px; }
+    .account-title footer { margin-top: 16px; }
+}
+@media (max-width: 959px) {
+    .account { display: block; padding: 0; }
+    .account-story { position: relative; top: 0; height: 120px; border-radius: 0; }
+    .account-home { top: 24px; left: 5%; }
+    .account-home img { height: 29px; }
+    .account-title { position: absolute; top: 63px; left: 5%; padding: 0; max-width: 46%; }
+    .account-title > div { font-size: 9px; letter-spacing: .06em; color: #234637; }
+    .account-title > :not(div) { display: none; }
+    .account-land svg { right: 0; left: auto; width: 58%; max-width: 320px; mask-image: linear-gradient(90deg,transparent,#000 30%); }
+    .account-pose, .account-register .account-pose { left: auto; right: 9%; translate: none; height: 74%; }
+    .account-panel { padding: 20px 5% 24px; }
+    .account-tabs { margin-bottom: 20px; }
+    .account form input:not([type=checkbox]) { font-size: 16px; }
+}
