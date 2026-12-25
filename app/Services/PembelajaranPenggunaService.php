@@ -400,18 +400,6 @@ class PembelajaranPenggunaService
         ];
     }
 
-    public function hasCompletedModule(Pengguna $user, ?int $moduleId): bool
-    {
-        if (! $moduleId) {
-            return true;
-        }
-
-        return $user->progress()
-            ->where('module_id', $moduleId)
-            ->whereNotNull('completed_at')
-            ->exists();
-    }
-
     private function completedModuleIds(Pengguna $user): array
     {
         return $user->progress()

@@ -27,7 +27,6 @@ use App\Services\AksesPremiumService;
 use App\Services\KloterBelajarService;
 use App\Services\KuisCampuranService;
 use App\Services\NotifikasiPenggunaService;
-use App\Services\QuickQuizSessionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -41,7 +40,6 @@ class BerandaController extends Controller
         AksesKuisPenggunaService $aksesKuis,
         AksesPremiumService $aksesPremium,
         KloterBelajarService $kloterBelajar,
-        QuickQuizSessionService $quickQuiz,
         KuisCampuranService $kuisCampuranService
     ) {
         $user = Auth::user();
@@ -115,7 +113,6 @@ class BerandaController extends Controller
                 ->where('status', 'active')
                 ->latest('end_date')
                 ->first(),
-            'quickQuiz' => $quickQuiz->summary($user),
             'dashboardMixedQuiz' => $kuisCampuranService->dashboardSummary($user),
             'lastCompletedQuiz' => $this->lastCompletedQuizPayload($user->id),
             'dailyGoal' => $this->dailyGoalPayload($user->id),

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { loadFontPreset } from '@/lib/fonts';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import ConfirmActionDialog from '@/Components/UI/ConfirmActionDialog';
@@ -190,10 +191,15 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
     const [fontAppliedMessage, setFontAppliedMessage] = useState(false);
     const [soundEffectsEnabled, setSoundEffectsEnabledState] = useState(areSoundEffectsEnabled);
 
+    useEffect(() => {
+        if (activeTab === 'settings') FONT_PRESETS.forEach(({ key }) => loadFontPreset(key));
+    }, [activeTab]);
+
     const applyFontPreset = (presetKey) => {
         const key = presetKey || selectedFont;
         setSelectedFont(key);
         setActiveFontPreset(key);
+        loadFontPreset(key);
         try {
             window.localStorage.setItem('tokuup_font_preset', key);
             document.documentElement.setAttribute('data-font-preset', key);

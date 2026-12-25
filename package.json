@@ -6,6 +6,8 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
+        "perf:audit": "node scripts/perf-audit.mjs",
+        "perf:lighthouse": "node scripts/perf-lighthouse.mjs",
         "dev": "vite"
     },
     "devDependencies": {

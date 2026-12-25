@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Head, Link, usePage } from '@inertiajs/react';
-import LiveClassRoom from '@/Components/Features/Presentation/LiveClassRoom';
 import PresentationStage from '@/Components/Features/Presentation/PresentationStage';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
@@ -9,6 +8,8 @@ import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import FullscreenIcon from '@mui/icons-material/Fullscreen';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import PauseIcon from '@mui/icons-material/Pause';
+
+const LiveClassRoom = React.lazy(() => import('@/Components/Features/Presentation/LiveClassRoom'));
 
 export default function ModePresentasi({ deck }) {
     const page = usePage();
@@ -68,7 +69,9 @@ export default function ModePresentasi({ deck }) {
         return (
             <>
                 <Head title={`Ruang Kelas - ${deck.title}`} />
-                <LiveClassRoom deck={deck} exitUrl={classroomExitUrl} />
+                <React.Suspense fallback={<div role="status">Memuat ruang kelas...</div>}>
+                    <LiveClassRoom deck={deck} exitUrl={classroomExitUrl} />
+                </React.Suspense>
             </>
         );
     }

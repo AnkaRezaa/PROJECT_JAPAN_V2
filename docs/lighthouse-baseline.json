@@ -1,0 +1,54 @@
+{
+  "mobile:/": {
+    "performance": 36,
+    "accessibility": 92,
+    "best-practices": 100,
+    "seo": 69,
+    "largest-contentful-paint": 17795.4158,
+    "first-contentful-paint": 10408.630724999999,
+    "cumulative-layout-shift": 0.01074810025851543,
+    "total-blocking-time": 839,
+    "server-response-time": 1119.832,
+    "total-byte-weight": 8033066,
+    "network-requests": 318
+  },
+  "desktop:/": {
+    "performance": 62,
+    "accessibility": 92,
+    "best-practices": 100,
+    "seo": 69,
+    "largest-contentful-paint": 4469.3175,
+    "first-contentful-paint": 2207.0614000000005,
+    "cumulative-layout-shift": 0.0003198882905758398,
+    "total-blocking-time": 37.6609499999995,
+    "server-response-time": 1261.068,
+    "total-byte-weight": 8084675,
+    "network-requests": 321
+  },
+  "mobile:/release-soon": {
+    "performance": 49,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 69,
+    "largest-contentful-paint": 13870.117500000006,
+    "first-contentful-paint": 8397.128175,
+    "cumulative-layout-shift": 0.001651805155220849,
+    "total-blocking-time": 337.5,
+    "server-response-time": 1158.274,
+    "total-byte-weight": 6674513,
+    "network-requests": 284
+  },
+  "desktop:/release-soon": {
+    "performance": 78,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 69,
+    "largest-contentful-paint": 2579.2485000000006,
+    "first-contentful-paint": 1644.5989199999997,
+    "cumulative-layout-shift": 0.0002568094591833757,
+    "total-blocking-time": 0,
+    "server-response-time": 739.539,
+    "total-byte-weight": 6674504,
+    "network-requests": 284
+  }
+}

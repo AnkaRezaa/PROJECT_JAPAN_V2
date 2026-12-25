@@ -386,7 +386,7 @@ it('renders dashboard mixed quiz and submits answer successfully', function () {
         ]);
 });
 
-it('exposes dashboardMixedQuiz summary in Beranda page', function () {
+it('exposes the mixed quiz summary without the legacy quick quiz on Beranda', function () {
     $f = kuisCampuranFixture();
 
     $this->actingAs($f['user'])
@@ -394,6 +394,7 @@ it('exposes dashboardMixedQuiz summary in Beranda page', function () {
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('User/Beranda/Beranda')
+            ->missing('quickQuiz')
             ->has('dashboardMixedQuiz')
             ->where('dashboardMixedQuiz.available', true)
             ->has('weakspotSummary'));

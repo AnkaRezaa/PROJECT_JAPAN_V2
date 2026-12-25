@@ -115,14 +115,14 @@ const USER_PAGE_TOURS = {
         steps: [
             {
                 id: 'quiz-header',
-                title: 'Progres, Nyawa & Audio',
-                description: 'Pantau sisa soal/nyawa di bagian atas, dan klik ikon speaker di kanan atas untuk mengatur narator otomatis.',
+                title: 'Progres & Audio',
+                description: 'Bilah di atas menunjukkan progres sesi. Tekan ikon speaker di kanan atas untuk menyalakan atau mematikan suara.',
                 selector: '[data-tour="quiz-header"]',
             },
             {
                 id: 'quiz-answer',
-                title: 'Jawab & Penguatan Otomatis',
-                description: 'Pilih atau ketik jawabanmu di sini. Soal yang keliru otomatis diulang di akhir sesi hingga kamu paham.',
+                title: 'Jawaban & Pengulangan',
+                description: 'Pilih atau ketik jawabanmu di sini. Soal yang masih salah akan muncul lagi di putaran tambahan.',
                 selector: '[data-tour="quiz-answer-area"]',
             },
         ],
@@ -396,7 +396,7 @@ function resolveUserPageKey(component = '', path = '') {
     if (component === 'User/Kuis/KuisCampuranRunner' || cleanPath.startsWith('/user/kuis-campuran')) return 'mixed_quiz';
     if (component === 'User/Kuis/QuickKuis' || cleanPath.startsWith('/user/dashboard-quiz')) return 'quick_quiz';
     if (component === 'User/Dokkai/Index' || cleanPath === '/user/dokkai') return 'dokkai_index';
-    if (component === 'User/Dokkai/KerjakanDokkai' || cleanPath.startsWith('/user/dokkai/')) return 'dokkai_runner';
+    if (component === 'User/Dokkai/PreviewDemo' || cleanPath.startsWith('/user/dokkai/')) return 'dokkai_runner';
     if (component === 'User/Review/Index' || cleanPath.startsWith('/user/review')) return 'review';
     if (component === 'User/RuangKelas/Index' || cleanPath === '/user/live-classes') return 'live_classes';
     if (component === 'User/Progress/Progress' || cleanPath.startsWith('/user/progress')) return 'progress';

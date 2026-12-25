@@ -12,10 +12,12 @@ import AppErrorBoundary from '@/Components/Errors/AppErrorBoundary';
 import { getAnalyticsConsent, initializeAnalytics, pushPageView } from '@/lib/analytics';
 import { resetScrollLock } from '@/lib/scrollLock';
 import * as Sentry from '@sentry/react';
+import { loadPageFonts } from '@/lib/fonts';
 
 const seoSiteName = import.meta.env.VITE_SEO_SITE_NAME || 'TOKU-UP';
 
 applyThemeVariables();
+loadPageFonts();
 
 const analyticsReady = getAnalyticsConsent() === 'granted' && initializeAnalytics();
 router.on('navigate', () => {
@@ -34,6 +36,7 @@ router.on('navigate', () => {
             document.documentElement.setAttribute('data-font-preset', savedPreset);
         }
     }
+    loadPageFonts();
 });
 
 const sentryEnabled = import.meta.env.VITE_SENTRY_ENABLED === 'true' && Boolean(import.meta.env.VITE_SENTRY_DSN);

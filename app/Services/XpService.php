@@ -103,23 +103,4 @@ class XpService
             || (int) ($exception->errorInfo[1] ?? 0) === 1062;
     }
 
-    /**
-     * Calculate quiz XP based on score percentage and quiz type (vocabulary, grammar, coming_soon)
-     */
-    public function calculateQuizXP(float $scorePercentage, ?string $quizType = 'vocabulary'): int
-    {
-        $config = app(GamifikasiConfigService::class)->quizXp($quizType);
-
-        if ($scorePercentage >= 100) {
-            return (int) ($config['perfect'] ?? 50);
-        }
-        if ($scorePercentage >= 80) {
-            return (int) ($config['score_80'] ?? 35);
-        }
-        if ($scorePercentage >= 60) {
-            return (int) ($config['score_60'] ?? 20);
-        }
-
-        return (int) ($config['participation'] ?? 0);
-    }
 }

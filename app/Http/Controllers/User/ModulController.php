@@ -980,11 +980,6 @@ class ModulController extends Controller
             ->first();
     }
 
-    private function firstQuizFor(Modul $modul, int $userId, bool $withQuestions = false): ?Kuis
-    {
-        return null;
-    }
-
     private function flashcardStats(int $userId, ?SetFlashcard $flashcardSet): array
     {
         if (! $flashcardSet) {
@@ -999,26 +994,6 @@ class ModulController extends Controller
                 ->where('skill', 'recognition')
                 ->whereIn('flashcard_id', $cardIds)
                 ->count(),
-        ];
-    }
-
-    private function quizStats(int $userId, ?Kuis $quiz): array
-    {
-        if (! $quiz) {
-            return ['done' => false, 'best_score' => null];
-        }
-
-        $bestScore = $quiz->relationLoaded('attempts')
-            ? $quiz->attempts->max('score')
-            : PengerjaanKuis::where('user_id', $userId)
-                ->regularQuiz()
-                ->where('quiz_id', $quiz->id)
-                ->where('status', 'completed')
-                ->max('score');
-
-        return [
-            'done' => $bestScore !== null && (int) $bestScore >= (int) ($quiz->passing_score ?? 70),
-            'best_score' => $bestScore,
         ];
     }
 

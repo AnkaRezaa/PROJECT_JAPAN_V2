@@ -90,6 +90,27 @@ jobs:
           php artisan test --compact
       - name: Validate deployment script
         run: bash -n scripts/deploy-vps.sh
+      - name: Report initial page sizes
+        continue-on-error: true
+        run: npm run perf:audit | tee storage/logs/perf-bundles.txt
+      - name: Lighthouse on isolated public pages
+        continue-on-error: true
+        timeout-minutes: 7
+        env:
+          PERF_TOOLS: ${{ runner.temp }}/perf-tools
+          DB_USERNAME: tokuup_ci
+          DB_PASSWORD: ci-test-password
+          DB_HOST: 127.0.0.1
+        run: |
+          npm install --prefix "$PERF_TOOLS" --no-audit --no-fund --ignore-scripts lighthouse@12.8.2 puppeteer-core@24.24.1
+          CHROME_PATH="$(command -v google-chrome)" npm run perf:lighthouse
+      - name: Upload performance reports
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: performance-${{ github.sha }}
+          path: storage/logs/perf-*
+          retention-days: 7
       - name: Package release
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         run: tar -czf "$RUNNER_TEMP/tokuup-release.tar.gz" public/build scripts/deploy-vps.sh
