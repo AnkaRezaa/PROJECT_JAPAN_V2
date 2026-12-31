@@ -45,8 +45,6 @@ export default function Index({
     const [isTestModalOpen, setIsTestModalOpen] = useState(false);
     const [copiedId, setCopiedId] = useState(null);
 
-    const isPremium = accessStatus.is_premium ?? false;
-
     const { data, setData, post, processing } = useForm({
         join_code: '',
     });
@@ -252,17 +250,17 @@ export default function Index({
                             </div>
 
                             {/* Status Langganan / Gate Notice */}
-                            {isPremium ? (
+                            {hasKloter ? (
                                 <div className="flex items-center gap-3.5 rounded-3xl border-2 border-[#58CC02]/45 bg-green-50/75 p-4 shadow-[0_5px_0_0_#d9f99d] dark:border-[#58CC02]/40 dark:bg-green-950/25 dark:shadow-[0_5px_0_0_rgba(88,204,2,0.18)]">
                                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#58CC02] text-white">
                                         <CheckCircleIcon sx={{ fontSize: 20 }} />
                                     </div>
                                     <div>
                                         <p className="text-xs font-black text-gray-900 dark:text-white">
-                                            Akses Kelas Live Terbuka Penuh
+                                            Jadwal kelas mentor
                                         </p>
                                         <p className="text-xs font-medium text-gray-600 dark:text-gray-300">
-                                            Status member Anda aktif. Anda dapat mengikuti seluruh sesi tatap muka dan bimbingan bersama mentor.
+                                            Sesi live mengikuti jadwal dan akses kloter masing-masing. {accessStatus.detail}
                                         </p>
                                     </div>
                                 </div>
@@ -277,9 +275,7 @@ export default function Index({
                                                 Khusus Member Kloter Bimbingan
                                             </h3>
                                             <p className="mt-0.5 text-xs font-medium text-gray-600 dark:text-gray-300">
-                                                {hasKloter
-                                                    ? 'Tingkatkan paket untuk bergabung ke sesi tatap muka interaktif ini.'
-                                                    : 'Daftar paket belajar ber-kloter untuk mendapatkan bimbingan mentor.'}
+                                                Sesi live memerlukan keanggotaan kloter. Akses kelas mandiri hanya mencakup materi belajar mandiri.
                                             </p>
                                         </div>
                                     </div>

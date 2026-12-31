@@ -16,7 +16,7 @@ class KelasPenggunaPayloadService
     ) {
     }
 
-    public function forProgram(Pengguna $user, ProgramPembelajaran $program): array
+    public function forProgram(Pengguna $user, ProgramPembelajaran $program, ?array $classes = null): array
     {
         $program->loadMissing([
             'level:id,level_name',
@@ -48,18 +48,37 @@ class KelasPenggunaPayloadService
         $pendingEnrollment = $enrollmentStates->firstWhere('status', 'paid_pending_approval');
         $rejectedEnrollment = $enrollmentStates->firstWhere('status', 'rejected');
         $mode = $firstPlan?->scope_type;
-        $hasClassAccess = $this->aksesPremium->punyaAksesKelas($user, $program->id);
+        $classes ??= $this->aksesPremium->riwayatAksesKelas($user);
+        $access = $this->aksesPremium->aksesUntukProgram($classes, $program->id);
+        $hasClassAccess = $access['state'] === 'active';
+        $state = match (true) {
+            $hasClassAccess => 'active',
+            (bool) $rejectedEnrollment => 'refund',
+            (bool) $pendingEnrollment => 'pending',
+            default => $access['state'],
+        };
 
         return [
             'thumbnail_url' => $this->thumbnailUrl($program->thumbnail_url),
             'instructor_name' => $program->instructor_name,
             'level' => $program->level?->level_name,
             'type' => $program->level?->level_name ? 'Kelas '.$program->level->level_name : 'Kelas utama',
-            'status' => $hasClassAccess ? 'Aktif' : 'Preview',
+            'access_state' => $state,
+            'other_class_active' => $state === 'trial' && collect($classes)->contains('state', 'active'),
+            'access_date_label' => in_array($state, ['active', 'expired'], true) ? $access['date_label'] : null,
+            'status' => match ($state) {
+                'active' => 'Aktif',
+                'expired' => 'Akses berakhir',
+                'unavailable' => 'Kelas tidak tersedia',
+                'cancelled' => 'Akses dibatalkan',
+                'pending' => 'Menunggu persetujuan mentor',
+                'refund' => 'Refund sedang diproses',
+                default => 'Preview',
+            },
             'has_class_access' => $hasClassAccess,
             'waiting_for_kloter' => false,
-            'waiting_for_approval' => (bool) $pendingEnrollment,
-            'refund_required' => (bool) $rejectedEnrollment,
+            'waiting_for_approval' => $state === 'pending',
+            'refund_required' => $state === 'refund',
             'access_mode' => $mode,
             'access_mode_label' => ($mode !== null ? $mode === AksesLanggananService::SCOPE_KLOTER : $program->isMentor()) ? 'Kelas Mentor' : 'Kelas Mandiri',
             'kloter' => $kloterAktif ? [

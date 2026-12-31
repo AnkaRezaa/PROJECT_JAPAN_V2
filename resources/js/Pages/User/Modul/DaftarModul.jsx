@@ -381,7 +381,7 @@ function CourseAccessPanel({ program, processing, error, onCheckout }) {
         return (
             <aside className="rounded-2xl border border-emerald-200 bg-emerald-50/85 p-4 text-emerald-950 shadow-sm dark:border-emerald-900/60 dark:bg-emerald-950/25 dark:text-emerald-100">
                 <div className="flex items-center gap-2 text-sm font-black"><CheckCircleIcon sx={{ fontSize: 19 }} />Kelas aktif</div>
-                <p className="mt-2 text-sm leading-6 text-emerald-800 dark:text-emerald-200">Roadmap dan materi kelas sudah dapat kamu lanjutkan.</p>
+                <p className="mt-2 text-sm leading-6 text-emerald-800 dark:text-emerald-200">Akses aktif{program.access_date_label && <> sampai {program.access_date_label}</>}.</p>
             </aside>
         );
     }
@@ -404,6 +404,9 @@ function CourseAccessPanel({ program, processing, error, onCheckout }) {
         );
     }
 
+    if (program?.access_state === 'unavailable') {
+        return <aside className="rounded-2xl bg-amber-50 p-4 text-sm font-bold text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">Keanggotaan kelas belum aktif. Hubungi admin untuk memeriksa akses.</aside>;
+    }
     if (!selectedPlan) return null;
 
     const canCheckout = !isMentored || Boolean(selectedKloterId);
@@ -412,7 +415,7 @@ function CourseAccessPanel({ program, processing, error, onCheckout }) {
         <aside className="rounded-2xl border border-gray-200 bg-white/95 p-4 shadow-lg shadow-brand-950/5 backdrop-blur dark:border-gray-800 dark:bg-gray-900/95 lg:sticky lg:top-6">
             <div className="flex items-start justify-between gap-3">
                 <div>
-                    <p className="text-[11px] font-black uppercase tracking-[0.14em] text-brand-600 dark:text-brand-300">Buka akses kelas</p>
+                    <p className="text-[11px] font-black uppercase tracking-[0.14em] text-brand-600 dark:text-brand-300">{program?.access_state === 'expired' ? 'Perpanjang akses' : 'Buka akses kelas'}</p>
                     <p className="mt-1 text-xl font-black text-gray-950 dark:text-white">{selectedPlan.price_formatted}</p>
                     <p className="mt-1 text-xs font-semibold text-gray-500 dark:text-gray-400">
                         {Number(selectedPlan.duration_days) > 0 ? `Akses ${selectedPlan.duration_days} hari` : 'Masa akses mengikuti paket'}
@@ -447,7 +450,7 @@ function CourseAccessPanel({ program, processing, error, onCheckout }) {
                 {processing ? 'Membuka pembayaran...' : isMentored ? 'Daftar Kelas Mentor' : 'Buka Akses'}
                 <PlayArrowIcon sx={{ fontSize: 18 }} />
             </button>
-            <p className="mt-3 text-xs leading-5 text-gray-500 dark:text-gray-400">Kamu tetap dapat mencoba Week 1 sebelum membuka akses penuh.</p>
+            <p className="mt-3 text-xs leading-5 text-gray-500 dark:text-gray-400">Materi Minggu 1 tersedia gratis.</p>
         </aside>
     );
 }
@@ -1827,7 +1830,7 @@ function WeekRoadmapSection({ week, expanded, onToggle, onOpenDokkai, onOpenGram
     const [dayAnchorEl, setDayAnchorEl] = useState(null);
     const locked = ['locked', 'unavailable'].includes(week.status);
     const canExpand = !locked || Boolean(week.live_session);
-    const completedDays = days.filter((day) => day.status === 'done').length;
+    const completedDays = week.completed_days ?? days.filter((day) => day.status === 'done').length;
     const progress = days.length > 0 ? Math.round((completedDays / days.length) * 100) : 0;
 
     useEffect(() => {
@@ -1899,7 +1902,7 @@ function WeekRoadmapSection({ week, expanded, onToggle, onOpenDokkai, onOpenGram
                                     ? 'bg-brand-100 text-brand-700 dark:bg-[#12351f] dark:text-green-200'
                                     : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'
                         }`}>
-                            {itemStatusLabel(week)}
+                            {week.access_expired ? 'Akses berakhir' : itemStatusLabel(week)}
                         </span>
                     </span>
                     <span className="block truncate text-sm font-black text-gray-900 sm:text-base dark:text-white">
@@ -1913,7 +1916,7 @@ function WeekRoadmapSection({ week, expanded, onToggle, onOpenDokkai, onOpenGram
                             <span className="shrink-0 text-[10px] font-bold text-gray-500 dark:text-gray-400">{completedDays}/{days.length} Hari</span>
                         </span>
                     ) : (
-                        <span className="mt-1 block line-clamp-2 text-[10px] font-semibold text-gray-400">{week.lock_reason}</span>
+                        <span className="mt-1 block text-xs font-semibold text-gray-600 dark:text-gray-300">{completedDays > 0 && <strong>{completedDays}/{days.length} hari selesai. </strong>}{week.lock_reason}</span>
                     )}
                 </span>
                 {!locked && week.opening_dialog?.lines?.length > 0 && (
@@ -2470,6 +2473,7 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
     const [seenOpeningIds, setSeenOpeningIds] = useState(() => new Set());
 
     useScrollLock(Boolean(activeDokkaiQuiz));
+    const completedDays = displayWeeks.reduce((sum, week) => sum + (week.completed_days || 0), 0);
     const completedWeekCount = displayWeeks.filter((week) => week.status === 'done').length;
     const roadmapProgress = displayWeeks.length > 0
         ? Math.round((completedWeekCount / displayWeeks.length) * 100)
@@ -2645,7 +2649,7 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
                                     <div className="min-w-0">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
-                                                {program?.has_class_access ? 'Kelas aktif' : 'Preview Week 1 Gratis'}
+                                                {program?.has_class_access ? 'Kelas aktif' : program?.access_state === 'trial' ? 'Uji coba Minggu 1' : program?.status}
                                             </span>
                                             {program?.access_mode_label && <span className="rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-gray-600 dark:bg-gray-900/80 dark:text-gray-300">{program.access_mode_label}</span>}
                                         </div>
@@ -2669,7 +2673,17 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
                                                 </button>
                                             )}
                                         </div>
-                                        {!program?.has_class_access && <a href="#roadmap" className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl border border-brand-200 bg-white/75 px-3.5 text-sm font-black text-brand-700 transition hover:bg-brand-50 dark:border-green-900/70 dark:bg-gray-900/75 dark:text-green-200 dark:hover:bg-[#12351f]"><PlayArrowIcon sx={{ fontSize: 18 }} />Coba Week 1</a>}
+                                        {program?.other_class_active && (
+                                            <p className="mt-3 text-sm font-semibold text-sky-800 dark:text-sky-200">Paket aktifmu berlaku untuk kelas lain. Kamu bisa mencoba Minggu 1 di sini.</p>
+                                        )}
+                                        {program?.access_state === 'expired' && (
+                                            <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+                                                <p className="font-black">Akses kelas berakhir pada {program.access_date_label}.</p>
+                                                <p className="mt-1">{completedDays > 0 ? <>{completedDays} hari belajar selesai. Progres kamu tetap tersimpan. </> : null}Perpanjang akses untuk membuka materi setelah Minggu 1.</p>
+                                                <Link className="mt-2 inline-block font-bold underline underline-offset-4" href={route('profile.edit', { tab: 'accessKey' })}>Gunakan Access Key</Link>
+                                            </div>
+                                        )}
+                                        {program?.access_state === 'trial' && <a href="#roadmap" className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl border border-brand-200 bg-white/75 px-3.5 text-sm font-black text-brand-700 transition hover:bg-brand-50 dark:border-green-900/70 dark:bg-gray-900/75 dark:text-green-200 dark:hover:bg-[#12351f]"><PlayArrowIcon sx={{ fontSize: 18 }} />Coba Minggu 1</a>}
                                     </div>
                                 </div>
 
@@ -2690,19 +2704,14 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
                             <CourseAccessPanel program={program} processing={checkoutProcessing} error={checkoutError} onCheckout={startCheckout} />
                         </div>
 
-                        <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-gray-500 dark:text-gray-400">
-                            <span className={`h-2 w-2 rounded-full ${program?.kloter ? 'bg-emerald-500' : 'bg-gray-400'}`} />
-                            {program?.kloter ? (
-                                <>
-                                    <span className="font-black text-gray-700 dark:text-gray-200">{program.kloter.nama}</span>
-                                    <span>- Minggu aktif {program.kloter.minggu_aktif || 0}</span>
-                                    <span>- Mulai {program.kloter.tanggal_mulai || '-'}</span>
-                                </>
-                            ) : (
-                                <span>Jadwal umum aktif</span>
-                            )}
-                        </div>
-
+                        {program?.has_class_access && program?.kloter && (
+                            <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-gray-500 dark:text-gray-400">
+                                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                                <span className="font-black text-gray-700 dark:text-gray-200">{program.kloter.nama}</span>
+                                <span>- Minggu aktif {program.kloter.minggu_aktif || 0}</span>
+                                <span>- Mulai {program.kloter.tanggal_mulai || '-'}</span>
+                            </div>
+                        )}
                     </div>
                 </header>
 

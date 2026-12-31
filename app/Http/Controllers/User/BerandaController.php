@@ -108,11 +108,6 @@ class BerandaController extends Controller
             'learningDashboard' => $this->learningDashboardPayload($user, $aksesPremium, $aksesKuis, $kloterBelajar),
             'rewardHistory' => LogReward::where('user_id', $user->id)->latest()->take(10)->get(),
             'news' => $news,
-            'activeSubscription' => $user->subscriptions()
-                ->with('paymentPlan:id,name')
-                ->where('status', 'active')
-                ->latest('end_date')
-                ->first(),
             'dashboardMixedQuiz' => $kuisCampuranService->dashboardSummary($user),
             'lastCompletedQuiz' => $this->lastCompletedQuizPayload($user->id),
             'dailyGoal' => $this->dailyGoalPayload($user->id),

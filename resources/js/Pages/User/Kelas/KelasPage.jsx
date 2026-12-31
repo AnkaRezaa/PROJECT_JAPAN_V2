@@ -45,10 +45,19 @@ const accessMeta = (item) => {
         };
     }
 
+    if (['expired', 'cancelled', 'unavailable'].includes(item.access_state)) {
+        return {
+            key: 'inactive',
+            label: item.status,
+            icon: AccessTimeIcon,
+            className: 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200',
+        };
+    }
+
     if (!item.has_class_access) {
         return {
             key: 'trial',
-            label: 'Trial Minggu 1',
+            label: 'Uji coba Minggu 1',
             icon: PlayArrowIcon,
             className: 'bg-sky-50 text-sky-700 dark:bg-sky-900/25 dark:text-sky-300',
         };
@@ -106,7 +115,7 @@ function ProgressBar({ value }) {
 function OwnedCourseCard({ item }) {
     const meta = accessMeta(item);
     const MetaIcon = meta.icon;
-    const isTrial = !item.has_class_access;
+    const isTrial = meta.key === 'trial';
     const liveActionLabel = item.live_session?.is_live ? 'Masuk Kelas Live'
         : item.live_session?.is_today && item.live_session.time_formatted ? `Jadwal Kelas Live: ${item.live_session.time_formatted}` : 'Kelas Live';
 
@@ -145,7 +154,16 @@ function OwnedCourseCard({ item }) {
                         <ProgressBar value={item.progress} />
                     </div>
                 )}
-                {item.kloter && (
+                {isTrial && item.other_class_active && (
+                    <p className="mt-2 text-xs font-semibold text-gray-700 dark:text-gray-300">Paket aktifmu berlaku untuk kelas lain.</p>
+                )}
+                {item.access_state === 'active' && item.access_date_label && (
+                    <p className="mt-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">Aktif sampai {item.access_date_label}</p>
+                )}
+                {item.access_state === 'expired' && (
+                    <p className="mt-2 text-sm font-semibold text-amber-900 dark:text-amber-200">Berakhir pada {item.access_date_label}. Progres tetap tersimpan.</p>
+                )}
+                {item.kloter && item.has_class_access && (
                     <p className="mt-2 text-xs font-extrabold text-gray-600 [overflow-wrap:anywhere] dark:text-gray-400 sm:mt-3">
                         {item.kloter.nama} - Minggu {item.kloter.minggu_aktif || 0}
                     </p>
@@ -172,8 +190,7 @@ function OwnedCourseCard({ item }) {
                         href={item.href}
                         className="mr-auto inline-flex min-h-11 max-w-full items-center justify-center gap-1.5 rounded-2xl bg-[#58CC02] px-4 py-2 text-xs font-black uppercase tracking-wide text-white shadow-[0_4px_0_0_#46A302] transition hover:bg-[#4ec002] active:translate-y-[2px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:mr-0 sm:px-5 sm:text-sm"
                     >
-                        <span className="sm:hidden">{isTrial ? (item.progress > 0 ? 'Lanjut uji coba' : 'Mulai uji coba') : 'Lanjutkan'}</span>
-                        <span className="hidden sm:inline">{isTrial ? (item.progress > 0 ? 'Lanjutkan Trial' : 'Mulai Trial Minggu 1') : 'Lanjutkan'}</span>
+                        {meta.key === 'inactive' ? 'Lihat akses' : isTrial ? (item.progress > 0 ? 'Lanjut uji coba' : 'Coba Minggu 1') : 'Lanjutkan'}
                         <PlayArrowIcon sx={{ fontSize: isTrial ? 16 : 18 }} aria-hidden="true" />
                     </Link>
 
@@ -201,22 +218,22 @@ function OwnedCourseCard({ item }) {
 
 export default function KelasPage({ programs = [], activeLiveToday = null }) {
     const enrolledCourses = useMemo(
-        () => programs.filter((item) => item.has_class_access || item.waiting_for_approval || item.refund_required),
+        () => programs.filter((item) => accessMeta(item).key !== 'trial'),
         [programs],
     );
 
     const trialCourses = useMemo(
-        () => programs.filter((item) => !item.has_class_access && !item.waiting_for_approval && !item.refund_required),
+        () => programs.filter((item) => accessMeta(item).key === 'trial'),
         [programs],
     );
 
     const activeEnrolled = useMemo(
-        () => enrolledCourses.filter((item) => !item.waiting_for_approval && !item.refund_required),
+        () => enrolledCourses.filter((item) => accessMeta(item).key === 'active'),
         [enrolledCourses],
     );
 
-    const waitingEnrolled = useMemo(
-        () => enrolledCourses.filter((item) => item.waiting_for_approval || item.refund_required),
+    const otherEnrolled = useMemo(
+        () => enrolledCourses.filter((item) => accessMeta(item).key !== 'active'),
         [enrolledCourses],
     );
 
@@ -224,8 +241,9 @@ export default function KelasPage({ programs = [], activeLiveToday = null }) {
         if (activeEnrolled.length > 0) {
             return [...activeEnrolled].sort((left, right) => clampProgress(right.progress) - clampProgress(left.progress))[0] ?? null;
         }
+        if (enrolledCourses.length) return null;
         return [...trialCourses].sort((left, right) => clampProgress(right.progress) - clampProgress(left.progress))[0] ?? null;
-    }, [activeEnrolled, trialCourses]);
+    }, [activeEnrolled, enrolledCourses, trialCourses]);
 
     return (
         <AuthenticatedLayout header={false}>
@@ -350,14 +368,14 @@ export default function KelasPage({ programs = [], activeLiveToday = null }) {
                                         <span className="sm:hidden">Kelas Terdaftar</span>
                                         <span className="hidden sm:inline">Program Pembelajaran Terdaftar</span>
                                     </h2>
-                                    <p className="hidden text-xs font-medium text-gray-500 dark:text-gray-400 sm:block">Kelas aktif dan program bimbingan mentor yang kamu ikuti.</p>
+                                    <p className="hidden text-xs font-medium text-gray-500 dark:text-gray-400 sm:block">Lihat masa akses dan progres setiap kelas.</p>
                                 </div>
                                 <span className="rounded-full bg-sky-100 px-3 py-0.5 text-xs font-black text-sky-800 dark:bg-sky-950/60 dark:text-sky-300">{enrolledCourses.length} kelas</span>
                             </div>
 
                             <div className="space-y-3 sm:space-y-4">
                                 {activeEnrolled.map((item) => <OwnedCourseCard key={item.id} item={item} />)}
-                                {waitingEnrolled.map((item) => <OwnedCourseCard key={item.id} item={item} />)}
+                                {otherEnrolled.map((item) => <OwnedCourseCard key={item.id} item={item} />)}
                             </div>
                         </section>
                     )}

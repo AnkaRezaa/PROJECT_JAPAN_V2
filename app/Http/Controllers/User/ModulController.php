@@ -178,7 +178,7 @@ class ModulController extends Controller
         $completedModulIds = collect();
         $viewableExamMap = $examAccess->viewableExamMap($user, $moduls->flatMap(fn ($module) => $module->days->pluck('exam'))->filter());
 
-        $weeks = $moduls->values()->map(function (Modul $modul, int $index) use (&$completedModulIds, $user, $aksesPremium, $moduls, $program, $kloterAktif, $mingguAktifKloter, $aksesKuis, $liveSessionsByModule, $liveRsvps, $canAccessLiveMaterials, $kickedLiveSessionIds, $viewableExamMap, $tokuDialogService, $seenModuleDialogIds) {
+        $weeks = $moduls->values()->map(function (Modul $modul, int $index) use (&$completedModulIds, $user, $aksesPremium, $moduls, $program, $kloterAktif, $mingguAktifKloter, $aksesKuis, $liveSessionsByModule, $liveRsvps, $canAccessLiveMaterials, $kickedLiveSessionIds, $viewableExamMap, $tokuDialogService, $seenModuleDialogIds, $classAccess) {
             $flashcardSet = $this->firstFlashcardSetFor($modul);
             $flashcardStats = $this->flashcardStats($user->id, $flashcardSet);
             $presentationCount = $modul->presentationDecks->count();
@@ -526,12 +526,18 @@ class ModulController extends Controller
                 'week_number' => $modul->week_number ?? ($index + 1),
                 'subtitle' => $modul->description ?? 'Flashcard dan kuis mingguan.',
                 'status' => $status,
+                'completed_days' => $completedDayIds->count(),
+                'access_expired' => $hasContent && $isSubscriptionLocked && $classAccess['access_state'] === 'expired',
                 'is_premium' => (bool) $modul->level?->is_premium,
-                'lock_reason' => ! $hasContent
-                    ? 'Konten minggu ini belum tersedia.'
-                    : ($isKloterLocked
-                        ? 'Minggu ini belum terbuka untuk kloter kamu.'
-                        : ($isSubscriptionLocked ? 'Preview gratis hanya membuka Week 1.' : 'Selesaikan minggu sebelumnya.')),
+                'lock_reason' => match (true) {
+                    ! $hasContent => 'Konten minggu ini belum tersedia.',
+                    $isSubscriptionLocked && $classAccess['access_state'] === 'expired' =>
+                        'Akses kelas berakhir pada '.$classAccess['access_date_label'].'. Progres tetap tersimpan.',
+                    $isSubscriptionLocked && ! in_array($classAccess['access_state'], ['active', 'trial'], true) => $classAccess['status'].'.',
+                    $isKloterLocked => 'Minggu ini belum terbuka untuk kloter kamu.',
+                    $isSubscriptionLocked => 'Uji coba gratis hanya mencakup Minggu 1 di kelas ini.',
+                    default => 'Selesaikan minggu sebelumnya.',
+                },
                 'has_content' => $hasContent,
                 'has_study_content' => $hasFlashcard || $hasDayContent,
                 'flashcard_set_id' => $flashcardSet?->id,

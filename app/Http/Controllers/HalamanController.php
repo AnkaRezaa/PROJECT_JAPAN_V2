@@ -488,11 +488,6 @@ class HalamanController extends Controller
                     && $googleConfirmationAt >= now()->subMinutes(5)->timestamp,
                 'open_dialog' => (bool) $request->session()->get('reopen_delete_dialog', false),
             ],
-            'activeSubscription' => $user?->subscriptions()
-                ->with('paymentPlan:id,name')
-                ->where('status', 'active')
-                ->latest('end_date')
-                ->first(),
             'recentTransactions' => Transaksi::query()
                 ->with(['paymentPlan:id,name', 'programPembelajaran:id,title'])
                 ->where('user_id', $user?->id)
@@ -575,6 +570,7 @@ class HalamanController extends Controller
                 });
         }
 
+        $classHistory = $aksesPremium->riwayatAksesKelas($user);
         $programs = ProgramPembelajaran::with(['level', 'modules' => fn ($query) => $query
             ->where('status', 'published')
             ->withCount([
@@ -596,7 +592,7 @@ class HalamanController extends Controller
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
-            ->map(function (ProgramPembelajaran $program) use ($user, $aksesPremium, $kelasPayload, $activeLiveSessionsByProgram) {
+            ->map(function (ProgramPembelajaran $program) use ($user, $aksesPremium, $kelasPayload, $activeLiveSessionsByProgram, $classHistory) {
                 $modules = $program->modules;
                 $moduleIds = $modules->pluck('id');
                 $accessibleCount = $modules->filter(fn (Modul $modul) => $aksesPremium->bolehAksesModul($user, $modul))->count();
@@ -616,7 +612,7 @@ class HalamanController extends Controller
                     ->where('status', 'completed')
                     ->exists();
                 $isTrialActive = $completedCount > 0 || $hasDayProgress || $hasQuizAttempt;
-                $classAccess = $kelasPayload->forProgram($user, $program);
+                $classAccess = $kelasPayload->forProgram($user, $program, $classHistory);
 
                 return [
                     'id' => $program->id,
@@ -628,7 +624,7 @@ class HalamanController extends Controller
                     'accessible_lessons' => $accessibleCount,
                     'progress' => $modules->count() > 0 ? (int) round(($completedCount / $modules->count()) * 100) : 0,
                     'href' => route('user.modul.program', $program->slug),
-                    'is_trial_active' => $isTrialActive,
+                    'is_trial_active' => $classAccess['access_state'] === 'trial' && $isTrialActive,
                     'live_session' => $activeLiveSessionsByProgram->get($program->id),
                     ...$classAccess,
                     'resource_summary' => [

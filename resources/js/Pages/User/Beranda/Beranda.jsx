@@ -202,7 +202,6 @@ export default function BerandaUser({
     learningDashboard = { programs: [], resources: [] },
     rewardHistory = [],
     news = [],
-    activeSubscription = null,
     dashboardMixedQuiz = { available: false, program_count: 0, programs: [], start_url: '', target_count: 10, xp_reward: 30 },
     lastCompletedQuiz = null,
     dailyGoal = {},
@@ -217,7 +216,7 @@ export default function BerandaUser({
 
     const authUser = usePage().props.auth?.user || {};
     const accessStatus = authUser.access_status || user.access_status || {};
-    const isPremium = user.subscription_status === 'premium' || accessStatus.is_premium;
+    const isPremium = Boolean(accessStatus.is_premium);
 
     const ownedPrograms = learningDashboard?.programs || [];
     const activeLearning = learningDashboard?.next_module || null;
@@ -332,11 +331,11 @@ export default function BerandaUser({
                         </div>
                         <div className="min-w-0 pl-2.5">
                             <dt className="text-xs font-bold text-white/85">Akses</dt>
-                            <dd className={`text-sm font-black ${isPremium ? 'text-amber-300' : ''}`}>{isPremium ? 'Premium' : 'Gratis'}</dd>
+                            <dd className={`text-sm font-black ${isPremium ? 'text-amber-300' : ''}`}>{accessStatus.label}</dd>
                         </div>
                     </dl>
-                    {isPremium && activeSubscription && (
-                        <p className="mt-2 text-xs font-semibold text-white/90">Premium aktif sampai {new Date(activeSubscription.end_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                    {accessStatus.detail && (
+                        <p className="mt-2 text-xs font-semibold text-white/90">{accessStatus.detail}</p>
                     )}
                 </header></HeroCarousel>}
 
@@ -388,13 +387,13 @@ export default function BerandaUser({
                             <div className="flex items-center gap-2 rounded-2xl border-2 border-gray-200 bg-white px-4 py-2 shadow-[0_4px_0_0_#d1d5db] dark:border-gray-700 dark:bg-gray-900 dark:shadow-[0_4px_0_0_#111827]">
                                 {isPremium ? <KabutoIcon className="h-4 w-4 text-amber-500" /> : <ScrollIcon className="h-4 w-4 text-gray-500" />}
                                 <span className="text-xs font-extrabold text-gray-500 dark:text-gray-400">Akses</span>
-                                <span className={`text-sm font-black ${isPremium ? 'text-amber-600 dark:text-amber-300' : 'text-gray-900 dark:text-white'}`}>{isPremium ? 'Premium' : 'Gratis'}</span>
+                                <span className={`text-sm font-black ${isPremium ? 'text-amber-600 dark:text-amber-300' : 'text-gray-900 dark:text-white'}`}>{accessStatus.label}</span>
                             </div>
                         </div>
 
-                        {isPremium && activeSubscription && (
+                        {accessStatus.detail && (
                             <div className="mt-4 rounded-full border-2 border-amber-300 bg-amber-50 px-4 py-1 text-xs font-black text-amber-800 shadow-[0_2px_0_0_#fcd34d] dark:border-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
-                                Premium aktif sampai {new Date(activeSubscription.end_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+                                {accessStatus.detail}
                             </div>
                         )}
                     </div>
@@ -669,7 +668,7 @@ export default function BerandaUser({
                                                     {ownedPrograms.length} Kelas Aktif
                                                 </span>
                                                 <span className={`rounded-full px-3 py-1 ${isPremium ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'}`}>
-                                                    {isPremium ? 'Akses Premium' : 'Akses Gratis'}
+                                                    {accessStatus.label}
                                                 </span>
                                             </div>
                                         </div>

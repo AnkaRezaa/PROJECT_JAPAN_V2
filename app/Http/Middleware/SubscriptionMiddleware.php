@@ -47,9 +47,21 @@ class SubscriptionMiddleware
         }
 
         if ($module && ! $this->aksesPremium->bolehAksesModul($user, $module)) {
+            $access = $this->aksesPremium->aksesUntukProgram(
+                $this->aksesPremium->riwayatAksesKelas($user),
+                (int) $module->program_pembelajaran_id
+            );
+            $message = match ($access['state']) {
+                'expired' => 'Akses kelas berakhir pada '.$access['date_label'].'. Progres tetap tersimpan.',
+                'cancelled' => 'Akses kelas telah dibatalkan.',
+                'unavailable' => 'Kelas belum tersedia. Hubungi admin.',
+                'active' => 'Minggu ini belum terbuka untuk kloter kamu.',
+                default => 'Uji coba gratis hanya mencakup Minggu 1 di kelas ini.',
+            };
+
             return redirect()
                 ->route('pricing')
-                ->with('error', 'Preview gratis hanya membuka materi dan kuis Week 1. Upgrade Premium untuk membuka Week berikutnya.');
+                ->with('error', $message);
         }
 
         return $next($request);

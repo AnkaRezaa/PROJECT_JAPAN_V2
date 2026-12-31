@@ -456,7 +456,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
     };
 
     const accessStatus = user?.access_status || {};
-    const isPremiumUser = accessStatus.is_premium ?? user?.subscription_status === 'premium';
+    const isPremiumUser = Boolean(accessStatus.is_premium);
 
     const userMenu = [
         {
@@ -821,14 +821,15 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                             </span>
                             {isPremiumUser && (
                                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-                                    <WorkspacePremiumIcon sx={{ fontSize: 11 }} /> Premium
+                                    <WorkspacePremiumIcon sx={{ fontSize: 11 }} /> {accessStatus.label}
                                 </span>
                             )}
                         </span>
                         <span className="mt-0.5 block truncate text-xs font-medium text-gray-700 dark:text-gray-300">{user?.email}</span>
-                        {isPremiumUser && accessStatus.active_until_label && (
-                            <span className="mt-0.5 block truncate text-[10px] font-bold text-amber-600 dark:text-amber-300">
-                                Aktif sampai {accessStatus.active_until_label}
+                        {isUser && accessStatus.label && (
+                            <span className="mt-1 block text-xs font-semibold leading-4 text-gray-700 [overflow-wrap:anywhere] dark:text-gray-300">
+                                {!isPremiumUser && <strong className="block">{accessStatus.label}</strong>}
+                                {accessStatus.detail}
                             </span>
                         )}
                     </span>

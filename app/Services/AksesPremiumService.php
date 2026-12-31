@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
-use App\Models\Langganan;
 use App\Models\Modul;
 use App\Models\Pengguna;
+use Illuminate\Support\Carbon;
 
 class AksesPremiumService
 {
@@ -74,27 +74,113 @@ class AksesPremiumService
         return $mingguAktif === null || (int) $module->week_number <= $mingguAktif;
     }
 
+    /**
+     * One entry per subscription scope. Keep exam eligibility separate from
+     * the classes the student can actually open in the published catalog.
+     */
+    public function riwayatAksesKelas(Pengguna $user): array
+    {
+        $today = today();
+        $rows = $user->subscriptions()
+            ->with('programPembelajaran:id,title,status')
+            ->withExists(['anggotaKloter as anggota_aktif' => fn ($query) => $query->where('status', 'active')])
+            ->orderByDesc('end_date')
+            ->orderByDesc('id')
+            ->get();
+        $classes = [];
+        foreach ($rows as $row) {
+            $global = in_array($row->scope_type, [null, 'global'], true);
+            $id = $global ? 0 : $row->program_pembelajaran_id;
+            if (! $global && (! $id || ! $row->programPembelajaran)) {
+                continue;
+            }
+            $published = $global || $row->programPembelajaran->status === 'published';
+            $eligible = $global || $row->scope_type === 'program'
+                || ($row->scope_type === 'kloter' && $row->anggota_aktif);
+            $state = match (true) {
+                $row->status === 'cancelled' => 'cancelled',
+                $row->status === 'expired' || $row->end_date?->lt($today) => 'expired',
+                $row->status !== 'active' || ! $row->end_date => 'unavailable',
+                ! $published || ! $eligible => 'unavailable',
+                default => 'active',
+            };
+            // An existing valid grant takes precedence over older or revoked ones.
+            if (isset($classes[$id]) && ($classes[$id]['state'] === 'active' || $state !== 'active')) {
+                continue;
+            }
+            $classes[$id] = [
+                'program_id' => $id,
+                'title' => $global ? 'Semua kelas' : $row->programPembelajaran->title,
+                'state' => $state,
+                'published' => $published,
+                'end_date' => $row->end_date?->toDateString(),
+                'date_label' => $row->end_date?->copy()->locale('id')->translatedFormat('j F Y'),
+            ];
+        }
+
+        return $classes;
+    }
+
+    public function aksesUntukProgram(array $classes, int $programId): array
+    {
+        $global = $classes[0] ?? null;
+        $class = $classes[$programId] ?? null;
+        if (($global['state'] ?? null) === 'active'
+            && (($class['state'] ?? null) !== 'active' || $global['end_date'] >= $class['end_date'])) {
+            return $global;
+        }
+
+        return $class ?? ['state' => 'trial', 'date_label' => null];
+    }
+
     public function statusAkses(Pengguna $user): array
     {
-        $isPremium = $this->isPremium($user);
-        $punyaAksesPenuh = $this->punyaAksesPenuh($user);
-        $langgananAktif = $this->langgananAktif($user);
-        $premiumAktifSampai = $langgananAktif?->end_date?->copy()->endOfDay();
-        $sisaHariPremium = $premiumAktifSampai ? $this->sisaHariSampai($premiumAktifSampai) : null;
-        $programAktifIds = $this->programAktifIds($user);
+        $classes = collect($this->riwayatAksesKelas($user));
+        $active = $classes->where('state', 'active')->sortBy('end_date');
+        $global = $active->has(0);
+        $ids = $active->except(0)->keys()->values();
+        $expired = $classes->where('published', true)->where('state', 'expired')->sortByDesc('end_date')->first();
+        $unavailable = $classes->firstWhere('state', 'unavailable');
+        $state = match (true) {
+            $active->isNotEmpty() => 'active',
+            (bool) $expired => 'expired',
+            (bool) $unavailable => 'unavailable',
+            $classes->isNotEmpty() => 'inactive',
+            default => 'free',
+        };
+        $single = $active->count() === 1 ? $active->first() : null;
+        $until = $single ? Carbon::parse($single['end_date'])->endOfDay() : null;
+        $nextEnd = $active->isNotEmpty() ? Carbon::parse($active->first()['end_date'])->endOfDay() : null;
+        $daysLeft = $nextEnd ? $this->sisaHariSampai($nextEnd) : null;
 
         return [
+            'state' => $state,
+            'label' => match ($state) {
+                'active' => $global ? 'Premium · Semua kelas' : 'Premium · '.$ids->count().' kelas',
+                'expired' => 'Akses berakhir',
+                'unavailable' => 'Kelas tidak tersedia',
+                'inactive' => 'Akses tidak aktif',
+                default => 'Gratis',
+            },
+            'detail' => match ($state) {
+                'active' => $single ? $single['title'].' aktif sampai '.$single['date_label'] : 'Lihat masa aktif tiap kelas di profil.',
+                'expired' => $expired['title'].' berakhir pada '.$expired['date_label'],
+                'unavailable' => $unavailable['title'].' belum bisa diakses. Hubungi admin.',
+                'inactive' => 'Tidak ada kelas aktif.',
+                default => 'Uji coba gratis Minggu 1',
+            },
+            'classes' => $classes->values()->all(),
             'subscription_status' => $user->subscription_status,
-            'is_premium' => $isPremium,
-            'has_full_access' => $punyaAksesPenuh,
-            'scope_type' => $punyaAksesPenuh ? AksesLanggananService::SCOPE_GLOBAL : ($programAktifIds->isNotEmpty() ? AksesLanggananService::SCOPE_PROGRAM : null),
-            'active_program_ids' => $programAktifIds->values()->all(),
-            'active_program_count' => $programAktifIds->count(),
+            'is_premium' => $state === 'active',
+            'has_full_access' => $global,
+            'scope_type' => $global ? 'global' : ($ids->isNotEmpty() ? 'program' : null),
+            'active_program_ids' => $ids->all(),
+            'active_program_count' => $ids->count(),
             'free_preview_week_limit' => self::BATAS_PREVIEW_WEEK,
-            'active_until' => optional($premiumAktifSampai)->toIso8601String(),
-            'active_until_label' => $premiumAktifSampai ? $premiumAktifSampai->copy()->locale('id')->translatedFormat('j F Y') : null,
-            'premium_days_left' => $sisaHariPremium,
-            'should_show_upgrade' => $isPremium ? ($sisaHariPremium !== null && $sisaHariPremium <= 3) : true,
+            'active_until' => $until?->toIso8601String(),
+            'active_until_label' => $single['date_label'] ?? null,
+            'premium_days_left' => $daysLeft,
+            'should_show_upgrade' => $daysLeft === null || $daysLeft <= 3,
         ];
     }
 
@@ -105,15 +191,6 @@ class AksesPremiumService
         }
 
         return max(1, (int) ceil(now()->diffInDays($tanggal, false)));
-    }
-
-    private function langgananAktif(Pengguna $user): ?Langganan
-    {
-        return $user->subscriptions()
-            ->where('status', 'active')
-            ->whereDate('end_date', '>=', now()->toDateString())
-            ->latest('end_date')
-            ->first();
     }
 
     private function punyaLanggananAktif(Pengguna $user): bool
@@ -156,22 +233,5 @@ class AksesPremiumService
                     });
             })
             ->exists();
-    }
-
-    private function programAktifIds(Pengguna $user)
-    {
-        return $user->subscriptions()
-            ->where('status', 'active')
-            ->whereDate('end_date', '>=', now()->toDateString())
-            ->where(function ($query) {
-                $query->where('scope_type', AksesLanggananService::SCOPE_PROGRAM)
-                    ->orWhere(function ($query) {
-                        $query->where('scope_type', AksesLanggananService::SCOPE_KLOTER)
-                            ->whereHas('anggotaKloter', fn ($membershipQuery) => $membershipQuery->where('status', 'active'));
-                    });
-            })
-            ->whereNotNull('program_pembelajaran_id')
-            ->pluck('program_pembelajaran_id')
-            ->unique();
     }
 }

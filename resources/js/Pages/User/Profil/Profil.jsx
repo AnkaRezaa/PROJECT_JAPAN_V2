@@ -183,7 +183,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
     const { user } = usePage().props.auth;
     const passwordLoginEnabled = deletionAuth.password_login_enabled !== false;
     const googleReauthenticated = Boolean(deletionAuth.google_reauthenticated);
-    const [activeTab, setActiveTab] = useState(deletionAuth.open_dialog ? 'settings' : 'stats');
+    const [activeTab, setActiveTab] = useState(() => deletionAuth.open_dialog ? 'settings' : (new URLSearchParams(window.location.search).get('tab') === 'accessKey' ? 'accessKey' : 'stats'));
     const [deleteConfirm, setDeleteConfirm] = useState(Boolean(deletionAuth.open_dialog));
     const [themeLabel, setThemeLabel] = useState(resolveThemeLabel);
     const [selectedFont, setSelectedFont] = useState(resolveFontPreset);
@@ -318,9 +318,9 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
 
     const xp = user.xp || 0;
     const streak = user.streak_count || 0;
-    const isPrem = Boolean(accessStatus.is_premium ?? user.subscription_status === 'premium');
+    const isPrem = Boolean(accessStatus.is_premium);
     const shouldShowUpgrade = accessStatus.should_show_upgrade ?? !isPrem;
-    const activeUntilLabel = accessStatus.active_until_label;
+    const accessEnded = accessStatus.state === 'expired';
     const leagueTiers = normalizeLeagueTiers(gamificationSettings.leagues || []);
     const league = getLeague(xp, leagueTiers);
 
@@ -352,7 +352,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                             <div className="relative overflow-hidden rounded-3xl border-2 border-gray-200 bg-white p-7 text-center shadow-[0_6px_0_0_#e5e7eb] transition-colors dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#111827]">
                                 {isPrem && (
                                     <div className="absolute left-4 top-4 flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-amber-950 shadow-[0_3px_0_0_#d97706]">
-                                        <WorkspacePremiumIcon sx={{ fontSize: 14 }} /> Premium
+                                        <WorkspacePremiumIcon sx={{ fontSize: 14 }} /> {accessStatus.label}
                                     </div>
                                 )}
 
@@ -368,6 +368,11 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
 
                                 <h1 className="text-2xl font-black tracking-tight text-gray-950 dark:text-white">{user.username}</h1>
                                 <p className="mt-1 text-sm font-semibold text-gray-500 dark:text-gray-400">{user.email}</p>
+                                {!isPrem && <p className="mt-3 text-sm font-black text-gray-800 dark:text-gray-200">{accessStatus.label}</p>}
+                                <p className="mt-1 text-xs font-semibold text-gray-600 dark:text-gray-300">{accessStatus.detail}</p>
+                                {accessStatus.classes?.length > 0 && (
+                                    <button type="button" onClick={() => setActiveTab('billing')} className="mt-2 text-sm font-bold text-sky-700 underline underline-offset-4 dark:text-sky-300">Lihat akses per kelas</button>
+                                )}
                             </div>
 
                             {/* Card 2: Menu Navigasi */}
@@ -376,7 +381,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                     {[
                                         { id: 'stats', label: 'Dashboard Profil', icon: <PersonIcon /> },
                                         { id: 'settings', label: 'Pengaturan Akun', icon: <ManageAccountsIcon /> },
-                                        { id: 'billing', label: 'Riwayat Tagihan', icon: <ReceiptLongIcon /> },
+                                        { id: 'billing', label: 'Akses Kelas dan Tagihan', icon: <ReceiptLongIcon /> },
                                         { id: 'accessKey', label: 'Access Key', icon: <VpnKeyIcon /> },
                                     ].map((item) => (
                                         <button
@@ -869,26 +874,40 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                 <WorkspacePremiumIcon sx={{ fontSize: 32 }} className={isPrem ? 'text-amber-950' : 'text-amber-500'} />
                                             </div>
                                             <div className="flex-1">
-                                                <p className="mb-1 text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">Paket Saat Ini</p>
-                                                <h3 className="text-xl font-black text-gray-950 dark:text-white">{isPrem ? 'Akses Aktif' : 'Preview Week 1'}</h3>
+                                                <p className="mb-1 text-xs font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">Akses kelas</p>
+                                                <h3 className="text-xl font-black text-gray-950 dark:text-white">{accessStatus.label}</h3>
                                                 <p className="mt-1 text-sm font-medium text-gray-600 dark:text-gray-400">
-                                                    {isPrem
-                                                        ? (accessStatus.has_full_access ? 'Kamu memiliki akses penuh ke seluruh kelas.' : `Kamu memiliki akses aktif untuk ${accessStatus.active_program_count || 1} kelas.`)
-                                                        : 'Aksesmu terbatas. Upgrade sekarang untuk membuka seluruh pelajaran.'}
+                                                    {accessEnded ? 'Progres belajar tetap tersimpan. Perpanjang akses untuk melanjutkan.' : accessStatus.detail}
                                                 </p>
-                                                {isPrem && activeUntilLabel && (
-                                                    <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                                                        <WorkspacePremiumIcon sx={{ fontSize: 14 }} /> Masa aktif sampai {activeUntilLabel}
-                                                    </p>
-                                                )}
                                             </div>
                                             {shouldShowUpgrade && (
                                                 <Link href={route('pricing')}
                                                     className="shrink-0 rounded-2xl bg-[#58CC02] px-6 py-3.5 text-center text-sm font-black uppercase tracking-wide text-white shadow-[0_4px_0_0_#46A302] transition hover:bg-[#4ec002] active:translate-y-[2px] active:shadow-none">
-                                                    {isPrem ? 'Perpanjang Akses' : 'Tingkatkan Akses'}
+                                                    {isPrem || accessEnded ? 'Perpanjang Akses' : 'Lihat Paket'}
                                                 </Link>
                                             )}
                                         </div>
+
+                                        {accessStatus.classes?.length > 0 && (
+                                            <section className="rounded-3xl border-2 border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+                                                <h3 className="text-lg font-black text-gray-950 dark:text-white">Masa akses per kelas</h3>
+                                                <ul className="mt-2 divide-y divide-gray-200 dark:divide-gray-800">
+                                                    {accessStatus.classes.map((item) => (
+                                                        <li key={item.program_id} className="py-3 text-sm">
+                                                            <p className="font-bold text-gray-950 dark:text-white">{item.title}</p>
+                                                            <p className="mt-1 font-semibold text-gray-700 dark:text-gray-300">
+                                                                {item.state === 'active' && <>Aktif sampai {item.date_label}</>}
+                                                                {item.state === 'expired' && <>Akses berakhir pada {item.date_label}.</>}
+                                                                {item.state === 'cancelled' && 'Akses dibatalkan.'}
+                                                                {item.state === 'unavailable' && (
+                                                                    <>{item.published ? 'Keanggotaan belum aktif.' : 'Kelas tidak tersedia.'} {item.date_label && <>Langganan berlaku sampai {item.date_label}.</>} Hubungi admin.</>
+                                                                )}
+                                                            </p>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </section>
+                                        )}
 
                                         {/* Riwayat */}
                                         <div className="rounded-3xl border-2 border-gray-200 bg-white p-6 shadow-[0_6px_0_0_#e5e7eb] transition-colors dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#111827] sm:p-7">
@@ -954,11 +973,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                             <p className="mb-6 text-sm font-medium text-gray-600 dark:text-gray-400">
                                                 Masukkan kode akses untuk membuka akses belajar pada kelas terkait.
                                             </p>
-                                            {isPrem && activeUntilLabel && (
-                                                <div className="mb-6 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 py-3 text-sm font-extrabold text-amber-800 dark:border-amber-900/40 dark:bg-amber-900/20 dark:text-amber-300">
-                                                    Akses aktif sampai {activeUntilLabel}.
-                                                </div>
-                                            )}
+                                            <p className="mb-4 text-sm font-semibold text-gray-700 dark:text-gray-200">{accessStatus.detail}</p>
                                             <form onSubmit={submitAccessKey} className="flex flex-col gap-3 sm:flex-row">
                                                 <input
                                                     value={accessKeyForm.data.code}
