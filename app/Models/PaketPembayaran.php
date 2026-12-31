@@ -12,6 +12,7 @@ class PaketPembayaran extends Model
     use HasFactory;
 
     protected $fillable = [
+        'is_lifetime',
         'name',
         'slug',
         'scope_type',
@@ -24,6 +25,7 @@ class PaketPembayaran extends Model
     ];
 
     protected $casts = [
+        'is_lifetime' => 'boolean',
         'features' => 'array',
         'is_active' => 'boolean',
     ];

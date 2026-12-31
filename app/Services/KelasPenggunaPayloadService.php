@@ -64,7 +64,14 @@ class KelasPenggunaPayloadService
             'level' => $program->level?->level_name,
             'type' => $program->level?->level_name ? 'Kelas '.$program->level->level_name : 'Kelas utama',
             'access_state' => $state,
+            'cohort_phase' => match (true) {
+                ! $hasClassAccess || ! $kloterAktif => null,
+                $kloterAktif->tanggal_mulai?->gt(today()) => 'upcoming',
+                $kloterAktif->tanggal_selesai?->lt(today()) => 'alumni',
+                default => 'ongoing',
+            },
             'other_class_active' => $state === 'trial' && collect($classes)->contains('state', 'active'),
+            'is_lifetime' => $state === 'active' && ($access['is_lifetime'] ?? false),
             'access_date_label' => in_array($state, ['active', 'expired'], true) ? $access['date_label'] : null,
             'status' => match ($state) {
                 'active' => 'Aktif',
@@ -87,7 +94,8 @@ class KelasPenggunaPayloadService
                 'kode' => $kloterAktif->kode,
                 'admin_name' => $kloterAktif->admin?->username,
                 'tanggal_mulai' => optional($kloterAktif->tanggal_mulai)->toDateString(),
-                'tanggal_mulai_label' => optional($kloterAktif->tanggal_mulai)->format('d M Y'),
+                'tanggal_mulai_label' => $kloterAktif->tanggal_mulai?->locale('id')->translatedFormat('j F Y'),
+                'tanggal_selesai_label' => $kloterAktif->tanggal_selesai?->locale('id')->translatedFormat('j F Y'),
                 'minggu_aktif' => $this->kloterService->mingguAktif($kloterAktif),
             ] : null,
             'payment_plan' => $firstPlan ? $this->planPayload($firstPlan, $user) : null,
@@ -122,6 +130,7 @@ class KelasPenggunaPayloadService
             'discounted_price' => $discount && $discount['discount_amount'] > 0 ? $discount['final_amount'] : null,
             'discounted_price_formatted' => $discount && $discount['discount_amount'] > 0 ? 'Rp '.number_format($discount['final_amount']) : null,
             'referral_discount_percent' => $discount && $discount['discount_amount'] > 0 ? $discount['percent'] : 0,
+            'is_lifetime' => $plan->is_lifetime,
             'duration_days' => $plan->duration_days,
             'scope_type' => $plan->scope_type,
         ];
@@ -135,6 +144,7 @@ class KelasPenggunaPayloadService
             'mentor_name' => $kloter->admin?->username,
             'start_date' => optional($kloter->tanggal_mulai)->toDateString(),
             'start_date_label' => optional($kloter->tanggal_mulai)->format('d M Y'),
+            'end_date_label' => $kloter->tanggal_selesai?->locale('id')->translatedFormat('j F Y'),
             'max_students' => $kloter->max_siswa,
             'remaining_seats' => $kloter->remaining_seats,
         ])->values()->all();

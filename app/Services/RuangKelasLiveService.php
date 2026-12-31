@@ -30,6 +30,7 @@ class RuangKelasLiveService
         ?Carbon $scheduledAt = null,
     ): SesiKelasLive {
         $this->assertMentorOwnsKloter($mentor, $kloter);
+        abort_unless($kloter->dalamPeriode($scheduledAt ?? now()), 422, 'Jadwal sesi harus berada dalam periode kloter.');
 
         if ($deck) {
             $deck->loadMissing('module:id,program_pembelajaran_id');
@@ -87,6 +88,7 @@ class RuangKelasLiveService
     public function startSession(SesiKelasLive $session, Pengguna $mentor): SesiKelasLive
     {
         $this->assertMentor($session, $mentor);
+        abort_unless($session->kloter?->dalamPeriode(now()), 422, 'Sesi hanya bisa dimulai selama periode kloter.');
 
         if ($session->status === 'live') {
             return $session;
@@ -318,8 +320,9 @@ class RuangKelasLiveService
 
     public function leaveSession(SesiKelasLive $session, Pengguna $user): void
     {
-        $this->roleFor($session, $user);
-
+        if ($session->mentor_id !== $user->id && ! $user->isAdminGlobal()) {
+            $this->assertMember($session, $user);
+        }
         $session->participants()
             ->where('user_id', $user->id)
             ->update([
@@ -402,6 +405,7 @@ class RuangKelasLiveService
             return 'mentor';
         }
 
+        abort_unless($session->kloter?->dalamPeriode(now()), 403, 'Sesi berada di luar periode kloter.');
         $this->assertMember($session, $user);
 
         return 'student';
@@ -517,6 +521,7 @@ class RuangKelasLiveService
     public function portalPayloadForUser(Pengguna $user): array
     {
         $userKloterIds = AnggotaKloter::query()
+            ->whereHas('kloterBelajar', fn ($query) => $query->berlangsung())
             ->where('user_id', $user->id)
             ->where('status', 'active')
             ->pluck('kloter_belajar_id');

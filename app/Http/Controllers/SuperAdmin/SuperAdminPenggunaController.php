@@ -174,7 +174,7 @@ class SuperAdminPenggunaController extends SuperAdminDasarController
                     'plan' => $subscription->paymentPlan?->name,
                     'scope' => $subscription->scope_type,
                     'status' => $subscription->status,
-                    'ends_at' => optional($subscription->end_date)->format('d M Y'),
+                    'ends_at' => $subscription->is_lifetime ? 'Permanen' : optional($subscription->end_date)->format('d M Y'),
                 ])->values(),
             ],
             'levelProgress' => $levels->map(function (LevelPembelajaran $level) use ($completedModuleIds) {

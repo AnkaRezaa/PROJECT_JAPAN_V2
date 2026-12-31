@@ -76,7 +76,7 @@ class SuperAdminBerandaController extends SuperAdminDasarController
         $previousPayments = (clone $successfulTransactions($previousFrom, $previousUntil))->count();
         $premiumUsers = Langganan::query()
             ->where('status', 'active')
-            ->whereDate('end_date', '>=', today())
+            ->masihBerlaku()
             ->distinct('user_id')
             ->count('user_id');
 
@@ -145,7 +145,7 @@ class SuperAdminBerandaController extends SuperAdminDasarController
             ->where('role', 'user')
             ->whereHas('subscriptions', fn (Builder $query) => $query
                 ->where('status', 'active')
-                ->whereDate('end_date', '>=', today()))
+                ->masihBerlaku())
             ->whereDoesntHave('anggotaKloter', fn (Builder $query) => $query->where('status', 'active'))
             ->count();
         $withoutMentor = $activeKloters->filter(fn (KloterBelajar $kloter) => ! $kloter->admin || $kloter->admin->status !== 'active' || $kloter->admin->admin_scope !== Pengguna::ADMIN_SCOPE_KLOTER)->count();
@@ -197,7 +197,7 @@ class SuperAdminBerandaController extends SuperAdminDasarController
             ->where('status', 'active')
             ->whereHas('subscriptions', fn (Builder $query) => $query
                 ->where('status', 'active')
-                ->whereDate('end_date', '>=', today()))
+                ->masihBerlaku())
             ->count();
         $free = max(0, (clone $base)->where('status', 'active')->count() - $premium);
 

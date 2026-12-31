@@ -124,7 +124,7 @@ class SuperAdminPembayaranController extends SuperAdminDasarController
             'plans' => PaketPembayaran::query()
                 ->with('programPembelajaran:id,title')
                 ->orderBy('price')
-                ->get(['id', 'name', 'slug', 'scope_type', 'program_pembelajaran_id', 'description', 'price', 'duration_days', 'features', 'is_active'])
+                ->get(['id', 'name', 'slug', 'scope_type', 'program_pembelajaran_id', 'description', 'price', 'duration_days', 'is_lifetime', 'features', 'is_active'])
                 ->map(fn (PaketPembayaran $plan) => [
                     'id' => $plan->id,
                     'name' => $plan->name,
@@ -136,6 +136,7 @@ class SuperAdminPembayaranController extends SuperAdminDasarController
                     'description' => $plan->description,
                     'price' => $plan->price,
                     'price_formatted' => 'Rp '.number_format($plan->price),
+                    'is_lifetime' => $plan->is_lifetime,
                     'duration_days' => $plan->duration_days,
                     'features' => collect($plan->features ?? [])->implode("\n"),
                     'is_active' => $plan->is_active,
@@ -180,6 +181,7 @@ class SuperAdminPembayaranController extends SuperAdminDasarController
                     'scope_label' => app(AksesLanggananService::class)->labelScope($key->scope_type, $key->programPembelajaran?->title),
                     'program_name' => $key->programPembelajaran?->title,
                     'kloter_name' => $key->kloterBelajar?->nama,
+                    'is_lifetime' => $key->is_lifetime,
                     'duration_days' => $key->duration_days,
                     'usage' => "{$key->used_count}/{$key->max_uses}",
                     'status' => $key->status,
@@ -197,7 +199,8 @@ class SuperAdminPembayaranController extends SuperAdminDasarController
             'slug' => ['required', 'string', 'max:255', 'unique:payment_plans,slug'],
             'description' => ['nullable', 'string', 'max:500'],
             'price' => ['required', 'integer', 'min:0'],
-            'duration_days' => ['required', 'integer', 'min:1'],
+            'is_lifetime' => ['sometimes', 'boolean'],
+            'duration_days' => [Rule::excludeIf($request->boolean('is_lifetime')), 'required', 'integer', 'min:1'],
             'scope_type' => ['required', Rule::in([AksesLanggananService::SCOPE_PROGRAM, AksesLanggananService::SCOPE_KLOTER])],
             'program_pembelajaran_id' => [
                 'required',
@@ -239,7 +242,8 @@ class SuperAdminPembayaranController extends SuperAdminDasarController
             'slug' => ['required', 'string', 'max:255', Rule::unique('payment_plans', 'slug')->ignore($plan->id)],
             'description' => ['nullable', 'string', 'max:500'],
             'price' => ['required', 'integer', 'min:0'],
-            'duration_days' => ['required', 'integer', 'min:1'],
+            'is_lifetime' => ['sometimes', 'boolean'],
+            'duration_days' => [Rule::excludeIf($request->boolean('is_lifetime')), 'required', 'integer', 'min:1'],
             'scope_type' => ['required', Rule::in([AksesLanggananService::SCOPE_PROGRAM, AksesLanggananService::SCOPE_KLOTER])],
             'program_pembelajaran_id' => [
                 'required',
@@ -445,7 +449,8 @@ class SuperAdminPembayaranController extends SuperAdminDasarController
         $validated = $request->validate([
             'name' => ['nullable', 'string', 'max:255'],
             'payment_plan_id' => ['nullable', 'exists:payment_plans,id'],
-            'duration_days' => ['required', 'integer', 'min:1', 'max:366'],
+            'is_lifetime' => ['sometimes', 'boolean'],
+            'duration_days' => [Rule::excludeIf($request->boolean('is_lifetime')), 'required', 'integer', 'min:1', 'max:366'],
             'max_uses' => ['required', 'integer', 'min:1', 'max:500'],
             'scope_type' => ['nullable', Rule::in([AksesLanggananService::SCOPE_PROGRAM])],
             'program_pembelajaran_id' => ['nullable', 'exists:program_pembelajaran,id'],
@@ -483,7 +488,8 @@ class SuperAdminPembayaranController extends SuperAdminDasarController
                 'created_by' => $request->user()->id,
                 'code' => $this->generateAccessCode(),
                 'name' => $validated['name'] ?? null,
-                'duration_days' => $validated['duration_days'],
+                'is_lifetime' => $validated['is_lifetime'] ?? false,
+                'duration_days' => $validated['duration_days'] ?? 30,
                 'max_uses' => $validated['max_uses'],
                 'expires_at' => $validated['expires_at'] ?? null,
                 'notes' => $validated['notes'] ?? null,
@@ -502,6 +508,7 @@ class SuperAdminPembayaranController extends SuperAdminDasarController
                 'code' => $accessKey->code,
                 'name' => $accessKey->name ?: $plan->name,
                 'program' => $program->title,
+                'is_lifetime' => $accessKey->is_lifetime,
                 'duration_days' => $accessKey->duration_days,
                 'max_uses' => $accessKey->max_uses,
             ])

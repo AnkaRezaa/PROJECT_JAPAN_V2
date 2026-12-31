@@ -53,7 +53,7 @@ class SuperAdminKloterController extends SuperAdminDasarController
                 'programPembelajaran:id,title',
                 'admin:id,username,email',
                 'anggota.user:id,username,email',
-                'anggota.subscription:id,end_date,status',
+                'anggota.subscription:id,end_date,status,is_lifetime',
                 'accessKeys' => fn ($query) => $query->latest()->take(8),
             ])
             ->withCount(['anggota as anggota_aktif_count' => fn ($query) => $query->where('status', 'active')])
@@ -288,7 +288,8 @@ class SuperAdminKloterController extends SuperAdminDasarController
     {
         $validated = $request->validate([
             'name' => ['nullable', 'string', 'max:255'],
-            'duration_days' => ['required', 'integer', 'min:1', 'max:366'],
+            'is_lifetime' => ['sometimes', 'boolean'],
+            'duration_days' => [Rule::excludeIf($request->boolean('is_lifetime')), 'required', 'integer', 'min:1', 'max:366'],
             'max_uses' => ['required', 'integer', 'min:1', 'max:500'],
             'expires_at' => ['nullable', 'date', 'after:now'],
             'notes' => ['nullable', 'string', 'max:1000'],
@@ -307,7 +308,8 @@ class SuperAdminKloterController extends SuperAdminDasarController
                 'created_by' => $request->user()->id,
                 'code' => $this->generateAccessCode(),
                 'name' => $validated['name'] ?: "Access {$kloter->nama}",
-                'duration_days' => $validated['duration_days'],
+                'is_lifetime' => $validated['is_lifetime'] ?? false,
+                'duration_days' => $validated['duration_days'] ?? 30,
                 'max_uses' => $validated['max_uses'],
                 'expires_at' => $validated['expires_at'] ?? null,
                 'notes' => $validated['notes'] ?? null,
@@ -386,7 +388,7 @@ class SuperAdminKloterController extends SuperAdminDasarController
                     'user_email' => $anggota->user?->email,
                     'status' => $anggota->status,
                     'joined_at' => optional($anggota->joined_at)->format('d M Y H:i'),
-                    'subscription_until' => optional($anggota->subscription?->end_date)->format('d M Y'),
+                    'subscription_until' => $anggota->subscription?->is_lifetime ? 'Permanen' : optional($anggota->subscription?->end_date)->format('d M Y'),
                     'progress_done' => (int) ($progressByUser[$anggota->user_id] ?? 0),
                     'progress_total' => $totalModules,
                     'progress_percent' => $totalModules > 0
@@ -398,6 +400,7 @@ class SuperAdminKloterController extends SuperAdminDasarController
                 'code' => $key->code,
                 'name' => $key->name,
                 'usage' => "{$key->used_count}/{$key->max_uses}",
+                'is_lifetime' => $key->is_lifetime,
                 'duration_days' => $key->duration_days,
                 'status' => $key->status,
                 'expires_at' => optional($key->expires_at)->format('d M Y H:i'),

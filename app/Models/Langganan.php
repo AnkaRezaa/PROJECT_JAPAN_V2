@@ -12,6 +12,7 @@ class Langganan extends Model
     use HasFactory;
 
     protected $fillable = [
+        'is_lifetime',
         'user_id',
         'payment_plan_id',
         'scope_type',
@@ -24,10 +25,17 @@ class Langganan extends Model
     ];
 
     protected $casts = [
+        'is_lifetime' => 'boolean',
         'start_date' => 'date',
         'end_date' => 'date',
         'auto_renew' => 'boolean',
     ];
+
+    public function scopeMasihBerlaku($query)
+    {
+        return $query->where(fn ($q) => $q->where('is_lifetime', true)
+            ->orWhereDate('end_date', '>=', today()));
+    }
 
     public function user()
     {

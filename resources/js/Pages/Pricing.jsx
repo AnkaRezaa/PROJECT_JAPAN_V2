@@ -86,7 +86,7 @@ function PlanRow({ plan, auth, programSlug }) {
               {plan.scope_label}
             </span>
           </div>
-          <p className="mt-0.5 text-[11px] font-semibold text-slate-400">{formatDuration(plan.duration_days)}</p>
+          <p className="mt-0.5 text-[11px] font-semibold text-slate-400">{plan.is_lifetime ? (plan.scope_type === 'kloter' ? 'Materi permanen · Bimbingan sesuai jadwal' : 'Akses materi permanen') : plan.scope_type === 'kloter' ? <>Bimbingan sesuai jadwal · Materi +{plan.duration_days} hari jika kloter memiliki tanggal selesai</> : formatDuration(plan.duration_days)}</p>
         </div>
         <div className="shrink-0 text-right">
           <p className="text-sm font-black text-white">{plan.price_formatted}</p>

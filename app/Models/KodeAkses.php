@@ -12,6 +12,7 @@ class KodeAkses extends Model
     use HasFactory;
 
     protected $fillable = [
+        'is_lifetime',
         'payment_plan_id',
         'scope_type',
         'program_pembelajaran_id',
@@ -29,6 +30,7 @@ class KodeAkses extends Model
     ];
 
     protected $casts = [
+        'is_lifetime' => 'boolean',
         'starts_at' => 'datetime',
         'expires_at' => 'datetime',
     ];

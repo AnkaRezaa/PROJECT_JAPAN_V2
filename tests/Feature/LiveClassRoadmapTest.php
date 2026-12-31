@@ -434,3 +434,20 @@ it('rejects a mentor session deck owned by another mentor', function () {
         ])
         ->assertForbidden();
 });
+
+it('opens live sessions only inside the cohort dates including the last day', function () {
+    $fixture = createLiveClassRoadmapFixture();
+    $group = $fixture['kloter'];
+    $group->update(['tanggal_mulai' => today()->addDay(), 'tanggal_selesai' => today()->addDays(14)]);
+    $live = app(\App\Services\RuangKelasLiveService::class);
+    $schedule = app(\App\Services\KloterBelajarService::class);
+    $session = $live->createSession($fixture['mentor'], $group, null, today()->addDay()->addHour());
+    expect($schedule->mingguAktif($group))->toBe(0);
+    expect(fn () => $live->roleFor($session, $fixture['student']))->toThrow(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+    $this->travelTo($group->tanggal_selesai->copy()->endOfDay());
+    expect($schedule->mingguAktif($group))->toBe(2)
+        ->and($live->roleFor($session, $fixture['student']))->toBe('student');
+    $this->travelTo($group->tanggal_selesai->copy()->addDay());
+    expect($schedule->mingguAktif($group))->toBeNull();
+    expect(fn () => $live->roleFor($session, $fixture['student']))->toThrow(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+});

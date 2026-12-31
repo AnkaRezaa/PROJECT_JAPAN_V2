@@ -186,7 +186,7 @@ class KloterBelajarService
             ]);
         }
 
-        if ($kloter->status !== 'active' || ($kloter->tanggal_selesai && $kloter->tanggal_selesai->isPast())) {
+        if ($kloter->status !== 'active' || ($kloter->tanggal_selesai && $kloter->tanggal_selesai->lt(today()))) {
             throw ValidationException::withMessages([
                 'kloter_belajar_id' => 'Kloter tidak aktif atau masa pendaftarannya sudah berakhir.',
             ]);
@@ -343,7 +343,7 @@ class KloterBelajarService
 
     public function mingguAktif(?KloterBelajar $kloter): ?int
     {
-        if (! $kloter?->tanggal_mulai) {
+        if (! $kloter?->tanggal_mulai || $kloter->tanggal_selesai?->lt(today())) {
             return null;
         }
 

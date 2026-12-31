@@ -819,7 +819,7 @@ export default function LandingPage({ programs = [], seo = {}, activePopup = nul
                     <p className={`mt-3 text-3xl font-extrabold tracking-tight ${isFeatured ? 'text-white' : 'text-slate-900'}`}>{plan.price_formatted}</p>
                     <div className={`mt-2.5 flex flex-wrap gap-2 text-xs font-semibold ${isFeatured ? 'text-slate-300' : 'text-slate-600'}`}>
                       <span className={`rounded-lg px-2.5 py-1 ${isFeatured ? 'bg-white/10' : 'bg-slate-100 text-slate-700'}`}>{plan.scope_label}</span>
-                      <span className={`rounded-lg px-2.5 py-1 ${isFeatured ? 'bg-white/10' : 'bg-slate-100 text-slate-700'}`}>{formatDuration(plan.duration_days)}</span>
+                      <span className={`rounded-lg px-2.5 py-1 ${isFeatured ? 'bg-white/10' : 'bg-slate-100 text-slate-700'}`}>{plan.is_lifetime ? (plan.scope_type === 'kloter' ? 'Materi permanen · Bimbingan sesuai jadwal' : 'Akses materi permanen') : plan.scope_type === 'kloter' ? <>Bimbingan sesuai jadwal · Materi +{plan.duration_days} hari jika kloter memiliki tanggal selesai</> : formatDuration(plan.duration_days)}</span>
                     </div>
                     {plan.description && <p className={`mt-3.5 line-clamp-2 text-sm leading-relaxed ${isFeatured ? 'text-slate-300' : 'text-slate-600'}`}>{plan.description}</p>}
                     <ul className={`mt-5 space-y-2.5 border-t pt-5 p-0 ${isFeatured ? 'border-white/10' : 'border-slate-100'}`}>

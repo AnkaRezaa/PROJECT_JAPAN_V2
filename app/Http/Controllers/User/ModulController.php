@@ -146,7 +146,7 @@ class ModulController extends Controller
             ?? $moduls->first()?->id;
         $liveSessionsByModule = collect();
 
-        if ($kloterAktif && $fallbackLiveModuleId) {
+        if ($kloterAktif?->dalamPeriode(now()) && $fallbackLiveModuleId) {
             $liveSessionsByModule = SesiKelasLive::query()
                 ->with([
                     'mentor:id,username',

@@ -261,18 +261,72 @@ it('activates a self paced class immediately after successful payment', function
 
     $subscription = app(AksesLanggananService::class)->activateFromTransaction($transaction);
 
+    foreach ([7, 3, 1, 0] as $index => $days) {
+        $this->travelTo($subscription->end_date->copy()->subDays($days)->setTime(8, 0));
+        $this->artisan('subscriptions:remind')->assertSuccessful();
+        $student->unreadNotifications->markAsRead();
+        $student->unsetRelation('unreadNotifications');
+        $this->artisan('subscriptions:remind')->assertSuccessful();
+        expect($student->notifications()->where('data->type', 'subscription_reminder')->count())->toBe($index + 1);
+    }
+    $this->travelBack();
+
     expect($subscription)->not->toBeNull()
         ->and($subscription->scope_type)->toBe('program')
         ->and($transaction->fresh()->subscription_id)->toBe($subscription->id)
         ->and($student->fresh()->subscription_status)->toBe('premium');
 });
 
-it('keeps mentor access pending until its assigned admin approves it idempotently', function () {
+it('keeps lifetime access after plan edits and skips reminders', function () {
+    $fixture = createAdminGlobalKloterFixture();
+    $student = Pengguna::factory()->create(['role' => 'user', 'status' => 'active']);
+    $plan = PaketPembayaran::create([
+        'name' => 'Mandiri Scope A',
+        'slug' => 'mandiri-scope-a',
+        'scope_type' => 'program',
+        'program_pembelajaran_id' => $fixture['programA']->id,
+        'price' => 79000,
+        'duration_days' => 30,
+        'is_lifetime' => true,
+        'is_active' => true,
+    ]);
+    $transaction = Transaksi::create([
+        'transaction_code' => 'TRX-MANDIRI-SCOPE-A',
+        'user_id' => $student->id,
+        'payment_plan_id' => $plan->id,
+        'scope_type' => 'program',
+        'program_pembelajaran_id' => $fixture['programA']->id,
+        'amount' => 79000,
+        'payment_method' => 'midtrans',
+        'status' => 'success',
+        'processed_at' => now(),
+    ]);
+
+    $subscription = app(AksesLanggananService::class)->activateFromTransaction($transaction);
+
+    $plan->update(['is_lifetime' => false]);
+    $this->artisan('subscriptions:expire')->assertSuccessful();
+    $this->artisan('subscriptions:remind')->assertSuccessful();
+    $access = app(\App\Services\AksesPremiumService::class)->statusAkses($student->fresh());
+    expect($subscription->fresh()->end_date)->toBeNull()
+        ->and($access['is_premium'])->toBeTrue()
+        ->and($access['premium_days_left'])->toBeNull()
+        ->and($access['should_show_upgrade'])->toBeFalse()
+        ->and($student->notifications()->count())->toBe(0);
+
+    expect($subscription)->not->toBeNull()
+        ->and($subscription->scope_type)->toBe('program')
+        ->and($transaction->fresh()->subscription_id)->toBe($subscription->id)
+        ->and($student->fresh()->subscription_status)->toBe('premium');
+});
+
+it('keeps mentor access pending until its assigned admin approves it idempotently', function (bool $lifetime) {
     Notification::fake();
     $fixture = createAdminGlobalKloterFixture();
     $student = Pengguna::factory()->create(['role' => 'user', 'status' => 'active']);
     $plan = PaketPembayaran::create([
         'name' => 'Mentor Scope A',
+        'is_lifetime' => $lifetime,
         'slug' => 'mentor-scope-a',
         'scope_type' => 'kloter',
         'program_pembelajaran_id' => $fixture['programA']->id,
@@ -292,6 +346,7 @@ it('keeps mentor access pending until its assigned admin approves it idempotentl
         'status' => 'success',
         'processed_at' => now(),
     ]);
+    $fixture['kloterA']->update(['tanggal_mulai' => today()->addWeek(), 'tanggal_selesai' => today()->addDays(60)]);
     $membership = app(KloterBelajarService::class)->reservePaymentSeat(
         $student,
         $fixture['kloterA'],
@@ -317,10 +372,40 @@ it('keeps mentor access pending until its assigned admin approves it idempotentl
         ->assertRedirect();
 
     expect($membership->fresh()->status)->toBe('active')
+        ->and($transaction->fresh()->subscription->start_date->toDateString())->toBe(today()->addWeek()->toDateString())
+        ->and($transaction->fresh()->subscription->end_date?->toDateString())->toBe($lifetime ? null : today()->addDays(90)->toDateString())
         ->and($transaction->fresh()->subscription_id)->not->toBeNull()
         ->and(Langganan::where('user_id', $student->id)
             ->where('program_pembelajaran_id', $fixture['programA']->id)
             ->count())->toBe(1);
+    $this->travel(100)->days();
+    $this->artisan('subscriptions:expire')->assertSuccessful();
+    expect(app(\App\Services\AksesPremiumService::class)->punyaAksesKelas($student, $fixture['programA']->id))->toBe($lifetime);
+    $this->travelBack();
+})->with([false, true]);
+
+it('preserves permanent access when another key grants temporary access', function () {
+    Notification::fake();
+    $fixture = createAdminGlobalKloterFixture();
+    $student = Pengguna::factory()->create(['role' => 'user', 'status' => 'active']);
+    foreach ([true, false] as $lifetime) {
+        $key = $fixture['programA']->accessKeys()->create([
+            'scope_type' => 'program',
+            'code' => $lifetime ? 'FOREVER' : 'TEMP',
+            'is_lifetime' => $lifetime,
+            'duration_days' => 7,
+        ]);
+        $grant = app(AksesLanggananService::class)->activateFromAccessKey($student, $key);
+        expect($grant->end_date === null)->toBe($lifetime);
+    }
+    $this->artisan('subscriptions:remind')->assertSuccessful();
+    Notification::assertNotSentTo($student, \App\Notifications\NotifikasiPengguna::class,
+        fn ($notification) => $notification->toArray($student)['type'] === 'subscription_reminder');
+    $this->travel(10)->days();
+    $this->artisan('subscriptions:expire')->assertSuccessful();
+    expect($student->fresh()->subscription_status)->toBe('premium')
+        ->and(app(\App\Services\AksesPremiumService::class)->punyaAksesKelas($student, $fixture['programA']->id))->toBeTrue();
+    $this->travelBack();
 });
 
 it('allows global admin to approve enrollment from any active cohort', function () {

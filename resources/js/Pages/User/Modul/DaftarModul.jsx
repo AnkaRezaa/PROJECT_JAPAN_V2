@@ -368,6 +368,7 @@ function CourseAccessPanel({ program, processing, error, onCheckout }) {
     const selectedPlan = plans.find((plan) => String(plan.id) === String(selectedPlanId)) || plans[0] || null;
     const isMentored = selectedPlan?.scope_type === 'kloter';
     const availableKloters = program?.available_kloters || [];
+    const cohort = availableKloters.find((item) => String(item.id) === String(selectedKloterId));
 
     useEffect(() => {
         setSelectedPlanId(plans[0]?.id || '');
@@ -380,8 +381,8 @@ function CourseAccessPanel({ program, processing, error, onCheckout }) {
     if (program?.has_class_access) {
         return (
             <aside className="rounded-2xl border border-emerald-200 bg-emerald-50/85 p-4 text-emerald-950 shadow-sm dark:border-emerald-900/60 dark:bg-emerald-950/25 dark:text-emerald-100">
-                <div className="flex items-center gap-2 text-sm font-black"><CheckCircleIcon sx={{ fontSize: 19 }} />Kelas aktif</div>
-                <p className="mt-2 text-sm leading-6 text-emerald-800 dark:text-emerald-200">Akses aktif{program.access_date_label && <> sampai {program.access_date_label}</>}.</p>
+                <div className="flex items-center gap-2 text-sm font-black"><CheckCircleIcon sx={{ fontSize: 19 }} /> {program.cohort_phase === 'upcoming' ? 'Menunggu kloter' : program.cohort_phase === 'alumni' ? 'Alumni' : 'Kelas aktif'}</div>
+                <p className="mt-2 text-sm leading-6 text-emerald-800 dark:text-emerald-200">Akses materi{program.is_lifetime ? ' permanen' : program.access_date_label && <> sampai {program.access_date_label}</>}.</p>
             </aside>
         );
     }
@@ -418,7 +419,7 @@ function CourseAccessPanel({ program, processing, error, onCheckout }) {
                     <p className="text-[11px] font-black uppercase tracking-[0.14em] text-brand-600 dark:text-brand-300">{program?.access_state === 'expired' ? 'Perpanjang akses' : 'Buka akses kelas'}</p>
                     <p className="mt-1 text-xl font-black text-gray-950 dark:text-white">{selectedPlan.price_formatted}</p>
                     <p className="mt-1 text-xs font-semibold text-gray-500 dark:text-gray-400">
-                        {Number(selectedPlan.duration_days) > 0 ? `Akses ${selectedPlan.duration_days} hari` : 'Masa akses mengikuti paket'}
+                        {selectedPlan.is_lifetime ? (isMentored ? 'Materi permanen · Bimbingan sesuai jadwal kloter' : 'Akses materi permanen') : isMentored && cohort?.end_date_label ? <>Bimbingan sampai {cohort.end_date_label}. Akses materi tambahan {selectedPlan.duration_days} hari.</> : Number(selectedPlan.duration_days) > 0 ? `Akses ${selectedPlan.duration_days} hari` : 'Masa akses mengikuti paket'}
                     </p>
                 </div>
                 <WorkspacePremiumIcon className="text-brand-500 dark:text-brand-300" />
@@ -2649,7 +2650,7 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
                                     <div className="min-w-0">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
-                                                {program?.has_class_access ? 'Kelas aktif' : program?.access_state === 'trial' ? 'Uji coba Minggu 1' : program?.status}
+                                                {program?.cohort_phase === 'upcoming' ? 'Menunggu kloter' : program?.cohort_phase === 'alumni' ? 'Alumni' : program?.has_class_access ? 'Kelas aktif' : program?.access_state === 'trial' ? 'Uji coba Minggu 1' : program?.status}
                                             </span>
                                             {program?.access_mode_label && <span className="rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-gray-600 dark:bg-gray-900/80 dark:text-gray-300">{program.access_mode_label}</span>}
                                         </div>
@@ -2708,8 +2709,8 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
                             <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-gray-500 dark:text-gray-400">
                                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
                                 <span className="font-black text-gray-700 dark:text-gray-200">{program.kloter.nama}</span>
-                                <span>- Minggu aktif {program.kloter.minggu_aktif || 0}</span>
-                                <span>- Mulai {program.kloter.tanggal_mulai || '-'}</span>
+                                {program.cohort_phase === 'ongoing' && <span>· Minggu {program.kloter.minggu_aktif}</span>}
+                                <span>· Bimbingan mulai {program.kloter.tanggal_mulai_label}{program.kloter.tanggal_selesai_label && <> sampai {program.kloter.tanggal_selesai_label}</>}</span>
                             </div>
                         )}
                     </div>

@@ -32,6 +32,22 @@ class KloterBelajar extends Model
         'is_default' => 'boolean',
     ];
 
+    public function scopeBerlangsung(\Illuminate\Database\Eloquent\Builder $query)
+    {
+        return $query->where('status', 'active')
+            ->whereDate('tanggal_mulai', '<=', today())
+            ->where(fn ($q) => $q->whereNull('tanggal_selesai')->orWhereDate('tanggal_selesai', '>=', today()));
+    }
+
+    public function dalamPeriode(\DateTimeInterface $waktu): bool
+    {
+        $tanggal = $waktu->format('Y-m-d');
+
+        return $this->status === 'active'
+            && (! $this->tanggal_mulai || $tanggal >= $this->tanggal_mulai->toDateString())
+            && (! $this->tanggal_selesai || $tanggal <= $this->tanggal_selesai->toDateString());
+    }
+
     public function programPembelajaran(): BelongsTo
     {
         return $this->belongsTo(ProgramPembelajaran::class, 'program_pembelajaran_id');

@@ -26,6 +26,7 @@ const emptyKloter = {
 
 const emptyAccessKey = {
     name: '',
+    is_lifetime: false,
     duration_days: 30,
     max_uses: 1,
     expires_at: '',
@@ -504,7 +505,7 @@ export default function Kloter({
                                         {(selectedKloter.access_keys || []).map((item) => (
                                             <div key={item.id} className="rounded-2xl border border-gray-100 p-4 dark:border-gray-800">
                                                 <p className="font-mono text-sm font-black tracking-widest text-gray-900 dark:text-white">{item.code}</p>
-                                                <p className="mt-1 text-xs font-semibold text-gray-400">{item.name || 'Access Key'} - {item.duration_days} hari</p>
+                                                <p className="mt-1 text-xs font-semibold text-gray-400">{item.name || 'Access Key'} - {item.is_lifetime ? 'Materi permanen' : item.duration_days + ' hari'}</p>
                                                 <div className="mt-3 flex items-center justify-between gap-3">
                                                     <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-black text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">{item.usage}</span>
                                                     <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-black uppercase text-gray-600 dark:bg-gray-800 dark:text-gray-300">{item.status}</span>
@@ -631,7 +632,7 @@ export default function Kloter({
                         <Field
                             label="Tanggal Selesai"
                             error={kloterForm.errors.tanggal_selesai}
-                            tooltip="Opsional. Kosongkan jika batch berjalan terus tanpa batas akhir."
+                            tooltip="Bimbingan berakhir pada tanggal ini. Durasi paket atau Access Key ditambahkan setelahnya. Jika kosong, durasi dihitung sejak mulai atau aktivasi, mana yang lebih akhir."
                         >
                             <input
                                 type="date"
@@ -881,9 +882,17 @@ export default function Kloter({
                                 label="Durasi Akses (Hari)"
                                 required
                                 error={keyForm.errors.duration_days}
-                                tooltip="Berapa hari langganan kelas aktif terhitung sejak pengguna melakukan redeem."
+                                tooltip="Tambahan hari akses materi setelah kloter selesai. Tanpa tanggal selesai, dihitung dari awal kloter atau penukaran kode, mana yang lebih akhir."
                             >
-                                <input
+                                <label className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                                    <input type="checkbox" checked={keyForm.data.is_lifetime} onChange={e => {
+                                        keyForm.setData(prev => ({ ...prev, is_lifetime: e.target.checked, duration_days: Number(prev.duration_days) > 0 ? prev.duration_days : 30 }));
+                                        keyForm.clearErrors('duration_days');
+                                    }} />
+                                    Akses materi permanen
+                                </label>
+                                {keyForm.data.is_lifetime && <p className="text-xs text-gray-500">Tanpa batas waktu. Bimbingan tetap mengikuti jadwal kloter.</p>}
+                                {!keyForm.data.is_lifetime && <input
                                     type="number"
                                     min="1"
                                     max="366"
@@ -893,7 +902,7 @@ export default function Kloter({
                                         if (keyForm.errors.duration_days) keyForm.clearErrors('duration_days');
                                     }}
                                     className={formInputClass(keyForm.errors.duration_days)}
-                                />
+                                />}
                             </Field>
                             <Field
                                 label="Maksimal Pemakaian"

@@ -538,6 +538,7 @@ class HalamanController extends Controller
         $user = Auth::user();
 
         $userKloterIds = AnggotaKloter::query()
+            ->whereHas('kloterBelajar', fn ($query) => $query->berlangsung())
             ->where('user_id', $user->id)
             ->where('status', 'active')
             ->pluck('kloter_belajar_id');
@@ -664,7 +665,7 @@ class HalamanController extends Controller
         $user = Auth::user();
         $transaction = Transaksi::query()
             ->with([
-                'paymentPlan:id,name,slug,scope_type,program_pembelajaran_id,description,price,duration_days,features',
+                'paymentPlan:id,name,slug,scope_type,program_pembelajaran_id,description,price,duration_days,is_lifetime,features',
                 'programPembelajaran:id,title',
                 'kloterBelajar:id,nama,kode,tanggal_mulai,admin_id',
                 'kloterBelajar.admin:id,username',
@@ -705,6 +706,7 @@ class HalamanController extends Controller
                     'scope_type' => $transaction->paymentPlan->scope_type ?? AksesLanggananService::SCOPE_GLOBAL,
                     'program_pembelajaran_id' => $transaction->paymentPlan->program_pembelajaran_id,
                     'description' => $transaction->paymentPlan->description,
+                    'is_lifetime' => $transaction->paymentPlan->is_lifetime,
                     'duration_days' => $transaction->paymentPlan->duration_days,
                     'features' => $transaction->paymentPlan->features ?? [],
                 ] : null,
@@ -811,6 +813,7 @@ class HalamanController extends Controller
                 'description' => $plan->description,
                 'price' => $plan->price,
                 'price_formatted' => 'Rp '.number_format($plan->price),
+                'is_lifetime' => $plan->is_lifetime,
                 'duration_days' => $plan->duration_days,
                 'features' => $plan->features ?? [],
             ])->values(),

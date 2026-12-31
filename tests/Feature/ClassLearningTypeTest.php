@@ -100,3 +100,25 @@ it('validates new cohorts and preserves mentor access key issuance', function ()
         'duration_days' => 30, 'max_uses' => 1])->assertRedirect()->assertSessionHasNoErrors();
     expect($mandiri->accessKeys()->count())->toBe(1);
 });
+
+it('allows superadmin to set lifetime without a duration and switch back to timed access', function () {
+    $program = classTypeFixture();
+    $this->actingAs(Pengguna::factory()->create(['role' => 'superadmin']));
+    $payload = [
+        'program_pembelajaran_id' => $program->id, 'scope_type' => 'program',
+        'name' => 'Lifetime', 'slug' => 'lifetime', 'price' => 79000,
+        'is_active' => true, 'is_lifetime' => true,
+    ];
+    $this->post(route('superadmin.payments.plans.store'), $payload)->assertSessionHasNoErrors();
+    $plan = $program->paymentPlans()->firstOrFail();
+    expect($plan->is_lifetime)->toBeTrue();
+    $this->post(route('superadmin.payments.access-keys.store'), [
+        'payment_plan_id' => $plan->id, 'is_lifetime' => true, 'max_uses' => 1,
+    ])->assertSessionHasNoErrors();
+    $this->put(route('superadmin.payments.plans.update', $plan), [
+        ...$payload, 'is_lifetime' => false, 'duration_days' => 90,
+    ])->assertSessionHasNoErrors();
+    expect($plan->fresh()->is_lifetime)->toBeFalse()
+        ->and($plan->fresh()->duration_days)->toBe(90)
+        ->and($program->accessKeys()->firstOrFail()->is_lifetime)->toBeTrue();
+});

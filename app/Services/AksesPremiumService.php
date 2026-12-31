@@ -84,6 +84,7 @@ class AksesPremiumService
         $rows = $user->subscriptions()
             ->with('programPembelajaran:id,title,status')
             ->withExists(['anggotaKloter as anggota_aktif' => fn ($query) => $query->where('status', 'active')])
+            ->orderByDesc('is_lifetime')
             ->orderByDesc('end_date')
             ->orderByDesc('id')
             ->get();
@@ -100,7 +101,7 @@ class AksesPremiumService
             $state = match (true) {
                 $row->status === 'cancelled' => 'cancelled',
                 $row->status === 'expired' || $row->end_date?->lt($today) => 'expired',
-                $row->status !== 'active' || ! $row->end_date => 'unavailable',
+                $row->status !== 'active' || (! $row->is_lifetime && ! $row->end_date) => 'unavailable',
                 ! $published || ! $eligible => 'unavailable',
                 default => 'active',
             };
@@ -113,6 +114,7 @@ class AksesPremiumService
                 'title' => $global ? 'Semua kelas' : $row->programPembelajaran->title,
                 'state' => $state,
                 'published' => $published,
+                'is_lifetime' => $row->is_lifetime,
                 'end_date' => $row->end_date?->toDateString(),
                 'date_label' => $row->end_date?->copy()->locale('id')->translatedFormat('j F Y'),
             ];
@@ -126,7 +128,7 @@ class AksesPremiumService
         $global = $classes[0] ?? null;
         $class = $classes[$programId] ?? null;
         if (($global['state'] ?? null) === 'active'
-            && (($class['state'] ?? null) !== 'active' || $global['end_date'] >= $class['end_date'])) {
+            && (($class['state'] ?? null) !== 'active' || $global['is_lifetime'] || (! $class['is_lifetime'] && $global['end_date'] >= $class['end_date']))) {
             return $global;
         }
 
@@ -149,8 +151,9 @@ class AksesPremiumService
             default => 'free',
         };
         $single = $active->count() === 1 ? $active->first() : null;
-        $until = $single ? Carbon::parse($single['end_date'])->endOfDay() : null;
-        $nextEnd = $active->isNotEmpty() ? Carbon::parse($active->first()['end_date'])->endOfDay() : null;
+        $until = ! empty($single['end_date']) ? Carbon::parse($single['end_date'])->endOfDay() : null;
+        $nextDate = $active->whereNotNull('end_date')->first()['end_date'] ?? null;
+        $nextEnd = $nextDate ? Carbon::parse($nextDate)->endOfDay() : null;
         $daysLeft = $nextEnd ? $this->sisaHariSampai($nextEnd) : null;
 
         return [
@@ -163,7 +166,7 @@ class AksesPremiumService
                 default => 'Gratis',
             },
             'detail' => match ($state) {
-                'active' => $single ? $single['title'].' aktif sampai '.$single['date_label'] : 'Lihat masa aktif tiap kelas di profil.',
+                'active' => $single ? $single['title'].($single['is_lifetime'] ? ' · Akses materi permanen' : ' aktif sampai '.$single['date_label']) : 'Lihat masa aktif tiap kelas di profil.',
                 'expired' => $expired['title'].' berakhir pada '.$expired['date_label'],
                 'unavailable' => $unavailable['title'].' belum bisa diakses. Hubungi admin.',
                 'inactive' => 'Tidak ada kelas aktif.',
@@ -180,7 +183,7 @@ class AksesPremiumService
             'active_until' => $until?->toIso8601String(),
             'active_until_label' => $single['date_label'] ?? null,
             'premium_days_left' => $daysLeft,
-            'should_show_upgrade' => $daysLeft === null || $daysLeft <= 3,
+            'should_show_upgrade' => $active->isEmpty() || ($daysLeft !== null && $daysLeft <= 3),
         ];
     }
 
@@ -197,7 +200,7 @@ class AksesPremiumService
     {
         return $user->subscriptions()
             ->where('status', 'active')
-            ->whereDate('end_date', '>=', now()->toDateString())
+            ->masihBerlaku()
             ->exists();
     }
 
@@ -205,7 +208,7 @@ class AksesPremiumService
     {
         $punyaGlobalAktif = $user->subscriptions()
             ->where('status', 'active')
-            ->whereDate('end_date', '>=', now()->toDateString())
+            ->masihBerlaku()
             ->where(function ($query) {
                 $query->where('scope_type', AksesLanggananService::SCOPE_GLOBAL)
                     ->orWhereNull('scope_type');
@@ -223,7 +226,7 @@ class AksesPremiumService
     {
         return $user->subscriptions()
             ->where('status', 'active')
-            ->whereDate('end_date', '>=', now()->toDateString())
+            ->masihBerlaku()
             ->where('program_pembelajaran_id', $programPembelajaranId)
             ->where(function ($query) {
                 $query->where('scope_type', AksesLanggananService::SCOPE_PROGRAM)

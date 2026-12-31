@@ -65,7 +65,7 @@ const accessMeta = (item) => {
 
     return {
         key: 'active',
-        label: 'Kelas aktif',
+        label: item.cohort_phase === 'upcoming' ? 'Menunggu kloter' : item.cohort_phase === 'alumni' ? 'Alumni' : 'Kelas aktif',
         icon: CheckCircleIcon,
         className: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/25 dark:text-emerald-300',
     };
@@ -157,15 +157,18 @@ function OwnedCourseCard({ item }) {
                 {isTrial && item.other_class_active && (
                     <p className="mt-2 text-xs font-semibold text-gray-700 dark:text-gray-300">Paket aktifmu berlaku untuk kelas lain.</p>
                 )}
-                {item.access_state === 'active' && item.access_date_label && (
-                    <p className="mt-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">Aktif sampai {item.access_date_label}</p>
+                {item.access_state === 'active' && (item.is_lifetime || item.access_date_label) && (
+                    <p className="mt-2 text-xs font-semibold text-emerald-800 dark:text-emerald-300">{item.is_lifetime ? 'Akses materi permanen' : 'Materi aktif sampai ' + item.access_date_label}</p>
                 )}
                 {item.access_state === 'expired' && (
                     <p className="mt-2 text-sm font-semibold text-amber-900 dark:text-amber-200">Berakhir pada {item.access_date_label}. Progres tetap tersimpan.</p>
                 )}
                 {item.kloter && item.has_class_access && (
                     <p className="mt-2 text-xs font-extrabold text-gray-600 [overflow-wrap:anywhere] dark:text-gray-400 sm:mt-3">
-                        {item.kloter.nama} - Minggu {item.kloter.minggu_aktif || 0}
+                        {item.kloter.nama}
+                        {item.cohort_phase === 'ongoing' && <> · Minggu {item.kloter.minggu_aktif}</>}
+                        {item.cohort_phase === 'upcoming' && <> · Mulai {item.kloter.tanggal_mulai_label}</>}
+                        {item.kloter.tanggal_selesai_label && <> · Bimbingan {item.cohort_phase === 'alumni' ? 'selesai' : 'sampai'} {item.kloter.tanggal_selesai_label}</>}
                     </p>
                 )}
                 {(item.live_session?.is_live || item.live_session?.is_today) && (

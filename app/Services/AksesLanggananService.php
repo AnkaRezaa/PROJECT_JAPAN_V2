@@ -102,8 +102,7 @@ class AksesLanggananService
                 ...$scope,
                 'kloter_belajar_id' => null,
                 'status' => 'active',
-                'start_date' => now()->toDateString(),
-                'end_date' => now()->addDays($plan?->duration_days ?? 30)->toDateString(),
+                ...$this->periodeAkses(null, $plan?->duration_days ?? 30, (bool) $plan?->is_lifetime),
                 'auto_renew' => false,
             ]);
 
@@ -135,7 +134,7 @@ class AksesLanggananService
                 ->where('user_id', $transaction->user_id)
                 ->when($subscription, fn ($query) => $query->where('id', '!=', $subscription->id))
                 ->where('status', 'active')
-                ->whereDate('end_date', '>=', now()->toDateString())
+                ->masihBerlaku()
                 ->exists();
 
             if (! $hasOtherActiveSubscription) {
@@ -162,9 +161,9 @@ class AksesLanggananService
                 ]);
             }
 
-            if ($anggota->kloterBelajar?->status !== 'active') {
+            if ($anggota->kloterBelajar?->status !== 'active' || $anggota->kloterBelajar->tanggal_selesai?->lt(today())) {
                 throw ValidationException::withMessages([
-                    'approval' => 'Kloter tidak aktif. Aktifkan kloter melalui superadmin sebelum menyetujui peserta.',
+                    'approval' => 'Kloter tidak aktif atau sudah selesai. Periksa jadwal sebelum menyetujui peserta.',
                 ]);
             }
 
@@ -180,8 +179,7 @@ class AksesLanggananService
                 ...$scope,
                 'kloter_belajar_id' => $anggota->kloter_belajar_id,
                 'status' => 'active',
-                'start_date' => now()->toDateString(),
-                'end_date' => now()->addDays($plan?->duration_days ?? 30)->toDateString(),
+                ...$this->periodeAkses($anggota->kloterBelajar, $plan?->duration_days ?? 30, (bool) $plan?->is_lifetime),
                 'auto_renew' => false,
             ]);
 
@@ -250,8 +248,7 @@ class AksesLanggananService
                 ...$scope,
                 'kloter_belajar_id' => $kloter?->id,
                 'status' => 'active',
-                'start_date' => now()->toDateString(),
-                'end_date' => now()->addDays($accessKey->duration_days)->toDateString(),
+                ...$this->periodeAkses($accessKey->kloterBelajar, $accessKey->duration_days, (bool) $accessKey->is_lifetime),
                 'auto_renew' => false,
             ]);
 
@@ -272,6 +269,21 @@ class AksesLanggananService
 
             return $subscription;
         });
+    }
+
+    private function periodeAkses(?\App\Models\KloterBelajar $kloter, int $days, bool $lifetime): array
+    {
+        if ($kloter && ($kloter->status !== 'active' || $kloter->tanggal_selesai?->lt(today()))) {
+            throw ValidationException::withMessages(['access_key' => 'Kloter tidak aktif atau sudah selesai.']);
+        }
+
+        $start = $kloter?->tanggal_mulai?->gt(today()) ? $kloter->tanggal_mulai : today();
+
+        return [
+            'start_date' => $start->toDateString(),
+            'is_lifetime' => $lifetime,
+            'end_date' => $lifetime ? null : ($kloter?->tanggal_selesai ?? $start)->copy()->addDays($days)->toDateString(),
+        ];
     }
 
     public function accessKeyPlanForProgram(ProgramPembelajaran $program): PaketPembayaran
@@ -355,7 +367,7 @@ class AksesLanggananService
                 ->where('program_pembelajaran_id', $scope['program_pembelajaran_id']);
         }
 
-        $query->update(['status' => 'expired']);
+        $query->where('is_lifetime', false)->update(['status' => 'expired']);
     }
 
     private function markUserPremium(?Pengguna $user): void

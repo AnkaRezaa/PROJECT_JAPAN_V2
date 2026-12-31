@@ -26,8 +26,14 @@ scope_type = kloter
 - pembayaran valid membuat enrollment `paid_pending_approval`;
 - subscription belum aktif;
 - Mentor Kelas menyetujui atau menolak;
-- approval membuat membership dan subscription aktif, dengan durasi mulai pada waktu approval;
+- persetujuan mengaktifkan keanggotaan. Materi dibuka bertahap mulai tanggal kloter sesuai progres siswa. Sesi live hanya dapat dimulai dan diikuti selama periode kloter, termasuk hari terakhir;
 - reject memberi notifikasi dan memerlukan proses refund manual bila uang harus dikembalikan.
+
+### Masa akses materi untuk aktivasi baru
+
+Jika kloter memiliki tanggal selesai, akses materi berakhir pada tanggal tersebut ditambah durasi paket atau durasi kode khusus kloter. Contohnya, kloter yang selesai 28 Februari 2027 dengan tambahan 30 hari memberi akses sampai 30 Maret 2027. Setelah bimbingan selesai, batas minggu kloter dilepas dan syarat progres tetap berlaku.
+
+Tanpa tanggal selesai, hitung durasi sejak tanggal mulai kloter atau aktivasi, mana yang lebih akhir. Tanggal kedaluwarsa disimpan saat aktivasi. Perubahan jadwal atau paket tidak menghitung ulang langganan yang sudah terbit.
 
 ## Admin dan Mentor
 
@@ -91,3 +97,10 @@ Subscription global lama tetap dihormati sampai `end_date`. Transaksi global pen
 - admin bukan pengampu mendapat 403;
 - reject melepas/menandai enrollment sesuai aturan;
 - access key tidak membuat membership/subscription ganda.
+
+## Akses materi permanen dan pengingat
+
+- Centang **Akses materi permanen** pada paket atau kode akses. Tanggal penukaran kode tetap berlaku.
+- Saat aktivasi, termasuk persetujuan mentor, sistem menyalin pilihan ke langganan dan mengosongkan tanggal akhir untuk akses permanen. Perubahan paket setelah aktivasi tidak mengubah langganan tersebut. Transaksi yang masih menunggu persetujuan mengikuti paket saat disetujui.
+- Akses permanen tetap mengikuti cakupan program, status keanggotaan, jadwal kloter, prasyarat belajar serta pembatalan. Live class tetap mengikuti jadwal. Pembelian sementara tidak mengakhiri langganan permanen.
+- Jalankan migrasi sebelum mengaktifkan kode baru. Pastikan Laravel Scheduler berjalan tiap menit. Perintah `subscriptions:remind` dijadwalkan pukul 08.00 WIB pada H-7, H-3, H-1 dan hari terakhir akses materi. Pengingat hanya di aplikasi, satu kali per siswa, kelas, tanggal akhir dan tahap selama riwayat notifikasi tersimpan.

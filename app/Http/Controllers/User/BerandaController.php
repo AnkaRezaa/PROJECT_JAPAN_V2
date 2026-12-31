@@ -138,7 +138,7 @@ class BerandaController extends Controller
 
         $activeAccessByProgram = $user->subscriptions()
             ->where('status', 'active')
-            ->whereDate('end_date', '>=', now()->toDateString())
+            ->masihBerlaku()
             ->whereIn('scope_type', [
                 AksesLanggananService::SCOPE_PROGRAM,
                 AksesLanggananService::SCOPE_KLOTER,
@@ -516,6 +516,7 @@ class BerandaController extends Controller
     private function liveAlertPayload(Pengguna $user): ?array
     {
         $userKloterIds = AnggotaKloter::query()
+            ->whereHas('kloterBelajar', fn ($query) => $query->berlangsung())
             ->where('user_id', $user->id)
             ->where('status', 'active')
             ->pluck('kloter_belajar_id');

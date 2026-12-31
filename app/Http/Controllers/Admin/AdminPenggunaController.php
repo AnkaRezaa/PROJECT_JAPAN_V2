@@ -196,7 +196,7 @@ class AdminPenggunaController extends Controller
                     'plan' => $subscription->paymentPlan?->name,
                     'scope' => $subscription->scope_type,
                     'status' => $subscription->status,
-                    'ends_at' => optional($subscription->end_date)->format('d M Y'),
+                    'ends_at' => $subscription->is_lifetime ? 'Permanen' : optional($subscription->end_date)->format('d M Y'),
                 ])->values(),
             ],
             'levelProgress' => $levelProgress,
@@ -292,7 +292,7 @@ class AdminPenggunaController extends Controller
 
         $subscription = $student->subscriptions()
             ->where('status', 'active')
-            ->whereDate('end_date', '>=', now()->toDateString())
+            ->masihBerlaku()
             ->where(function (Builder $query) use ($kloter) {
                 $query->where('scope_type', AksesLanggananService::SCOPE_GLOBAL)
                     ->orWhere(function (Builder $query) use ($kloter) {
@@ -388,8 +388,8 @@ class AdminPenggunaController extends Controller
         app(NotifikasiPenggunaService::class)->kirimKePengguna(
             $membership->user,
             'kloter_approval_success',
-            'Akses kelas disetujui',
-            "Akses ke {$kloter->nama} sudah aktif. Masa belajar dimulai hari ini.",
+            'Pendaftaran kelas disetujui',
+            "Pendaftaran {$kloter->nama} disetujui. Bimbingan mengikuti jadwal kloter. Materi tersedia ".($subscription->is_lifetime ? 'permanen.' : 'sampai '.$subscription->end_date->format('d-m-Y').'.'),
             route('user.kelas.index'),
             [
                 'kloter_id' => $kloter->id,
@@ -472,7 +472,7 @@ class AdminPenggunaController extends Controller
             ->where('status', 'active')
             ->whereHas('subscriptions', function (Builder $query) use ($kloter) {
                 $query->where('status', 'active')
-                    ->whereDate('end_date', '>=', now()->toDateString())
+                    ->masihBerlaku()
                     ->where(function (Builder $query) use ($kloter) {
                         $query->where('scope_type', AksesLanggananService::SCOPE_GLOBAL)
                             ->orWhere(function (Builder $query) use ($kloter) {

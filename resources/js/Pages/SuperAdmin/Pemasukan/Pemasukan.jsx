@@ -18,6 +18,7 @@ const emptyPlan = {
     slug: '',
     description: '',
     price: '',
+    is_lifetime: false,
     duration_days: 30,
     scope_type: 'program',
     program_pembelajaran_id: '',
@@ -39,6 +40,7 @@ const emptyTransaction = {
 const emptyAccessKey = {
     name: '',
     payment_plan_id: '',
+    is_lifetime: false,
     duration_days: 30,
     max_uses: 1,
     scope_type: 'program',
@@ -145,6 +147,7 @@ export default function Pemasukan({
             slug: plan.slug || '',
             description: plan.description || '',
             price: plan.price ?? '',
+            is_lifetime: Boolean(plan.is_lifetime),
             duration_days: plan.duration_days || 30,
             scope_type: plan.scope_type === 'global' ? 'program' : plan.scope_type,
             program_pembelajaran_id: plan.program_pembelajaran_id || '',
@@ -424,7 +427,7 @@ export default function Pemasukan({
                                         </div>
                                         <div className="mt-3 grid grid-cols-1 gap-2 text-center sm:grid-cols-3 2xl:grid-cols-1">
                                             <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-black text-brand-600 dark:bg-brand-900/20 dark:text-brand-400">{plan.price_formatted}</span>
-                                            <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-600 dark:bg-gray-800 dark:text-gray-400">{plan.duration_days} hari</span>
+                                            <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-600 dark:bg-gray-800 dark:text-gray-400">{plan.is_lifetime ? 'Materi permanen' : plan.duration_days + ' hari'}</span>
                                             <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-sky-700 dark:bg-sky-900/20 dark:text-sky-300">{plan.scope_label}</span>
                                         </div>
                                         {plan.is_legacy ? (
@@ -455,7 +458,7 @@ export default function Pemasukan({
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="min-w-0">
                                                 <p className="font-mono text-sm font-black tracking-widest text-gray-900 dark:text-white break-all">{item.code}</p>
-                                                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{item.name || item.plan_name} - {item.duration_days} hari - {item.usage}</p>
+                                                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{item.name || item.plan_name} - {item.is_lifetime ? 'Materi permanen' : item.duration_days + ' hari'} - {item.usage}</p>
                                                 <p className="mt-1 text-[11px] font-black uppercase tracking-wider text-sky-600 dark:text-sky-300">{item.scope_label}</p>
                                                 {item.expires_at && <p className="mt-1 text-[11px] font-bold text-amber-600 dark:text-amber-300">Expired: {item.expires_at}</p>}
                                             </div>
@@ -543,8 +546,16 @@ export default function Pemasukan({
                                     className={formInputClass(planForm.errors.price)}
                                 />
                             </FormField>
-                            <FormField label="Durasi (Hari)" required error={planForm.errors.duration_days} tooltip="Masa aktif hak akses belajar siswa setelah pembayaran diverifikasi.">
-                                <input
+                            <FormField label={planForm.data.scope_type === 'kloter' ? 'Tambahan akses materi (hari)' : 'Durasi (Hari)'} required error={planForm.errors.duration_days} tooltip="Untuk kelas mentor, durasi dihitung setelah kloter selesai. Jika tanggal selesai kosong, durasi dihitung sejak kelas mulai atau persetujuan, mana yang lebih akhir.">
+                                <label className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                                    <input type="checkbox" checked={planForm.data.is_lifetime} onChange={e => {
+                                        planForm.setData(prev => ({ ...prev, is_lifetime: e.target.checked, duration_days: Number(prev.duration_days) > 0 ? prev.duration_days : 30 }));
+                                        planForm.clearErrors('duration_days');
+                                    }} />
+                                    Akses materi permanen
+                                </label>
+                                {planForm.data.is_lifetime && <p className="text-xs text-gray-500">Tanpa batas waktu. Bimbingan tetap mengikuti jadwal kloter.</p>}
+                                {!planForm.data.is_lifetime && <input
                                     type="number"
                                     value={planForm.data.duration_days}
                                     onChange={(e) => {
@@ -553,7 +564,7 @@ export default function Pemasukan({
                                     }}
                                     placeholder="Contoh: 30"
                                     className={formInputClass(planForm.errors.duration_days)}
-                                />
+                                />}
                             </FormField>
                         </div>
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -770,6 +781,7 @@ export default function Pemasukan({
                                         ...prev,
                                         payment_plan_id: planId || '',
                                         program_pembelajaran_id: found ? found.program_pembelajaran_id : prev.program_pembelajaran_id,
+                                        is_lifetime: Boolean(found?.is_lifetime),
                                         duration_days: found ? (found.duration_days || 30) : prev.duration_days,
                                     }));
                                     accessKeyForm.clearErrors('payment_plan_id');
@@ -813,7 +825,15 @@ export default function Pemasukan({
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <FormField label="Masa Aktif (Hari)" required error={accessKeyForm.errors.duration_days} tooltip="Masa berlaku akses setelah kode diklaim oleh siswa.">
-                                <input
+                                <label className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                                    <input type="checkbox" checked={accessKeyForm.data.is_lifetime} onChange={e => {
+                                        accessKeyForm.setData(prev => ({ ...prev, is_lifetime: e.target.checked, duration_days: Number(prev.duration_days) > 0 ? prev.duration_days : 30 }));
+                                        accessKeyForm.clearErrors('duration_days');
+                                    }} />
+                                    Akses materi permanen
+                                </label>
+                                {accessKeyForm.data.is_lifetime && <p className="text-xs text-gray-500">Tanpa batas waktu. Bimbingan tetap mengikuti jadwal kloter.</p>}
+                                {!accessKeyForm.data.is_lifetime && <input
                                     type="number"
                                     min="1"
                                     max="366"
@@ -824,7 +844,7 @@ export default function Pemasukan({
                                     }}
                                     placeholder="Contoh: 30"
                                     className={formInputClass(accessKeyForm.errors.duration_days)}
-                                />
+                                />}
                             </FormField>
                             <FormField label="Maksimal Pemakaian (Siswa)" required error={accessKeyForm.errors.max_uses} tooltip="Jumlah maksimal siswa yang bisa menggunakan kode ini.">
                                 <input
@@ -935,7 +955,7 @@ export default function Pemasukan({
                             )}
                             <div className="flex justify-between">
                                 <span className="font-medium text-gray-500 dark:text-gray-400">Masa Aktif:</span>
-                                <span className="font-bold text-gray-900 dark:text-white">{newKeyModalData.duration_days} Hari</span>
+                                <span className="font-bold text-gray-900 dark:text-white">{newKeyModalData.is_lifetime ? 'Permanen' : newKeyModalData.duration_days + ' hari'}</span>
                             </div>
                             <div className="flex justify-between">
                                 <span className="font-medium text-gray-500 dark:text-gray-400">Maks Pemakaian:</span>

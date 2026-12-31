@@ -58,7 +58,7 @@ function PlanOption({ plan, auth, programSlug }) {
           {plan.scope_label}
         </span>
         <span className="inline-flex items-center gap-1 text-xs font-bold text-gray-500">
-          <AccessTimeIcon sx={{ fontSize: 16 }} /> {formatDuration(plan.duration_days)}
+          <AccessTimeIcon sx={{ fontSize: 16 }} /> {plan.is_lifetime ? (plan.scope_type === 'kloter' ? 'Materi permanen · Bimbingan sesuai jadwal' : 'Akses materi permanen') : plan.scope_type === 'kloter' ? <>Bimbingan sesuai jadwal · Materi +{plan.duration_days} hari jika kloter memiliki tanggal selesai</> : formatDuration(plan.duration_days)}
         </span>
       </div>
 

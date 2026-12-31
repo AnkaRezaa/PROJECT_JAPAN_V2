@@ -26,7 +26,7 @@ class KadaluarsaLangganan extends Command
                 $hasOtherActiveSubscription = Langganan::where('user_id', $subscription->user_id)
                     ->where('id', '!=', $subscription->id)
                     ->where('status', 'active')
-                    ->whereDate('end_date', '>=', now()->toDateString())
+                    ->masihBerlaku()
                     ->exists();
 
                 if (! $hasOtherActiveSubscription) {
