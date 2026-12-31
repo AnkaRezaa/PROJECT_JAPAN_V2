@@ -897,6 +897,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                                             <p className="font-bold text-gray-950 dark:text-white">{item.title}</p>
                                                             <p className="mt-1 font-semibold text-gray-700 dark:text-gray-300">
                                                                 {item.state === 'active' && (item.is_lifetime ? 'Akses materi permanen' : <>Aktif sampai {item.date_label}</>)}
+                                                                {item.state === 'upcoming' && <>Terdaftar · Mulai {item.start_label}</>}
                                                                 {item.state === 'expired' && <>Akses berakhir pada {item.date_label}.</>}
                                                                 {item.state === 'cancelled' && 'Akses dibatalkan.'}
                                                                 {item.state === 'unavailable' && (

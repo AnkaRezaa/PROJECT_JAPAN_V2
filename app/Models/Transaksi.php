@@ -36,12 +36,22 @@ class Transaksi extends Model
     ];
 
     protected $casts = [
+        'access_terms' => 'array',
         'processed_at' => 'datetime',
         'payment_payload' => 'array',
         'discount_meta' => 'array',
         'original_amount' => 'integer',
         'discount_amount' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $transaction) {
+            if ($transaction->payment_plan_id && ($plan = $transaction->paymentPlan)) {
+                $transaction->access_terms = $plan->only(['name', 'duration_days', 'is_lifetime']);
+            }
+        });
+    }
 
     public function user()
     {

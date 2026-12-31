@@ -346,6 +346,7 @@ it('keeps mentor access pending until its assigned admin approves it idempotentl
         'status' => 'success',
         'processed_at' => now(),
     ]);
+    $plan->update(['duration_days' => 1, 'is_lifetime' => ! $lifetime]);
     $fixture['kloterA']->update(['tanggal_mulai' => today()->addWeek(), 'tanggal_selesai' => today()->addDays(60)]);
     $membership = app(KloterBelajarService::class)->reservePaymentSeat(
         $student,
@@ -378,6 +379,14 @@ it('keeps mentor access pending until its assigned admin approves it idempotentl
         ->and(Langganan::where('user_id', $student->id)
             ->where('program_pembelajaran_id', $fixture['programA']->id)
             ->count())->toBe(1);
+    $access = app(\App\Services\AksesPremiumService::class);
+    expect($access->statusAkses($student)['state'])->toBe('upcoming')
+        ->and($access->isPremium($student))->toBeFalse();
+    $fixture['kloterA']->update(['tanggal_selesai' => today()->addDays(64)]);
+    $fixture['kloterA']->update(['tanggal_selesai' => today()->addDays(62)]);
+    $fixture['kloterA']->update(['tanggal_selesai' => today()->addDays(64)]);
+    expect($transaction->fresh()->subscription->end_date?->toDateString())->toBe($lifetime ? null : today()->addDays(94)->toDateString());
+    $membership->update(['status' => 'removed']);
     $this->travel(100)->days();
     $this->artisan('subscriptions:expire')->assertSuccessful();
     expect(app(\App\Services\AksesPremiumService::class)->punyaAksesKelas($student, $fixture['programA']->id))->toBe($lifetime);
@@ -807,4 +816,62 @@ it('seeds global and kloter admins and assigns demo cohorts to the kloter admin'
 
     expect(KloterBelajar::where('admin_id', $kloterAdmin->id)->count())->toBe(1)
         ->and(KloterBelajar::where('admin_id', $globalAdmin->id)->count())->toBe(0);
+});
+
+it('stacks paid time and honors Jakarta midnight for a renewal', function () {
+    $this->travelTo(\Illuminate\Support\Carbon::parse('2027-03-09 17:05:00', 'UTC'));
+    $fixture = createAdminGlobalKloterFixture();
+    $student = Pengguna::factory()->create(['role' => 'user', 'status' => 'active']);
+    $service = app(AksesLanggananService::class);
+    foreach ([21, 30] as $days) {
+        $key = $fixture['programA']->accessKeys()->create([
+            'scope_type' => 'program', 'code' => 'EXTEND-'.$days, 'duration_days' => $days,
+        ]);
+        $grant = $service->activateFromAccessKey($student, $key);
+    }
+    expect($grant->end_date->toDateString())->toBe('2027-04-30');
+    $this->travelTo(\Illuminate\Support\Carbon::parse('2027-04-30 16:59:59', 'UTC'));
+    $access = app(\App\Services\AksesPremiumService::class);
+    expect($access->isPremium($student))->toBeTrue();
+    $this->travelTo(\Illuminate\Support\Carbon::parse('2027-04-30 17:00:00', 'UTC'));
+    expect($access->isPremium($student))->toBeFalse();
+    $this->artisan('subscriptions:expire')->assertSuccessful();
+    $this->artisan('subscriptions:remind')->assertSuccessful();
+    expect($student->notifications()->where('data->type', 'subscription_reminder')->count())->toBe(1);
+    $this->travelBack();
+});
+
+it('allows audited recovery only for the right student without shortening or reviving cancelled grants', function () {
+    $f = createAdminGlobalKloterFixture();
+    $user = $f['studentA'];
+    $admin = Pengguna::factory()->create(['role' => 'superadmin', 'status' => 'active']);
+    $grant = $user->subscriptions()->create([
+        'payment_plan_id' => app(AksesLanggananService::class)->accessKeyPlanForProgram($f['programA'])->id,
+        'scope_type' => 'program', 'program_pembelajaran_id' => $f['programA']->id,
+        'status' => 'expired', 'start_date' => today()->subMonth(), 'end_date' => today()->subDay(),
+    ]);
+    $url = route('superadmin.users.restore-access', [$user, $grant]);
+    $data = ['reason' => 'Restore confirmed access', 'is_lifetime' => false, 'end_date' => today()->addMonth()->toDateString()];
+    $this->actingAs($admin)->patch(route('superadmin.users.restore-access', [$f['studentB'], $grant]), $data)->assertNotFound();
+    $this->patch($url, $data)->assertSessionHasNoErrors();
+    expect($grant->fresh()->status)->toBe('active');
+    $this->patch($url, $data)->assertSessionHasErrors('end_date');
+    $this->patch($url, ['reason' => 'Permanent upgrade', 'is_lifetime' => true])->assertSessionHasNoErrors();
+    expect($grant->fresh()->is_lifetime)->toBeTrue()
+        ->and(\App\Models\LogAktivitas::where('action', 'subscription.restored')->count())->toBe(2);
+    $grant->update(['status' => 'cancelled', 'is_lifetime' => false, 'end_date' => today()]);
+    $this->patch($url, $data)->assertSessionHasErrors('reason');
+});
+
+it('notifies members once for each cohort milestone', function () {
+    $f = createAdminGlobalKloterFixture();
+    $today = Langganan::hariIni();
+    $f['kloterA']->update(['tanggal_mulai' => $today->copy()->addDays(7), 'tanggal_selesai' => $today->copy()->addDays(30)]);
+    foreach ([0, 6, 27, 31] as $index => $days) {
+        $this->travelTo($today->copy()->addDays($days)->setTime(5, 0));
+        $this->artisan('subscriptions:remind')->assertSuccessful();
+        $this->artisan('subscriptions:remind')->assertSuccessful();
+        expect($f['studentA']->notifications()->where('data->type', 'cohort_reminder')->count())->toBe($index + 1);
+    }
+    $this->travelBack();
 });

@@ -76,7 +76,7 @@ class SuperAdminBerandaController extends SuperAdminDasarController
         $previousPayments = (clone $successfulTransactions($previousFrom, $previousUntil))->count();
         $premiumUsers = Langganan::query()
             ->where('status', 'active')
-            ->masihBerlaku()
+            ->layakPremium()
             ->distinct('user_id')
             ->count('user_id');
 
@@ -97,13 +97,13 @@ class SuperAdminBerandaController extends SuperAdminDasarController
             ->where('status', 'active')
             ->where(function (Builder $query) {
                 $query->whereNull('tanggal_selesai')
-                    ->orWhereDate('tanggal_selesai', '>=', today());
+                    ->orWhereDate('tanggal_selesai', '>=', Langganan::hariIni());
             })
             ->orderBy('tanggal_mulai')
             ->get();
         $weekByKloter = $activeKloters->mapWithKeys(function (KloterBelajar $kloter) {
             $week = $kloter->tanggal_mulai && ! $kloter->tanggal_mulai->isFuture()
-                ? max(1, (int) floor($kloter->tanggal_mulai->copy()->startOfDay()->diffInDays(now()->startOfDay()) / 7) + 1)
+                ? max(1, (int) floor($kloter->tanggal_mulai->copy()->startOfDay()->diffInDays(Langganan::hariIni()) / 7) + 1)
                 : 0;
 
             return [$kloter->id => $week];
@@ -145,7 +145,7 @@ class SuperAdminBerandaController extends SuperAdminDasarController
             ->where('role', 'user')
             ->whereHas('subscriptions', fn (Builder $query) => $query
                 ->where('status', 'active')
-                ->masihBerlaku())
+                ->layakPremium())
             ->whereDoesntHave('anggotaKloter', fn (Builder $query) => $query->where('status', 'active'))
             ->count();
         $withoutMentor = $activeKloters->filter(fn (KloterBelajar $kloter) => ! $kloter->admin || $kloter->admin->status !== 'active' || $kloter->admin->admin_scope !== Pengguna::ADMIN_SCOPE_KLOTER)->count();
@@ -197,7 +197,7 @@ class SuperAdminBerandaController extends SuperAdminDasarController
             ->where('status', 'active')
             ->whereHas('subscriptions', fn (Builder $query) => $query
                 ->where('status', 'active')
-                ->masihBerlaku())
+                ->layakPremium())
             ->count();
         $free = max(0, (clone $base)->where('status', 'active')->count() - $premium);
 

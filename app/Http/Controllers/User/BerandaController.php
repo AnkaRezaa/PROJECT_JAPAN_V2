@@ -82,10 +82,10 @@ class BerandaController extends Controller
         $activePopup = BroadcastPopup::query()
             ->active()
             ->forPage('dashboard')
-            ->where(function ($query) use ($user) {
+            ->where(function ($query) use ($user, $aksesPremium) {
                 $query->where('target_audience', 'all')
                     ->orWhere('target_audience', 'user')
-                    ->when($user->subscription_status !== 'premium', function ($subQuery) {
+                    ->when(! $aksesPremium->isPremium($user), function ($subQuery) {
                         $subQuery->orWhere('target_audience', 'free_user');
                     });
             })
@@ -138,13 +138,13 @@ class BerandaController extends Controller
 
         $activeAccessByProgram = $user->subscriptions()
             ->where('status', 'active')
-            ->masihBerlaku()
+            ->layakPremium()
             ->whereIn('scope_type', [
                 AksesLanggananService::SCOPE_PROGRAM,
                 AksesLanggananService::SCOPE_KLOTER,
             ])
             ->whereIn('program_pembelajaran_id', $programs->pluck('id'))
-            ->latest('end_date')
+            ->orderByDesc('is_lifetime')->latest('end_date')
             ->get(['id', 'scope_type', 'program_pembelajaran_id', 'end_date'])
             ->groupBy('program_pembelajaran_id')
             ->map(fn ($subscriptions) => $subscriptions->first());

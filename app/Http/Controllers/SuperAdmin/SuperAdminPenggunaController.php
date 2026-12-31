@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Models\Pengguna;
+use App\Models\LogAktivitas;
+use App\Models\Langganan;
+use App\Services\AksesPremiumService;
+use Illuminate\Support\Facades\DB;
 use App\Models\Modul;
 use App\Models\LevelPembelajaran;
 use App\Models\LogReward;
@@ -121,6 +125,8 @@ class SuperAdminPenggunaController extends SuperAdminDasarController
             'attempts.quiz.day',
             'kloterBelajar.programPembelajaran',
             'subscriptions.paymentPlan',
+            'subscriptions.programPembelajaran',
+            'subscriptions.anggotaKloter',
         ]);
 
         $completedProgress = $user->progress->filter(fn (Progres $progress) => $progress->completed_at && $progress->module?->status === 'published');
@@ -153,7 +159,16 @@ class SuperAdminPenggunaController extends SuperAdminDasarController
                 'email' => $user->email,
                 'avatar' => $user->avatar,
                 'status' => $user->status,
-                'subscription_status' => $user->subscription_status,
+                'subscription_status' => app(AksesPremiumService::class)->isPremium($user) ? 'premium' : 'free',
+                'access_history' => LogAktivitas::with('actor:id,username')
+                    ->where('action', 'subscription.restored')->where('target_type', 'user')
+                    ->where('target_id', $user->id)->latest()->limit(30)->get()
+                    ->map(fn ($log) => [
+                        'id' => $log->id,
+                        'actor' => $log->actor?->username,
+                        'at' => $log->created_at->timezone('Asia/Jakarta')->format('d M Y H:i'),
+                        'description' => $log->description,
+                    ]),
                 'xp' => (int) $user->xp,
                 'level' => (int) $user->level,
                 'streak_count' => (int) $user->streak_count,
@@ -172,6 +187,17 @@ class SuperAdminPenggunaController extends SuperAdminDasarController
                 'subscriptions' => $user->subscriptions->map(fn ($subscription) => [
                     'id' => $subscription->id,
                     'plan' => $subscription->paymentPlan?->name,
+                    'program' => $subscription->programPembelajaran?->title,
+                    'starts_at' => $subscription->start_date?->format('d M Y'),
+                    'can_restore' => $this->canRestore($subscription),
+                    'reason' => match (true) {
+                        $subscription->status === 'cancelled' => 'Dibatalkan',
+                        $subscription->programPembelajaran?->status === 'draft' => 'Kelas belum terbit',
+                        $subscription->end_date?->lt(Langganan::hariIni()) => 'Masa akses berakhir',
+                        $subscription->start_date?->gt(Langganan::hariIni()) => 'Belum mulai',
+                        $subscription->scope_type === 'kloter' && ! $subscription->is_lifetime && $subscription->anggotaKloter?->status !== 'active' => 'Keanggotaan tidak aktif',
+                        default => null,
+                    },
                     'scope' => $subscription->scope_type,
                     'status' => $subscription->status,
                     'ends_at' => $subscription->is_lifetime ? 'Permanen' : optional($subscription->end_date)->format('d M Y'),
@@ -201,6 +227,46 @@ class SuperAdminPenggunaController extends SuperAdminDasarController
                 'id' => $log->id, 'description' => $log->description, 'source_type' => $log->source_type, 'xp_amount' => $log->xp_amount, 'created_at' => $log->created_at->format('d M Y H:i'),
             ]),
         ]);
+    }
+
+    private function canRestore(Langganan $grant): bool
+    {
+        return ! $grant->is_lifetime
+            && in_array($grant->status, ['active', 'expired'], true)
+            && $grant->programPembelajaran?->status === 'published'
+            && ($grant->scope_type === 'program' || ($grant->scope_type === 'kloter' && $grant->anggotaKloter?->status === 'active'));
+    }
+
+    public function restoreAccess(Request $request, Pengguna $user, int $subscription)
+    {
+        abort_unless($user->role === 'user' && $user->status === 'active', 404);
+        $data = $request->validate([
+            'is_lifetime' => ['required', 'boolean'],
+            'end_date' => ['exclude_if:is_lifetime,true', 'required', 'date_format:Y-m-d'],
+            'reason' => ['required', 'string', 'min:5', 'max:120'],
+        ]);
+
+        DB::transaction(function () use ($request, $user, $subscription, $data) {
+            $grant = $user->subscriptions()->lockForUpdate()->findOrFail($subscription);
+            if (! $this->canRestore($grant)) {
+                throw ValidationException::withMessages(['reason' => 'Akses tidak dapat dipulihkan. Periksa kelas, keanggotaan dan transaksi.']);
+            }
+            $end = $data['is_lifetime'] ? null : $data['end_date'];
+            if ($end && ($end < Langganan::hariIni()->toDateString() || $end < $grant->start_date->toDateString()
+                || $end <= $grant->end_date?->toDateString())) {
+                throw ValidationException::withMessages(['end_date' => 'Pilih tanggal yang memperpanjang akses dan tidak mendahului awal kelas atau hari ini.']);
+            }
+            $before = $grant->end_date?->toDateString();
+            $grant->update(['status' => 'active', 'end_date' => $end, 'is_lifetime' => $data['is_lifetime']]);
+            if (app(AksesPremiumService::class)->isPremium($user)) {
+                $user->update(['subscription_status' => 'premium']);
+            }
+            $this->logActivity($request, 'subscription.restored', 'user', $user->id,
+                'Langganan #'.$grant->id.' · '.$before.' → '.($end ?? 'Permanen').' · '.$data['reason'],
+                ['subscription_id' => $grant->id, 'before' => $before, 'after' => $end]);
+        });
+
+        return back()->with('success', 'Masa akses materi diperbarui.');
     }
 
     public function resetPassword(Request $request, Pengguna $user)

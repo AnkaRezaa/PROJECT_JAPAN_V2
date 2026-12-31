@@ -8,8 +8,8 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('subscriptions:remind')->dailyAt('08:00')->timezone('Asia/Jakarta')->withoutOverlapping();
-Schedule::command('subscriptions:expire')->dailyAt('00:10');
+Schedule::command('subscriptions:remind')->hourly()->timezone('Asia/Jakarta')->between('08:00', '20:00')->withoutOverlapping();
+Schedule::command('subscriptions:expire')->dailyAt('00:10')->timezone('Asia/Jakarta');
 Artisan::command('classes:audit-types', function () {
     foreach (app(\App\Services\ProgramLearningTypeBackfill::class)->mapping() as $id => $type) {
         $this->line("{$id}: {$type}");

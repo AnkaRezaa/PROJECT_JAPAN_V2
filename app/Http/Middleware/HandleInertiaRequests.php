@@ -42,7 +42,8 @@ class HandleInertiaRequests extends Middleware
                     ]),
                     [
                         'name' => $request->user()->username,
-                        'access_status' => app(AksesPremiumService::class)->statusAkses($request->user()),
+                        'access_status' => $access = app(AksesPremiumService::class)->statusAkses($request->user()),
+                        'subscription_status' => $access['subscription_status'],
                         'notifications' => $request->user()->unreadNotifications()->limit(10)->get()->map(function ($notification) {
                             return [
                                 'id' => $notification->id,

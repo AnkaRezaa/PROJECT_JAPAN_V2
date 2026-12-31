@@ -136,10 +136,10 @@ class KloterBelajarService
     {
         $query = KloterBelajar::query()
             ->where('status', 'active')
-            ->whereDate('tanggal_mulai', '<=', now()->toDateString())
+            ->whereDate('tanggal_mulai', '<=', Langganan::hariIni()->toDateString())
             ->where(function ($query) {
                 $query->whereNull('tanggal_selesai')
-                    ->orWhereDate('tanggal_selesai', '>=', now()->toDateString());
+                    ->orWhereDate('tanggal_selesai', '>=', Langganan::hariIni()->toDateString());
             });
 
         if ($programPembelajaranId) {
@@ -164,7 +164,7 @@ class KloterBelajarService
             ->whereNotNull('admin_id')
             ->where(function (Builder $query) {
                 $query->whereNull('tanggal_selesai')
-                    ->orWhereDate('tanggal_selesai', '>=', now()->toDateString());
+                    ->orWhereDate('tanggal_selesai', '>=', Langganan::hariIni()->toDateString());
             })
             ->orderByDesc('is_default')
             ->orderBy('tanggal_mulai')
@@ -186,7 +186,7 @@ class KloterBelajarService
             ]);
         }
 
-        if ($kloter->status !== 'active' || ($kloter->tanggal_selesai && $kloter->tanggal_selesai->lt(today()))) {
+        if ($kloter->status !== 'active' || ($kloter->tanggal_selesai && $kloter->tanggal_selesai->lt(Langganan::hariIni()))) {
             throw ValidationException::withMessages([
                 'kloter_belajar_id' => 'Kloter tidak aktif atau masa pendaftarannya sudah berakhir.',
             ]);
@@ -336,6 +336,7 @@ class KloterBelajarService
                 ->where('status', 'active'))
             ->when($programPembelajaranId, fn ($query) => $query->where('program_pembelajaran_id', $programPembelajaranId))
             ->where('status', 'active')
+            ->orderByRaw('CASE WHEN tanggal_mulai <= ? AND (tanggal_selesai IS NULL OR tanggal_selesai >= ?) THEN 0 WHEN tanggal_mulai > ? THEN 1 ELSE 2 END', array_fill(0, 3, Langganan::hariIni()->toDateString()))
             ->orderByDesc('tanggal_mulai')
             ->orderByDesc('id')
             ->first();
@@ -343,15 +344,15 @@ class KloterBelajarService
 
     public function mingguAktif(?KloterBelajar $kloter): ?int
     {
-        if (! $kloter?->tanggal_mulai || $kloter->tanggal_selesai?->lt(today())) {
+        if (! $kloter?->tanggal_mulai || $kloter->tanggal_selesai?->lt(Langganan::hariIni())) {
             return null;
         }
 
-        if ($kloter->tanggal_mulai->isFuture()) {
+        if ($kloter->tanggal_mulai->gt(Langganan::hariIni())) {
             return 0;
         }
 
-        return max(1, (int) floor($kloter->tanggal_mulai->copy()->startOfDay()->diffInDays(now()->startOfDay()) / 7) + 1);
+        return max(1, (int) floor($kloter->tanggal_mulai->copy()->startOfDay()->diffInDays(Langganan::hariIni()) / 7) + 1);
     }
 
     public function masihAdaKapasitas(KloterBelajar $kloter, ?int $userId = null): bool

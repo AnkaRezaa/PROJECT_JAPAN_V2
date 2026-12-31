@@ -32,16 +32,45 @@ class KloterBelajar extends Model
         'is_default' => 'boolean',
     ];
 
+    protected static function booted(): void
+    {
+        static::updated(function (self $cohort) {
+            if (! $cohort->wasChanged(['tanggal_mulai', 'tanggal_selesai'])) {
+                return;
+            }
+            $oldEnd = $cohort->getOriginal('tanggal_selesai');
+            $oldStart = $cohort->getOriginal('tanggal_mulai');
+            Langganan::where('kloter_belajar_id', $cohort->id)
+                ->where('status', 'active')->masihBerlaku()
+                ->lockForUpdate()->chunkById(100, function ($grants) use ($cohort, $oldEnd, $oldStart) {
+                    foreach ($grants as $grant) {
+                        if ($oldStart && $grant->start_date?->isSameDay($oldStart) && $oldStart->gt(Langganan::hariIni())) {
+                            $grant->start_date = $cohort->tanggal_mulai;
+                        }
+                        $basis = $grant->cohort_end_basis ?? $oldEnd;
+                        if (! $grant->is_lifetime && $cohort->tanggal_selesai && $basis) {
+                            $extra = (int) $basis->diffInDays($cohort->tanggal_selesai, false);
+                            $grant->cohort_end_basis = $extra > 0 ? $cohort->tanggal_selesai : $basis;
+                            $grant->end_date = $grant->end_date->copy()->addDays(max(0, $extra));
+                        }
+                        if ($grant->isDirty()) {
+                            $grant->save();
+                        }
+                    }
+                });
+        });
+    }
+
     public function scopeBerlangsung(\Illuminate\Database\Eloquent\Builder $query)
     {
         return $query->where('status', 'active')
-            ->whereDate('tanggal_mulai', '<=', today())
-            ->where(fn ($q) => $q->whereNull('tanggal_selesai')->orWhereDate('tanggal_selesai', '>=', today()));
+            ->whereDate('tanggal_mulai', '<=', Langganan::hariIni())
+            ->where(fn ($q) => $q->whereNull('tanggal_selesai')->orWhereDate('tanggal_selesai', '>=', Langganan::hariIni()));
     }
 
     public function dalamPeriode(\DateTimeInterface $waktu): bool
     {
-        $tanggal = $waktu->format('Y-m-d');
+        $tanggal = \Illuminate\Support\Carbon::instance($waktu)->setTimezone('Asia/Jakarta')->format('Y-m-d');
 
         return $this->status === 'active'
             && (! $this->tanggal_mulai || $tanggal >= $this->tanggal_mulai->toDateString())

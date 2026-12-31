@@ -94,7 +94,7 @@ class AksesLanggananService
                 return null;
             }
 
-            $this->expireOverlappingSubscriptions($user, $scope);
+            $previous = $this->previousEnd($user, $scope);
 
             $subscription = Langganan::create([
                 'user_id' => $transaction->user_id,
@@ -102,7 +102,7 @@ class AksesLanggananService
                 ...$scope,
                 'kloter_belajar_id' => null,
                 'status' => 'active',
-                ...$this->periodeAkses(null, $plan?->duration_days ?? 30, (bool) $plan?->is_lifetime),
+                ...$this->periodeAkses(null, $transaction->access_terms['duration_days'] ?? $plan?->duration_days ?? 30, (bool) ($transaction->access_terms['is_lifetime'] ?? $plan?->is_lifetime), $previous),
                 'auto_renew' => false,
             ]);
 
@@ -134,7 +134,7 @@ class AksesLanggananService
                 ->where('user_id', $transaction->user_id)
                 ->when($subscription, fn ($query) => $query->where('id', '!=', $subscription->id))
                 ->where('status', 'active')
-                ->masihBerlaku()
+                ->layakPremium()
                 ->exists();
 
             if (! $hasOtherActiveSubscription) {
@@ -161,7 +161,7 @@ class AksesLanggananService
                 ]);
             }
 
-            if ($anggota->kloterBelajar?->status !== 'active' || $anggota->kloterBelajar->tanggal_selesai?->lt(today())) {
+            if ($anggota->kloterBelajar?->status !== 'active' || $anggota->kloterBelajar->tanggal_selesai?->lt(Langganan::hariIni())) {
                 throw ValidationException::withMessages([
                     'approval' => 'Kloter tidak aktif atau sudah selesai. Periksa jadwal sebelum menyetujui peserta.',
                 ]);
@@ -171,7 +171,7 @@ class AksesLanggananService
             $plan = $transaction->paymentPlan;
             $scope = $this->normalizeScope(self::SCOPE_KLOTER, $anggota->kloterBelajar?->program_pembelajaran_id);
 
-            $this->expireOverlappingSubscriptions($anggota->user, $scope);
+            $previous = $this->previousEnd($anggota->user, $scope);
 
             $subscription = Langganan::create([
                 'user_id' => $anggota->user_id,
@@ -179,7 +179,7 @@ class AksesLanggananService
                 ...$scope,
                 'kloter_belajar_id' => $anggota->kloter_belajar_id,
                 'status' => 'active',
-                ...$this->periodeAkses($anggota->kloterBelajar, $plan?->duration_days ?? 30, (bool) $plan?->is_lifetime),
+                ...$this->periodeAkses($anggota->kloterBelajar, $transaction->access_terms['duration_days'] ?? $plan?->duration_days ?? 30, (bool) ($transaction->access_terms['is_lifetime'] ?? $plan?->is_lifetime), $previous),
                 'auto_renew' => false,
             ]);
 
@@ -240,7 +240,7 @@ class AksesLanggananService
             $kloter = $accessKey->kloterBelajar
                 ?: app(KloterBelajarService::class)->kloterUntukPembayaran($scope['program_pembelajaran_id']);
 
-            $this->expireOverlappingSubscriptions($user, $scope);
+            $previous = $this->previousEnd($user, $scope);
 
             $subscription = Langganan::create([
                 'user_id' => $user->id,
@@ -248,7 +248,7 @@ class AksesLanggananService
                 ...$scope,
                 'kloter_belajar_id' => $kloter?->id,
                 'status' => 'active',
-                ...$this->periodeAkses($accessKey->kloterBelajar, $accessKey->duration_days, (bool) $accessKey->is_lifetime),
+                ...$this->periodeAkses($accessKey->kloterBelajar, $accessKey->duration_days, (bool) $accessKey->is_lifetime, $previous),
                 'auto_renew' => false,
             ]);
 
@@ -271,18 +271,24 @@ class AksesLanggananService
         });
     }
 
-    private function periodeAkses(?\App\Models\KloterBelajar $kloter, int $days, bool $lifetime): array
+    private function periodeAkses(?\App\Models\KloterBelajar $kloter, int $days, bool $lifetime, ?string $previous): array
     {
-        if ($kloter && ($kloter->status !== 'active' || $kloter->tanggal_selesai?->lt(today()))) {
+        if ($kloter && ($kloter->status !== 'active' || $kloter->tanggal_selesai?->lt(Langganan::hariIni()))) {
             throw ValidationException::withMessages(['access_key' => 'Kloter tidak aktif atau sudah selesai.']);
         }
 
-        $start = $kloter?->tanggal_mulai?->gt(today()) ? $kloter->tanggal_mulai : today();
+        $start = $kloter?->tanggal_mulai?->gt(Langganan::hariIni()) ? $kloter->tanggal_mulai : Langganan::hariIni();
+
+        $base = ($kloter?->tanggal_selesai ?? $start)->copy();
+        if ($previous && $base->lt($previous)) {
+            $base = \Illuminate\Support\Carbon::parse($previous);
+        }
 
         return [
+            'cohort_end_basis' => $kloter?->tanggal_selesai?->toDateString(),
             'start_date' => $start->toDateString(),
             'is_lifetime' => $lifetime,
-            'end_date' => $lifetime ? null : ($kloter?->tanggal_selesai ?? $start)->copy()->addDays($days)->toDateString(),
+            'end_date' => $lifetime ? null : $base->addDays($days)->toDateString(),
         ];
     }
 
@@ -354,20 +360,19 @@ class AksesLanggananService
         return 'Semua kelas';
     }
 
-    private function expireOverlappingSubscriptions(?Pengguna $user, array $scope): void
+    private function previousEnd(Pengguna $user, array $scope): ?string
     {
-        if (! $user) {
-            return;
-        }
+        // Keep earlier grants intact so a refund cannot erase paid time.
+        Pengguna::whereKey($user->id)->lockForUpdate()->firstOrFail();
 
-        $query = Langganan::where('user_id', $user->id)->where('status', 'active');
-
-        if (in_array($scope['scope_type'], [self::SCOPE_PROGRAM, self::SCOPE_KLOTER], true)) {
-            $query->whereIn('scope_type', [self::SCOPE_PROGRAM, self::SCOPE_KLOTER])
-                ->where('program_pembelajaran_id', $scope['program_pembelajaran_id']);
-        }
-
-        $query->where('is_lifetime', false)->update(['status' => 'expired']);
+        return $user->subscriptions()
+            ->where('status', 'active')->where('is_lifetime', false)
+            ->where('program_pembelajaran_id', $scope['program_pembelajaran_id'])
+            ->when($scope['program_pembelajaran_id'],
+                fn ($q) => $q->whereIn('scope_type', ['program', 'kloter']),
+                fn ($q) => $q->where('scope_type', self::SCOPE_GLOBAL))
+            ->whereDate('end_date', '>=', Langganan::hariIni())
+            ->orderByDesc('end_date')->lockForUpdate()->first()?->end_date?->toDateString();
     }
 
     private function markUserPremium(?Pengguna $user): void

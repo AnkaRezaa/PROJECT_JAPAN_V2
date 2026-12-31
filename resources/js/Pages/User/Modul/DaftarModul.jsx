@@ -387,6 +387,10 @@ function CourseAccessPanel({ program, processing, error, onCheckout }) {
         );
     }
 
+    if (program?.waiting_for_kloter) {
+        return <aside className="rounded-2xl bg-sky-50 p-4 font-bold text-sky-900">{program.status}. Kamu tidak perlu membeli ulang.</aside>;
+    }
+
     if (program?.waiting_for_approval) {
         return (
             <aside className="rounded-2xl border border-amber-200 bg-amber-50/85 p-4 text-amber-950 shadow-sm dark:border-amber-900/60 dark:bg-amber-950/25 dark:text-amber-100">

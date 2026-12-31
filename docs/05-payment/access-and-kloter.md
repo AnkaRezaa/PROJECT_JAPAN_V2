@@ -101,6 +101,8 @@ Subscription global lama tetap dihormati sampai `end_date`. Transaksi global pen
 ## Akses materi permanen dan pengingat
 
 - Centang **Akses materi permanen** pada paket atau kode akses. Tanggal penukaran kode tetap berlaku.
-- Saat aktivasi, termasuk persetujuan mentor, sistem menyalin pilihan ke langganan dan mengosongkan tanggal akhir untuk akses permanen. Perubahan paket setelah aktivasi tidak mengubah langganan tersebut. Transaksi yang masih menunggu persetujuan mengikuti paket saat disetujui.
-- Akses permanen tetap mengikuti cakupan program, status keanggotaan, jadwal kloter, prasyarat belajar serta pembatalan. Live class tetap mengikuti jadwal. Pembelian sementara tidak mengakhiri langganan permanen.
-- Jalankan migrasi sebelum mengaktifkan kode baru. Pastikan Laravel Scheduler berjalan tiap menit. Perintah `subscriptions:remind` dijadwalkan pukul 08.00 WIB pada H-7, H-3, H-1 dan hari terakhir akses materi. Pengingat hanya di aplikasi, satu kali per siswa, kelas, tanggal akhir dan tahap selama riwayat notifikasi tersimpan.
+- Transaksi baru menyimpan nama, durasi, dan opsi permanen saat checkout. Transaksi lama tanpa salinan memakai paket saat aktivasi. Durasi tambahan dihitung dari tanggal paling akhir antara awal hak baru, akhir kloter dan akhir akses berbayar yang masih aktif pada program yang sama.
+- Hak permanen tetap membutuhkan kelas terbit dan langganan aktif. Keluar dari kloter mencabut sesi live, sedangkan materi permanen tetap tersedia. Pembatalan langganan tetap mencabut hak tersebut.
+- Tanggal akses mengikuti WIB. Pengunduran akhir kloter memperpanjang langganan aktif sesuai selisih dari tanggal akhir terjauh yang sudah diperhitungkan. Pemajuan tidak memangkas hak yang sudah diberikan.
+- Jalankan migrasi sebelum mengaktifkan kode. Scheduler memeriksa pengingat setiap jam pukul 08.00 hingga 20.00 WIB. Pengingat materi dikirim pada H-7, H-3, H-1, hari terakhir dan sehari setelah berakhir. Pengingat kloter mencakup H-7 dan H-1 sebelum mulai, H-3 sebelum selesai dan sehari setelah selesai. Duplikasi dicegah selama riwayat notifikasi tersimpan.
+- Di detail siswa Super Admin, gunakan pemulihan hanya untuk akses reguler yang sah. Isi alasan dan pilih tanggal akhir yang lebih panjang atau akses permanen. Perubahan tersimpan di log aktivitas. Langganan yang dibatalkan tidak dapat dipulihkan dari formulir ini.

@@ -16,17 +16,23 @@ class KadaluarsaLangganan extends Command
     {
         $expiredSubscriptions = Langganan::with('user')
             ->where('status', 'active')
-            ->whereDate('end_date', '<', now()->toDateString())
+            ->whereDate('end_date', '<', Langganan::hariIni()->toDateString())
             ->get();
 
         DB::transaction(function () use ($expiredSubscriptions) {
             foreach ($expiredSubscriptions as $subscription) {
-                $subscription->update(['status' => 'expired']);
+                $changed = Langganan::whereKey($subscription->id)
+                    ->where('status', 'active')->where('is_lifetime', false)
+                    ->whereDate('end_date', '<', Langganan::hariIni())
+                    ->update(['status' => 'expired']);
+                if (! $changed) {
+                    continue;
+                }
 
                 $hasOtherActiveSubscription = Langganan::where('user_id', $subscription->user_id)
                     ->where('id', '!=', $subscription->id)
                     ->where('status', 'active')
-                    ->masihBerlaku()
+                    ->layakPremium()
                     ->exists();
 
                 if (! $hasOtherActiveSubscription) {

@@ -444,10 +444,11 @@ it('opens live sessions only inside the cohort dates including the last day', fu
     $session = $live->createSession($fixture['mentor'], $group, null, today()->addDay()->addHour());
     expect($schedule->mingguAktif($group))->toBe(0);
     expect(fn () => $live->roleFor($session, $fixture['student']))->toThrow(\Symfony\Component\HttpKernel\Exception\HttpException::class);
-    $this->travelTo($group->tanggal_selesai->copy()->endOfDay());
+    $lastDay = \Illuminate\Support\Carbon::parse($group->tanggal_selesai->toDateString(), 'Asia/Jakarta');
+    $this->travelTo($lastDay->copy()->endOfDay()->utc());
     expect($schedule->mingguAktif($group))->toBe(2)
         ->and($live->roleFor($session, $fixture['student']))->toBe('student');
-    $this->travelTo($group->tanggal_selesai->copy()->addDay());
+    $this->travelTo($lastDay->copy()->addDay()->utc());
     expect($schedule->mingguAktif($group))->toBeNull();
     expect(fn () => $live->roleFor($session, $fixture['student']))->toThrow(\Symfony\Component\HttpKernel\Exception\HttpException::class);
 });

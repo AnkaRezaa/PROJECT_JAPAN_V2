@@ -247,7 +247,7 @@ class PembayaranMidtransController extends Controller
             'message' => $transactionNotFound
                 ? 'Pembayaran belum dimulai di Midtrans. Kamu masih dapat melanjutkan atau membatalkan pesanan ini.'
                 : null,
-            'subscription_status' => $request->user()->fresh()->subscription_status,
+            'subscription_status' => app(AksesPremiumService::class)->isPremium($request->user()) ? 'premium' : 'free',
             'is_premium' => app(AksesPremiumService::class)->isPremium($request->user()->fresh()),
             'access_status' => app(AksesPremiumService::class)->statusAkses($request->user()->fresh()),
             'access_state' => $accessState,

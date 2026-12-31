@@ -12,6 +12,7 @@ class Langganan extends Model
     use HasFactory;
 
     protected $fillable = [
+        'cohort_end_basis',
         'is_lifetime',
         'user_id',
         'payment_plan_id',
@@ -25,16 +26,38 @@ class Langganan extends Model
     ];
 
     protected $casts = [
+        'cohort_end_basis' => 'date',
         'is_lifetime' => 'boolean',
         'start_date' => 'date',
         'end_date' => 'date',
         'auto_renew' => 'boolean',
     ];
 
+    // Compare SQL DATE fields as calendar dates, without shifting midnight.
+    public static function hariIni(): \Illuminate\Support\Carbon
+    {
+        return \Illuminate\Support\Carbon::parse(now('Asia/Jakarta')->toDateString());
+    }
+
+    public function scopeLayakPremium($query)
+    {
+        return $query->where('status', 'active')->masihBerlaku()
+            ->whereDate('start_date', '<=', self::hariIni())
+            ->where(function ($q) {
+                $q->whereNull('scope_type')->orWhere('scope_type', 'global')
+                    ->orWhere(fn ($class) => $class
+                        ->whereHas('programPembelajaran', fn ($p) => $p->where('status', 'published'))
+                        ->where(fn ($mode) => $mode->where('scope_type', 'program')
+                            ->orWhere(fn ($mentor) => $mentor->where('scope_type', 'kloter')
+                                ->where(fn ($grant) => $grant->where('is_lifetime', true)
+                                    ->orWhereHas('anggotaKloter', fn ($a) => $a->where('status', 'active'))))));
+            });
+    }
+
     public function scopeMasihBerlaku($query)
     {
         return $query->where(fn ($q) => $q->where('is_lifetime', true)
-            ->orWhereDate('end_date', '>=', today()));
+            ->orWhereDate('end_date', '>=', self::hariIni()));
     }
 
     public function user()

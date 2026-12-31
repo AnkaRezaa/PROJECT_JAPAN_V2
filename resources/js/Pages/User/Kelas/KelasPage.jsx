@@ -163,7 +163,7 @@ function OwnedCourseCard({ item }) {
                 {item.access_state === 'expired' && (
                     <p className="mt-2 text-sm font-semibold text-amber-900 dark:text-amber-200">Berakhir pada {item.access_date_label}. Progres tetap tersimpan.</p>
                 )}
-                {item.kloter && item.has_class_access && (
+                {item.kloter && (item.has_class_access || item.waiting_for_kloter) && (
                     <p className="mt-2 text-xs font-extrabold text-gray-600 [overflow-wrap:anywhere] dark:text-gray-400 sm:mt-3">
                         {item.kloter.nama}
                         {item.cohort_phase === 'ongoing' && <> · Minggu {item.kloter.minggu_aktif}</>}

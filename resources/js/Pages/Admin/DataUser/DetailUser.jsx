@@ -1,12 +1,34 @@
 import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import Card from '@/Components/UI/Card';
 import StatCard from '@/Components/Features/Dashboard/StatCard';
 import ChartCard from '@/Components/Features/Dashboard/ChartCard';
 import ChartPeriodSelect from '@/Components/Features/Dashboard/ChartPeriodSelect';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartEmpty, ChartTooltip, ChartTooltipContent } from '@/Components/UI/Chart';
+
+function AccessForm({ student, subscription }) {
+    const form = useForm({ end_date: '', is_lifetime: false, reason: '' });
+    return (
+        <details className="mt-3 text-sm">
+            <summary className="cursor-pointer font-semibold text-sky-600">Pulihkan atau perpanjang materi</summary>
+            <form className="mt-3 grid gap-3" onSubmit={event => {
+                event.preventDefault();
+                if (!window.confirm('Ubah akses ' + subscription.program + ' untuk ' + student.username + ' menjadi ' + (form.data.is_lifetime ? 'permanen' : 'aktif sampai ' + form.data.end_date) + '?')) return;
+                form.patch(route('superadmin.users.restore-access', [student.id, subscription.id]), {
+                    preserveScroll: true, onSuccess: () => form.reset(),
+                });
+            }}>
+                <label><input type="checkbox" checked={form.data.is_lifetime} onChange={e => form.setData('is_lifetime', e.target.checked)} /> Akses materi permanen</label>
+                {!form.data.is_lifetime && <label>Aktif sampai <input className="rounded-lg dark:bg-gray-900" required type="date" value={form.data.end_date} onChange={e => form.setData('end_date', e.target.value)} /></label>}
+                <input className="rounded-lg dark:bg-gray-900" required minLength={5} maxLength={120} placeholder="Alasan perubahan" value={form.data.reason} onChange={e => form.setData('reason', e.target.value)} />
+                {Object.values(form.errors).map(error => <p key={error} className="text-red-600">{error}</p>)}
+                <button disabled={form.processing} className="rounded-lg bg-sky-700 p-2 font-bold text-white">Simpan perubahan</button>
+            </form>
+        </details>
+    );
+}
 
 export default function DetailUser({ student, filters = {}, studentActivitySeries = [], levelProgress = [], recentProgress = [], recentAttempts = [], rewardHistory = [], backHref, backLabel = 'Kembali ke Kloter dan Siswa', activityRouteName = 'admin.users.show', progressScopeLabel = 'Progres Kelas' }) {
     const [activeTab, setActiveTab] = useState('profile');
@@ -37,7 +59,21 @@ export default function DetailUser({ student, filters = {}, studentActivitySerie
                     <div className="grid grid-cols-2 gap-4 xl:grid-cols-4"><StatCard title="XP" value={student.xp.toLocaleString()} icon="XP" /><StatCard title="Level" value={`Lv ${student.level}`} icon="L" /><StatCard title="Streak" value={`${student.streak_count} hari`} icon="S" /><StatCard title="Kuis Selesai" value={student.quizzes_done} icon="Q" /></div>
                     <div className="grid gap-5 xl:grid-cols-2">
                         <Card><h2 className="text-lg font-black text-gray-900 dark:text-white">Kelas dan Kloter</h2><div className="mt-4 space-y-3">{student.kloters?.length ? student.kloters.map((kloter) => <div key={kloter.id} className="rounded-xl border border-gray-100 p-4 dark:border-gray-800"><p className="font-black text-gray-900 dark:text-white">{kloter.name}</p><p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{kloter.program || 'Program belum tersedia'}</p><p className="mt-2 text-xs font-bold text-brand-600 dark:text-brand-400">{kloter.status} - bergabung {kloter.joined_at || '-'}</p></div>) : <Empty text="Belum terdaftar pada kloter." />}</div></Card>
-                        <Card><h2 className="text-lg font-black text-gray-900 dark:text-white">Status Pembayaran dan Akses</h2><div className="mt-4 space-y-3">{student.subscriptions?.length ? student.subscriptions.map((subscription) => <div key={subscription.id} className="rounded-xl border border-gray-100 p-4 dark:border-gray-800"><p className="font-black text-gray-900 dark:text-white">{subscription.plan || 'Paket akses'}</p><p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{subscription.scope} - berakhir {subscription.ends_at || '-'}</p><p className="mt-2 text-xs font-black text-emerald-600 dark:text-emerald-400">{subscription.status}</p></div>) : <Empty text="Belum ada akses kelas aktif." />}</div></Card>
+                        <Card>
+                            <h2 className="text-lg font-black text-gray-900 dark:text-white">Status Pembayaran dan Akses</h2>
+                            <div className="mt-4 space-y-3">
+                                {student.subscriptions?.length ? student.subscriptions.map(subscription => (
+                                    <div key={subscription.id} className="rounded-xl border border-gray-100 p-4 dark:border-gray-800">
+                                        <p className="font-black text-gray-900 dark:text-white">#{subscription.id} · {subscription.program || subscription.plan || 'Paket akses'}</p>
+                                        <p className="mt-1 text-sm text-gray-500">{subscription.scope} · {subscription.starts_at} → {subscription.ends_at || '-'}</p>
+                                        <p className="mt-2 text-xs font-black">{subscription.reason || subscription.status}</p>
+                                        {subscription.can_restore && <AccessForm student={student} subscription={subscription} />}
+                                    </div>
+                                )) : <Empty text="Belum ada akses kelas aktif." />}
+                                {!!student.access_history?.length && <h3 className="font-bold">Riwayat pemulihan</h3>}
+                                {student.access_history?.map(entry => <p className="text-sm" key={entry.id}>{entry.at} WIB · {entry.actor} · {entry.description}</p>)}
+                            </div>
+                        </Card>
                     </div>
                 </>}
 

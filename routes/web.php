@@ -149,6 +149,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/system/beta', [SuperAdminSistemController::class, 'updateBeta'])->name('system.beta.update');
         Route::get('/system/beta/export-xlsx', [SuperAdminSistemController::class, 'exportBetaXlsx'])->name('system.beta.export-xlsx');
         Route::get('/users/{user}', [SuperAdminPenggunaController::class, 'show'])->name('users.show');
+        Route::patch('/users/{user}/subscriptions/{subscription}', [SuperAdminPenggunaController::class, 'restoreAccess'])->name('users.restore-access');
         Route::patch('/users/{user}/status', [SuperAdminPenggunaController::class, 'updateStatus'])->name('users.status');
         Route::post('/users/{user}/reset-password', [SuperAdminPenggunaController::class, 'resetPassword'])->name('users.reset-password');
         Route::delete('/users/{user}', [SuperAdminPenggunaController::class, 'destroy'])->name('users.destroy');

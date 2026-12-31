@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Langganan;
 use App\Models\AnggotaKloter;
 use App\Models\PaketPembayaran;
 use App\Models\Pengguna;
@@ -65,9 +66,10 @@ class KelasPenggunaPayloadService
             'type' => $program->level?->level_name ? 'Kelas '.$program->level->level_name : 'Kelas utama',
             'access_state' => $state,
             'cohort_phase' => match (true) {
+                $state === 'upcoming' => 'upcoming',
                 ! $hasClassAccess || ! $kloterAktif => null,
-                $kloterAktif->tanggal_mulai?->gt(today()) => 'upcoming',
-                $kloterAktif->tanggal_selesai?->lt(today()) => 'alumni',
+                $kloterAktif->tanggal_mulai?->gt(Langganan::hariIni()) => 'upcoming',
+                $kloterAktif->tanggal_selesai?->lt(Langganan::hariIni()) => 'alumni',
                 default => 'ongoing',
             },
             'other_class_active' => $state === 'trial' && collect($classes)->contains('state', 'active'),
@@ -75,6 +77,7 @@ class KelasPenggunaPayloadService
             'access_date_label' => in_array($state, ['active', 'expired'], true) ? $access['date_label'] : null,
             'status' => match ($state) {
                 'active' => 'Aktif',
+                'upcoming' => 'Terdaftar, mulai '.($access['start_label'] ?? ''),
                 'expired' => 'Akses berakhir',
                 'unavailable' => 'Kelas tidak tersedia',
                 'cancelled' => 'Akses dibatalkan',
@@ -83,7 +86,7 @@ class KelasPenggunaPayloadService
                 default => 'Preview',
             },
             'has_class_access' => $hasClassAccess,
-            'waiting_for_kloter' => false,
+            'waiting_for_kloter' => $state === 'upcoming',
             'waiting_for_approval' => $state === 'pending',
             'refund_required' => $state === 'refund',
             'access_mode' => $mode,
