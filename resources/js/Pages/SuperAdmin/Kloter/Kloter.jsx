@@ -66,9 +66,7 @@ export default function Kloter({
         .filter((item) => item.status === 'active')
         .map((item) => item.user_id)), [selectedKloter]);
     const assignableUsers = users.filter((user) => !selectedUserIds.has(user.id));
-    const isKloterFull = selectedKloter?.max_siswa
-        ? Number(selectedKloter.anggota_aktif_count || 0) >= Number(selectedKloter.max_siswa)
-        : false;
+    const isKloterFull = selectedKloter?.remaining_seats === 0;
     const filteredAssignableUsers = useMemo(() => {
         const keyword = assignSearch.trim().toLowerCase();
 
@@ -748,14 +746,14 @@ export default function Kloter({
                             </div>
                         )}
                         <div className="flex items-center justify-between rounded-2xl border border-sky-100 bg-sky-50 p-4 text-sm font-bold text-sky-800 dark:border-sky-900/40 dark:bg-sky-900/20 dark:text-sky-200">
-                            <span>Kapasitas Kloter Saat Ini</span>
+                            <span>Sisa kursi setelah reservasi</span>
                             <span className="rounded-full bg-white px-3 py-1 font-black text-sky-900 shadow-sm dark:bg-gray-800 dark:text-sky-200">
-                                {selectedKloter.kapasitas_label || `${selectedKloter.anggota_aktif_count || 0}/-`}
+                                {selectedKloter.remaining_seats ?? 'Tanpa batas'}
                             </span>
                         </div>
                         {isKloterFull && (
                             <div className="rounded-2xl border border-brand-100 bg-brand-50 p-4 text-sm font-bold text-brand-700 dark:border-brand-900/40 dark:bg-brand-900/20 dark:text-brand-300">
-                                Kloter ini sudah penuh. Naikkan kapasitas atau keluarkan anggota sebelum menambah user.
+                                Semua kursi sudah terisi atau direservasi. Periksa pendaftaran yang masih diproses.
                             </div>
                         )}
                         <Field

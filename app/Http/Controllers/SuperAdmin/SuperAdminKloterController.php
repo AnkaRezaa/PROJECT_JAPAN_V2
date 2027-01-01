@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class SuperAdminKloterController extends SuperAdminDasarController
@@ -207,37 +208,58 @@ class SuperAdminKloterController extends SuperAdminDasarController
             'catatan' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $user = Pengguna::where('role', 'user')->findOrFail($validated['user_id']);
+        $user = DB::transaction(function () use ($kloter, $kloterService, $validated) {
+            $target = KloterBelajar::lockForUpdate()->findOrFail($kloter->id);
+            $user = Pengguna::where('role', 'user')->lockForUpdate()->findOrFail($validated['user_id']);
+            $destination = $target->anggota()->where('user_id', $user->id)->lockForUpdate()->first();
+            if ($destination?->status === 'active') {
+                return null;
+            }
+            if (in_array($destination?->status, ['pending_payment', 'paid_pending_approval'], true)) {
+                throw ValidationException::withMessages(['user_id' => 'Selesaikan pendaftaran siswa di kloter tujuan terlebih dahulu.']);
+            }
 
-        AnggotaKloter::query()
-            ->where('user_id', $user->id)
-            ->where('status', 'active')
-            ->whereHas('kloterBelajar', fn ($q) => $q->where('program_pembelajaran_id', $kloter->program_pembelajaran_id)->where('id', '!=', $kloter->id))
-            ->update([
-                'status' => 'transferred',
-                'catatan' => "Dipindahkan ke {$kloter->nama} oleh superadmin.",
-            ]);
+            $previous = AnggotaKloter::where('user_id', $user->id)
+                ->where('status', 'active')
+                ->whereHas('kloterBelajar', fn ($q) => $q->where('program_pembelajaran_id', $target->program_pembelajaran_id))
+                ->lockForUpdate()->get();
 
-        $subscription = $user->subscriptions()
-            ->where('status', 'active')
-            ->where(function ($query) use ($kloter) {
+            // Keep the mentor grant linked to the active membership when transferring.
+            $eligible = $user->subscriptions()->where('status', 'active')->masihBerlaku()
+                ->orderByDesc('is_lifetime')->latest('end_date')->lockForUpdate();
+            $subscription = (clone $eligible)
+                ->whereIn('id', $previous->pluck('subscription_id')->filter())
+                ->where('scope_type', AksesLanggananService::SCOPE_KLOTER)
+                ->where('program_pembelajaran_id', $target->program_pembelajaran_id)
+                ->first();
+
+            $subscription ??= $eligible->where(function ($query) use ($target) {
                 $query->where('scope_type', AksesLanggananService::SCOPE_GLOBAL)
-                    ->orWhere(function ($programQuery) use ($kloter) {
-                        $programQuery->where('scope_type', AksesLanggananService::SCOPE_PROGRAM)
-                            ->where('program_pembelajaran_id', $kloter->program_pembelajaran_id);
-                    });
-            })
-            ->latest('end_date')
-            ->first();
+                    ->orWhere(fn ($program) => $program
+                        ->where('scope_type', AksesLanggananService::SCOPE_PROGRAM)
+                        ->where('program_pembelajaran_id', $target->program_pembelajaran_id));
+            })->first();
 
-        $kloterService->assignUser(
-            $user,
-            $kloter,
-            $subscription,
-            null,
-            null,
-            $validated['catatan'] ?? 'Ditambahkan manual oleh superadmin.'
-        );
+            $kloterService->assignUser(
+                $user, $target, $subscription, null, null,
+                $validated['catatan'] ?? 'Ditambahkan manual oleh superadmin.'
+            );
+
+            foreach ($previous as $membership) {
+                $membership->update([
+                    'status' => 'transferred',
+                    'catatan' => "Dipindahkan ke {$target->nama} oleh superadmin.",
+                    'subscription_id' => $membership->subscription_id === $subscription?->id
+                        ? null : $membership->subscription_id,
+                ]);
+            }
+
+            return $user;
+        }, 3);
+
+        if (! $user) {
+            return back()->with('success', 'Siswa sudah terdaftar di kloter ini.');
+        }
 
         $this->notifyKloterAdmin(
             $request,
@@ -375,6 +397,7 @@ class SuperAdminKloterController extends SuperAdminDasarController
             ->pluck('total_done', 'user_id');
 
         return $this->kloterPayload($kloter) + [
+            'remaining_seats' => app(KloterBelajarService::class)->sisaKapasitas($kloter),
             'program_pembelajaran_id' => $kloter->program_pembelajaran_id,
             'admin_id' => $kloter->admin_id,
             'catatan' => $kloter->catatan,

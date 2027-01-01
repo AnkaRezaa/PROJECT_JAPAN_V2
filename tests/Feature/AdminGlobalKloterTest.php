@@ -875,3 +875,51 @@ it('notifies members once for each cohort milestone', function () {
     }
     $this->travelBack();
 });
+
+it('preserves paid mentor access when moving a student or when the last seat is reserved', function (bool $reserved) {
+    Notification::fake();
+    $fixture = createAdminGlobalKloterFixture();
+    $student = $fixture['studentA'];
+    $origin = $fixture['kloterA'];
+    $target = $origin->replicate();
+    $target->kode = 'TRANSFER-N3';
+    $target->max_siswa = 1;
+    $target->save();
+    $plan = PaketPembayaran::create([
+        'name' => 'Mentor N3', 'slug' => 'mentor-transfer', 'price' => 99000,
+        'scope_type' => 'kloter', 'program_pembelajaran_id' => $fixture['programA']->id,
+    ]);
+    $grant = $student->subscriptions()->create([
+        'payment_plan_id' => $plan->id, 'kloter_belajar_id' => $origin->id,
+        'scope_type' => 'kloter', 'program_pembelajaran_id' => $fixture['programA']->id,
+        'status' => 'active', 'start_date' => today()->subWeek(), 'end_date' => today()->addMonth(),
+    ]);
+    $membership = $origin->anggota()->where('user_id', $student->id)->firstOrFail();
+    $membership->update(['subscription_id' => $grant->id]);
+    if ($reserved) {
+        $target->anggota()->create([
+            'user_id' => $fixture['studentB']->id, 'status' => 'paid_pending_approval', 'joined_at' => now(),
+        ]);
+    }
+
+    $admin = Pengguna::factory()->create(['role' => 'superadmin', 'status' => 'active']);
+    $this->actingAs($admin)->get(route('superadmin.kloters', ['selected' => $target->id]))
+        ->assertInertia(fn (Assert $page) => $page->where('selectedKloter.remaining_seats', $reserved ? 0 : 1));
+    $response = $this->post(route('superadmin.kloters.users.store', $target), ['user_id' => $student->id]);
+    $destination = $target->anggota()->where('user_id', $student->id)->first();
+    if ($reserved) {
+        $response->assertSessionHasErrors('kloter');
+        expect($destination)->toBeNull()
+            ->and($membership->fresh()->status)->toBe('active')
+            ->and($membership->fresh()->subscription_id)->toBe($grant->id);
+    } else {
+        $response->assertSessionHasNoErrors();
+        expect($destination->status)->toBe('active')
+            ->and($destination->subscription_id)->toBe($grant->id)
+            ->and($membership->fresh()->status)->toBe('transferred')
+            ->and($membership->fresh()->subscription_id)->toBeNull();
+    }
+    expect($grant->fresh()->kloter_belajar_id)->toBe($reserved ? $origin->id : $target->id)
+        ->and($grant->fresh()->end_date->toDateString())->toBe($grant->end_date->toDateString())
+        ->and(app(\App\Services\AksesPremiumService::class)->punyaAksesKelas($student, $fixture['programA']->id))->toBeTrue();
+})->with([false, true]);
