@@ -43,6 +43,10 @@ class AksesFlashcardPenggunaService
             return ['allowed' => false, 'http_status' => 403, 'message' => 'Minggu ini belum terbuka untuk kloter kamu.'];
         }
 
+        if (! $flashcardSet->day && $this->aksesPremium->trialLimit($user, $module) !== null) {
+            return ['allowed' => false, 'http_status' => 403, 'message' => 'Materi ini memerlukan akses kelas.'];
+        }
+
         if ($flashcardSet->day) {
             $dayStatus = $this->roadmapProgress->statusAksesHari($user, $flashcardSet->day);
             if (! $dayStatus['allowed']) {

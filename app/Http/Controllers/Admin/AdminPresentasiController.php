@@ -797,7 +797,14 @@ class AdminPresentasiController extends Controller
             return false;
         }
 
-        return $aksesPremium->bolehAksesModul($user, $deck->module);
+        if (! $aksesPremium->bolehAksesModul($user, $deck->module)) {
+            return false;
+        }
+
+        $limit = $aksesPremium->trialLimit($user, $deck->module);
+
+        return $limit === null || ($deck->week_slot === 'opening' && ! $deck->module_day_id)
+            || ($deck->day && $deck->day->day_number <= $limit && $deck->day->status === 'published');
     }
 
     private function catatAksesPdf(Request $request, DeckPresentasi $deck): void

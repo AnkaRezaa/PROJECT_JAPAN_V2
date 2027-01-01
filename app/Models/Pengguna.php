@@ -76,6 +76,7 @@ class Pengguna extends Authenticatable implements MustVerifyEmailContract
         return [
             'email_verified_at' => 'datetime',
             'beta_registered_at' => 'datetime',
+            'trial_offer_seen_at' => 'datetime',
             'last_activity_date' => 'date',
             'suspended_at' => 'datetime',
             'scheduled_anonymization_at' => 'datetime',
@@ -90,6 +91,11 @@ class Pengguna extends Authenticatable implements MustVerifyEmailContract
     public function sendEmailVerificationNotification(): void
     {
         app(EmailDeliveryService::class)->send(fn () => $this->notify(new EmailVerificationNotification));
+    }
+
+    public function trialClaims(): HasMany
+    {
+        return $this->hasMany(KlaimUjiCoba::class, 'user_id');
     }
 
     public function attempts(): HasMany

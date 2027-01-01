@@ -137,6 +137,7 @@ function ClassCard({ program, auth }) {
   const cheapestPlan = plans[0];
   const hasMentoredPlan = plans.some((p) => p.scope_type === 'kloter');
   const hasIndependentPlan = plans.some((p) => p.scope_type !== 'kloter');
+  const trialText = program.trial_day_limit ? `Hari 1–${program.trial_day_limit}` : 'Minggu 1';
   const trialHref = auth?.user
     ? route('user.modul.program', program.slug)
     : route('register');
@@ -166,24 +167,22 @@ function ClassCard({ program, auth }) {
         <CourseRatingSummary summary={program.review_summary} title={program.title} tone="dark" />
         {program.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-300">{program.description}</p>}
 
-        <div className="mt-4 flex items-center gap-2 rounded-xl border border-brand-400/20 bg-brand-400/5 px-3 py-2 text-xs font-semibold text-brand-200">
-          <CheckIcon sx={{ fontSize: 16 }} className="text-brand-300" />
-          <span>Trial 7 Hari Tersedia · Week 1 Terbuka Penuh</span>
-        </div>
+        {program.trial_day_limit !== 0 && (
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-brand-400/20 bg-brand-400/5 px-3 py-2 text-xs font-semibold text-brand-200">
+            <CheckIcon sx={{ fontSize: 16 }} className="text-brand-300" />
+            <span>{trialText} gratis, belajar kapan saja</span>
+          </div>
+        )}
 
         <div className="mt-5 border-t border-slate-800 pt-4"><ClassContents modules={program.preview_modules} /></div>
 
         <div className="mt-5 flex flex-1 flex-col justify-end border-t border-slate-800 pt-5">
-          <Button
-            href={trialHref}
-            className="min-h-11 w-full !rounded-xl !bg-brand-600 !text-white hover:!bg-brand-500 shadow-sm"
-          >
-            <PlayArrowIcon sx={{ fontSize: 18 }} className="mr-1" />
-            {auth?.user ? 'Coba Gratis Minggu 1' : 'Daftar & Coba Gratis Minggu 1'}
-          </Button>
-          <p className="mt-2 text-center text-[11px] font-semibold text-slate-400">
-            Akses materi & latihan Hari 1–7 tanpa komitmen biaya
-          </p>
+          {program.trial_day_limit !== 0 && (
+            <Button href={trialHref} className="min-h-11 w-full !rounded-xl !bg-brand-600 !text-white hover:!bg-brand-500 shadow-sm">
+              <PlayArrowIcon sx={{ fontSize: 18 }} className="mr-1" />
+              {auth?.user ? 'Coba gratis' : 'Daftar & coba gratis'} {trialText}
+            </Button>
+          )}
 
           {plans.length > 0 ? (
             <details className="group/plans mt-3 rounded-xl border border-slate-800/80 bg-slate-900/40 p-3.5 transition-colors">
@@ -203,7 +202,7 @@ function ClassCard({ program, auth }) {
           ) : (
             <div className="mt-3 rounded-xl border border-slate-800 bg-slate-900/40 p-3.5 text-center">
               <p className="text-xs font-bold text-white">Paket berbayar segera dibuka</p>
-              <p className="mt-1 text-[11px] text-slate-400">Kamu tetap dapat menikmati preview Week 1 secara gratis.</p>
+              <p className="mt-1 text-[11px] text-slate-400">{program.trial_day_limit !== 0 ? `Kamu bisa mencoba ${trialText} secara gratis.` : 'Paket kelas sedang disiapkan.'}</p>
             </div>
           )}
 
@@ -322,7 +321,7 @@ export default function Pricing({ programs = [], seo = {} }) {
 
             <div className="mt-8 flex flex-col gap-4 border-t border-slate-800 pt-8 sm:flex-row sm:items-center sm:justify-between">
               <div><p className="font-black">Ingin Mencoba Materi TokuUp Terlebih Dahulu?</p><p className="mt-1 text-sm text-slate-300">Daftar gratis untuk mengakses materi preview dan latihan dasar sebelum memilih kelas.</p></div>
-              <Button href={auth?.user ? (programs[0]?.slug ? route('user.modul.program', programs[0].slug) : '#pilihan-kelas') : route('register')} className="w-full !rounded-xl !bg-brand-600 !text-white hover:!bg-brand-500 sm:w-auto">Coba Gratis</Button>
+              <Button href={auth?.user ? (programs[0]?.slug ? route('user.modul.program', programs[0].slug) : '#pilihan-kelas') : route('register')} className="w-full !rounded-xl !bg-brand-600 !text-white hover:!bg-brand-500 sm:w-auto">Lihat Kelas</Button>
             </div>
           </div>
         </section>

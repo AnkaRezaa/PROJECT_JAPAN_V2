@@ -150,11 +150,14 @@ class SuperAdminPembayaranController extends SuperAdminDasarController
                 ->where('status', 'published')
                 ->orderBy('sort_order')
                 ->orderBy('title')
-                ->get(['id', 'title', 'learning_type'])
+                ->withCount(['modules as trial_weeks_count' => fn ($q) => $q->where('week_number', 1)->where('status', 'published')])
+                ->get(['id', 'title', 'learning_type', 'trial_day_limit'])
                 ->map(fn (ProgramPembelajaran $program) => [
                     'id' => $program->id,
                     'title' => $program->title,
                     'learning_type' => $program->learning_type,
+                    'trial_day_limit' => $program->trial_day_limit,
+                    'has_first_week' => $program->trial_weeks_count > 0,
                 ]),
             'kloters' => KloterBelajar::query()
                 ->with(['programPembelajaran:id,title', 'admin:id,username'])

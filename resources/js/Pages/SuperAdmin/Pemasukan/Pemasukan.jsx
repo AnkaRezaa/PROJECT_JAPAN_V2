@@ -13,6 +13,60 @@ import FormField, { formInputClass } from '@/Components/UI/FormField';
 import { Area, AreaChart, CartesianGrid, Cell, Legend, Pie, PieChart, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartEmpty, ChartTooltip, ChartTooltipContent } from '@/Components/UI/Chart';
 
+function TrialSettings({ programs }) {
+    const [selectedId, setSelectedId] = useState('');
+    const program = programs.find((item) => String(item.id) === selectedId);
+
+    return (
+        <Card className="min-w-0 p-4 sm:p-6">
+            <h2 id="uji-coba" className="scroll-mt-24 text-lg font-black">Uji Coba Gratis</h2>
+            <label className="mt-4 block text-sm font-bold">
+                Kelas
+                <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)} className={formInputClass()}>
+                    <option value="">Pilih kelas</option>
+                    {programs.map((item) => <option key={item.id} value={item.id}>{item.title} · {item.learning_type === 'mentor' ? 'Mentor' : 'Mandiri'}</option>)}
+                </select>
+            </label>
+            {program && <TrialSettingsForm key={program.id} program={program} />}
+        </Card>
+    );
+}
+
+function TrialSettingsForm({ program }) {
+    const form = useForm({ day_limit: program.trial_day_limit ?? 5 });
+    const enabled = form.data.day_limit !== 0;
+    const current = program.trial_day_limit;
+    const submit = (event) => {
+        event.preventDefault();
+        form.put(route('superadmin.payments.trial.update', program.id), { preserveScroll: true });
+    };
+
+    return (
+        <form onSubmit={submit} className="mt-3 space-y-3 text-sm">
+            <p>Aturan saat ini {current === null ? '· Minggu 1 gratis' : current === 0 ? '· Klaim ditutup' : `· Hari 1–${current} gratis`}</p>
+            <label className="flex items-center gap-2 font-bold">
+                <input type="checkbox" checked={enabled} onChange={(event) => form.setData('day_limit', event.target.checked ? 5 : 0)} />
+                Buka klaim uji coba
+            </label>
+            {enabled && <label className="block font-bold">
+                Hari terakhir gratis di Minggu 1
+                <input className={formInputClass(form.errors.day_limit)} type="number" required min={1} max={65535}
+                    value={form.data.day_limit} onChange={(event) => form.setData('day_limit', event.target.value)} />
+            </label>}
+            <p className="rounded-xl bg-sky-50 p-3 font-semibold text-sky-900 dark:bg-sky-950 dark:text-sky-200">
+                {enabled ? `Hari 1–${form.data.day_limit} gratis. Hari berikutnya terkunci.` : 'Klaim baru ditutup.'}
+                {' '}Siswa yang sudah mulai tetap mendapat akses sesuai aturan sebelumnya.
+            </p>
+            {form.errors.day_limit && <p role="alert" className="text-red-600">{form.errors.day_limit}</p>}
+            <button type="submit" disabled={form.processing || (enabled && !program.has_first_week)}
+                className="min-h-11 w-full rounded-xl bg-brand-700 px-4 font-bold text-white disabled:opacity-50">
+                {form.processing ? 'Menyimpan…' : 'Simpan pengaturan'}
+            </button>
+            {enabled && !program.has_first_week && <p>Terbitkan Minggu 1 terlebih dahulu.</p>}
+        </form>
+    );
+}
+
 const emptyPlan = {
     name: '',
     slug: '',
@@ -220,6 +274,9 @@ export default function Pemasukan({
                         </p>
                     </div>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:flex xl:flex-wrap">
+                        <a href="#uji-coba" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-200 px-5 py-3 text-sm font-black text-gray-700 dark:border-gray-700 dark:text-gray-300">
+                            Uji Coba Gratis
+                        </a>
                         <button onClick={openPlanCreateForm} className="min-h-11 w-full rounded-xl border border-gray-200 px-5 py-3 text-sm font-black text-gray-700 dark:border-gray-700 dark:text-gray-300 xl:w-auto">
                             Buat Plan
                         </button>
@@ -411,6 +468,7 @@ export default function Pemasukan({
                     </Card>
 
                     <div className="min-w-0 space-y-5">
+                        <TrialSettings programs={programs} />
                         <Card className="min-w-0 p-4 sm:p-6">
                             <h2 className="text-lg font-black text-gray-900 dark:text-white">Plan Aktif</h2>
                             <div className="mt-4 grid gap-3 sm:grid-cols-2 2xl:grid-cols-1">

@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\DB;
 class ProgresRoadmapService
 {
     public function __construct(
-        private readonly NotifikasiPenggunaService $notifikasi
+        private readonly NotifikasiPenggunaService $notifikasi,
+        private readonly AksesPremiumService $aksesPremium,
     ) {}
 
     public function statusAksesHari(Pengguna $user, HariModul $day): array
@@ -31,6 +32,10 @@ class ProgresRoadmapService
 
         if ($day->status !== 'published') {
             return ['allowed' => false, 'reason' => 'day_unavailable', 'message' => 'Day ini belum tersedia.'];
+        }
+
+        if ($day->module->programPembelajaran?->trial_day_limit !== null && ! $this->aksesPremium->bolehAksesHari($user, $day)) {
+            return ['allowed' => false, 'reason' => 'trial_locked', 'message' => 'Lihat paket kelas untuk membuka materi ini.'];
         }
 
         $previousDay = HariModul::query()

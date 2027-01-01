@@ -56,7 +56,8 @@ class SubscriptionMiddleware
                 'cancelled' => 'Akses kelas telah dibatalkan.',
                 'unavailable' => 'Kelas belum tersedia. Hubungi admin.',
                 'active' => 'Minggu ini belum terbuka untuk kloter kamu.',
-                default => 'Uji coba gratis hanya mencakup Minggu 1 di kelas ini.',
+                default => $module->programPembelajaran?->trial_day_limit !== null
+                    ? 'Lihat pilihan akses kelas di Kelas Saya.' : 'Uji coba gratis hanya mencakup Minggu 1 di kelas ini.',
             };
 
             return redirect()

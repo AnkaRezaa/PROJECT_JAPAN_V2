@@ -51,6 +51,7 @@ class ModulController extends Controller
         $program->loadMissing(['level', 'curriculumTrack']);
 
         $classAccess = $kelasPayload->forProgram($user, $program);
+        $trialDays = $this->trialDayIds($user, $program, $aksesPremium);
 
         $moduls = $program->modules()
             ->with([
@@ -176,15 +177,23 @@ class ModulController extends Controller
             ->pluck('live_class_session_id')->all();
 
         $completedModulIds = collect();
+        if ($trialDays !== null) {
+            foreach ($moduls as $module) {
+                $module->setRelation('presentationDecks', $module->presentationDecks->filter(
+                    fn ($deck) => $trialDays->contains($deck->module_day_id)
+                        || ($trialDays->isNotEmpty() && $module->week_number === 1 && $deck->week_slot === 'opening' && ! $deck->module_day_id)
+                ));
+            }
+        }
         $viewableExamMap = $examAccess->viewableExamMap($user, $moduls->flatMap(fn ($module) => $module->days->pluck('exam'))->filter());
 
-        $weeks = $moduls->values()->map(function (Modul $modul, int $index) use (&$completedModulIds, $user, $aksesPremium, $moduls, $program, $kloterAktif, $mingguAktifKloter, $aksesKuis, $liveSessionsByModule, $liveRsvps, $canAccessLiveMaterials, $kickedLiveSessionIds, $viewableExamMap, $tokuDialogService, $seenModuleDialogIds, $classAccess) {
-            $flashcardSet = $this->firstFlashcardSetFor($modul);
+        $weeks = $moduls->values()->map(function (Modul $modul, int $index) use (&$completedModulIds, $user, $aksesPremium, $moduls, $program, $kloterAktif, $mingguAktifKloter, $aksesKuis, $liveSessionsByModule, $liveRsvps, $canAccessLiveMaterials, $kickedLiveSessionIds, $viewableExamMap, $tokuDialogService, $seenModuleDialogIds, $classAccess, $trialDays) {
+            $flashcardSet = $this->firstFlashcardSetFor($modul, $trialDays);
             $flashcardStats = $this->flashcardStats($user->id, $flashcardSet);
             $presentationCount = $modul->presentationDecks->count();
             $sessions = $liveSessionsByModule->get($modul->id, collect());
             $liveSession = $sessions->first();
-            $vocabularyCount = $this->vocabularyQueryForModules(collect([$modul->id]))->count('vocabulary_bank.id');
+            $vocabularyCount = $this->vocabularyQueryForModules(collect([$modul->id]), $trialDays)->count('vocabulary_bank.id');
 
             $hasFlashcard = $flashcardStats['total'] > 0;
             $hasPresentation = $presentationCount > 0;
@@ -209,6 +218,8 @@ class ModulController extends Controller
             $status = 'unavailable';
             if (! $hasContent) {
                 $status = 'unavailable';
+            } elseif ($isSubscriptionLocked && $trialDays !== null) {
+                $status = 'locked';
             } elseif ($isDone) {
                 $status = 'done';
                 $completedModulIds->push($modul->id);
@@ -232,7 +243,22 @@ class ModulController extends Controller
                 ->get(['id', 'quiz_id', 'score'])
                 ->groupBy('quiz_id');
 
-            $days = $modul->days->values()->map(function (HariModul $day, int $dayIndex) use ($program, $modul, $weekCanOpen, $completedDayIds, $mixedAttemptsByQuiz, $aksesKuis, $user, $viewableExamMap) {
+            $days = $modul->days->values()->map(function (HariModul $day, int $dayIndex) use ($program, $modul, $weekCanOpen, $completedDayIds, $mixedAttemptsByQuiz, $aksesKuis, $user, $viewableExamMap, $trialDays) {
+                if ($trialDays !== null && ! $trialDays->contains($day->id)) {
+                    return [
+                        'id' => $day->id,
+                        'day_number' => $day->day_number,
+                        'title' => 'Hari '.$day->day_number,
+                        'status' => 'locked',
+                        'lock_reason' => 'Lihat paket kelas untuk membuka materi ini.',
+                        'has_content' => true,
+                        'trial_locked' => true,
+                        'presentation_previews' => [],
+                        'vocabulary_preview' => [],
+                        'grammar_lessons' => [],
+                        'dokkai_lessons' => [],
+                    ];
+                }
                 $checkpointQuiz = $day->checkpointQuiz?->status === 'published' && $day->checkpointQuiz?->questions?->isNotEmpty()
                     ? $day->checkpointQuiz
                     : null;
@@ -526,7 +552,7 @@ class ModulController extends Controller
                 'week_number' => $modul->week_number ?? ($index + 1),
                 'subtitle' => $modul->description ?? 'Flashcard dan kuis mingguan.',
                 'status' => $status,
-                'completed_days' => $completedDayIds->count(),
+                'completed_days' => $trialDays === null ? $completedDayIds->count() : $completedDayIds->intersect($trialDays)->count(),
                 'access_expired' => $hasContent && $isSubscriptionLocked && $classAccess['access_state'] === 'expired',
                 'is_premium' => (bool) $modul->level?->is_premium,
                 'lock_reason' => match (true) {
@@ -535,6 +561,7 @@ class ModulController extends Controller
                         'Akses kelas berakhir pada '.$classAccess['access_date_label'].'. Progres tetap tersimpan.',
                     $isSubscriptionLocked && ! in_array($classAccess['access_state'], ['active', 'trial'], true) => $classAccess['status'].'.',
                     $isKloterLocked => 'Minggu ini belum terbuka untuk kloter kamu.',
+                    $isSubscriptionLocked && $trialDays !== null => 'Lihat pilihan akses kelas untuk melanjutkan.',
                     $isSubscriptionLocked => 'Uji coba gratis hanya mencakup Minggu 1 di kelas ini.',
                     default => 'Selesaikan minggu sebelumnya.',
                 },
@@ -562,7 +589,7 @@ class ModulController extends Controller
                 'isFinal' => $index === $moduls->count() - 1,
                 'days' => $days,
                 'presentations' => $presentationPayloads,
-                'opening_dialog' => $tokuDialogService->hydrateForViewer($modul->opening_dialog),
+                'opening_dialog' => $trialDays !== null && ! $weekCanOpen ? null : $tokuDialogService->hydrateForViewer($modul->opening_dialog),
                 'opening_dialog_seen' => isset($seenModuleDialogIds[$modul->id]),
                 'weekly_exams' => [],
                 'all_days_completed' => $allDaysCompleted,
@@ -666,13 +693,15 @@ class ModulController extends Controller
                     : 0,
                 ...$classAccess,
                 'resources' => [
-                    'presentations_count' => DeckPresentasi::whereIn('module_id', $accessibleModuleIds)->shared()->where('status', 'published')->count(),
-                    'vocabulary_count' => $this->vocabularyQueryForModules($accessibleModuleIds)->count('vocabulary_bank.id'),
+                    'presentations_count' => $weeks->whereIn('id', $accessibleModuleIds)->sum('presentations_count'),
+                    'vocabulary_count' => $this->vocabularyQueryForModules($accessibleModuleIds, $trialDays)->count('vocabulary_bank.id'),
                     'flashcard_count' => Flashcard::whereHas('set', fn ($query) => $query
                         ->whereIn('module_id', $accessibleModuleIds)
+                        ->when($trialDays !== null, fn ($q) => $q->whereIn('module_day_id', $trialDays))
                         ->where('status', 'published'))
                         ->count(),
                     'quiz_count' => Kuis::whereIn('module_id', $accessibleModuleIds)
+                        ->when($trialDays !== null, fn ($q) => $q->whereIn('module_day_id', $trialDays))
                         ->where('status', 'published')
                         ->whereHas('questions')
                         ->count(),
@@ -684,7 +713,7 @@ class ModulController extends Controller
                     'quizzes_url' => $resourceWeek['quiz_url'] ?? null,
                 ],
                 'exam_target' => $examTargetPayload,
-                'opening_dialog' => $tokuDialogService->hydrateForViewer($program->opening_dialog),
+                'opening_dialog' => $trialDays?->isEmpty() ? null : $tokuDialogService->hydrateForViewer($program->opening_dialog),
                 'opening_dialog_seen' => UserProgramDialogView::query()
                     ->where('user_id', $user->id)
                     ->where('program_pembelajaran_id', $program->id)
@@ -705,10 +734,11 @@ class ModulController extends Controller
         abort_unless($program->status === 'published', 404);
         $program->loadMissing(['level', 'curriculumTrack']);
 
+        $trialDays = $this->trialDayIds($user, $program, $aksesPremium);
         $moduleIds = $this->accessibleModuleIdsForProgram($program, $user, $aksesPremium, $progresRoadmap);
         $selectedModuleId = $this->selectedAccessibleModuleId($request, $moduleIds);
         $queryModuleIds = $selectedModuleId ? collect([$selectedModuleId]) : $moduleIds;
-        $query = $this->vocabularyQueryForModules($queryModuleIds);
+        $query = $this->vocabularyQueryForModules($queryModuleIds, $trialDays);
         $selectedDayId = $this->selectedAccessibleDayId($request, $queryModuleIds, $user, $progresRoadmap);
 
         if ($selectedDayId) {
@@ -738,14 +768,14 @@ class ModulController extends Controller
             $query->where('content_type', $request->content_type);
         }
 
-        $categories = $this->vocabularyQueryForModules($queryModuleIds)
+        $categories = $this->vocabularyQueryForModules($queryModuleIds, $trialDays)
             ->whereNotNull('category')
             ->distinct()
             ->orderBy('category')
             ->pluck('category')
             ->filter()
             ->values();
-        $availableLevels = $this->vocabularyQueryForModules($queryModuleIds)
+        $availableLevels = $this->vocabularyQueryForModules($queryModuleIds, $trialDays)
             ->whereNotNull('jlpt_level')
             ->distinct()
             ->orderBy('jlpt_level')
@@ -790,6 +820,7 @@ class ModulController extends Controller
 
         abort_unless($program->status === 'published', 404);
 
+        $trialDays = $this->trialDayIds($user, $program, $aksesPremium);
         $moduleIds = $this->accessibleModuleIdsForProgram($program, $user, $aksesPremium, $progresRoadmap);
         $selectedModuleId = $this->selectedAccessibleModuleId($request, $moduleIds);
         $queryModuleIds = $selectedModuleId ? collect([$selectedModuleId]) : $moduleIds;
@@ -809,6 +840,11 @@ class ModulController extends Controller
                 ->whereHas('slides')
                 ->firstOrFail()
             : null;
+
+        if ($trialDays !== null && $selectedDeck) {
+            abort_unless($trialDays->contains($selectedDeck->module_day_id)
+                || ($selectedDeck->week_slot === 'opening' && ! $selectedDeck->module_day_id), 403);
+        }
 
         if ($selectedDeck?->week_slot === 'after_day') {
             abort_unless(
@@ -837,6 +873,9 @@ class ModulController extends Controller
             ->withCount('slides')
             ->whereIn('module_id', $selectedDeck ? collect([$selectedDeck->module_id]) : $queryModuleIds)
             ->shared()
+            ->when($trialDays !== null, fn ($query) => $query->where(fn ($q) => $q
+                ->whereIn('module_day_id', $trialDays)
+                ->orWhere(fn ($opening) => $opening->whereNull('module_day_id')->where('week_slot', 'opening'))))
             ->when($selectedDeck, fn ($query) => $query->whereKey($selectedDeck->id))
             ->when(! $selectedDeck && $selectedDayId, fn ($query) => $query->where('module_day_id', $selectedDayId))
             ->when(! $selectedDeck && $selectedModuleId && ! $selectedDayId && $selectedSlot === '', fn ($query) => $query->whereNull('module_day_id'))
@@ -977,9 +1016,10 @@ class ModulController extends Controller
         ]);
     }
 
-    private function firstFlashcardSetFor(Modul $modul): ?SetFlashcard
+    private function firstFlashcardSetFor(Modul $modul, $trialDays): ?SetFlashcard
     {
         return SetFlashcard::where('module_id', $modul->id)
+            ->when($trialDays !== null, fn ($q) => $q->whereIn('module_day_id', $trialDays))
             ->where('status', 'published')
             ->whereHas('flashcards')
             ->orderBy('id')
@@ -1087,11 +1127,30 @@ class ModulController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    private function vocabularyQueryForModules($moduleIds)
+    private function trialDayIds($user, ProgramPembelajaran $program, AksesPremiumService $access)
+    {
+        if ($program->trial_day_limit === null) {
+            return null;
+        }
+
+        $week = $program->modules()->where('week_number', 1)->where('status', 'published')->first();
+        if (! $week) {
+            return $access->punyaAksesKelas($user, $program->id) ? null : collect();
+        }
+        $limit = $access->trialLimit($user, $week);
+
+        return $limit === null ? null : $week->days()->where('status', 'published')
+            ->where('day_number', '<=', $limit)->pluck('id');
+    }
+
+    private function vocabularyQueryForModules($moduleIds, $trialDays)
     {
         return Kosakata::query()
             ->select('vocabulary_bank.*')
             ->where('status', 'published')
+            ->when($trialDays !== null, fn ($query) => $query->where(fn ($q) => $q
+                ->whereHas('days', fn ($days) => $days->whereIn('module_days.id', $trialDays))
+                ->orWhereHas('flashcards.set', fn ($sets) => $sets->whereIn('module_day_id', $trialDays)->where('status', 'published'))))
             ->where(function ($query) use ($moduleIds) {
                 $query->whereIn('module_id', $moduleIds)
                     ->orWhereHas('days', fn ($dayQuery) => $dayQuery->whereIn('module_id', $moduleIds))

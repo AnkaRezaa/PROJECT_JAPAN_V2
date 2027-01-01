@@ -57,7 +57,10 @@ const accessMeta = (item) => {
     if (!item.has_class_access) {
         return {
             key: 'trial',
-            label: 'Uji coba Minggu 1',
+            label: item.trial?.completed ? 'Uji coba selesai'
+                : item.trial?.can_claim ? `Gratis Hari 1–${item.trial.day_limit}`
+                : item.trial?.claimed && item.trial.day_limit ? 'Uji coba aktif'
+                : item.trial ? 'Minggu 1 gratis' : 'Uji coba Minggu 1',
             icon: PlayArrowIcon,
             className: 'bg-sky-50 text-sky-700 dark:bg-sky-900/25 dark:text-sky-300',
         };
@@ -112,6 +115,32 @@ function ProgressBar({ value }) {
     );
 }
 
+function courseAction(item) {
+    if (item.access_state === 'expired') return 'Perpanjang Akses';
+    if (item.trial?.completed && !item.payment_plan) return 'Gunakan Access Key';
+    if (accessMeta(item).key === 'inactive') return 'Lihat akses';
+    if (item.trial?.can_claim) return `Coba gratis Hari 1–${item.trial.day_limit}`;
+    if (item.trial?.completed) return 'Lihat Paket Berlangganan';
+    if (item.trial?.claimed && item.trial.next_day) return `Lanjut Hari ${item.trial.next_day}`;
+    if (item.access_state === 'trial') return item.is_trial_active ? 'Lanjut uji coba' : 'Coba Minggu 1';
+    return 'Lanjutkan';
+}
+
+function courseLink(item) {
+    if (item.trial?.can_claim) {
+        return { href: route('user.trials.claim', item.id), method: 'post', as: 'button', type: 'button' };
+    }
+    const packages = item.access_state === 'expired' || item.trial?.completed;
+    if (packages && !item.payment_plan) return { href: route('profile.edit', { tab: 'accessKey' }) };
+    return { href: packages ? route('public.classes.show', item.slug) + '#pilihan-akses' : item.href };
+}
+
+function progressLabel(item) {
+    return item.trial?.claimed
+        ? `${item.trial.completed_days} dari ${item.trial.total_days} hari selesai`
+        : `${clampProgress(item.progress)}% selesai`;
+}
+
 function OwnedCourseCard({ item }) {
     const meta = accessMeta(item);
     const MetaIcon = meta.icon;
@@ -151,8 +180,13 @@ function OwnedCourseCard({ item }) {
                     </p>
                 ) : (
                     <div className="mt-2 max-w-md sm:mt-3">
-                        <ProgressBar value={item.progress} />
+                        {item.trial?.claimed ? (
+                            <p className="text-sm font-bold text-gray-700 dark:text-gray-200">{progressLabel(item)}</p>
+                        ) : !item.trial?.can_claim && <ProgressBar value={item.progress} />}
                     </div>
+                )}
+                {item.trial?.completed && !item.payment_plan && (
+                    <p className="mt-2 text-sm font-bold text-amber-800 dark:text-amber-200">Paket belum tersedia</p>
                 )}
                 {isTrial && item.other_class_active && (
                     <p className="mt-2 text-xs font-semibold text-gray-700 dark:text-gray-300">Paket aktifmu berlaku untuk kelas lain.</p>
@@ -190,13 +224,18 @@ function OwnedCourseCard({ item }) {
             {!item.waiting_for_approval && !item.refund_required && (
                 <div className="relative z-10 col-span-2 flex min-w-0 flex-wrap items-center gap-2 border-t-2 border-gray-100 pt-2.5 dark:border-gray-800 sm:col-auto sm:flex-col sm:items-stretch sm:justify-center sm:border-0 sm:pt-0">
                     <Link
-                        href={item.href}
+                        {...courseLink(item)}
                         className="mr-auto inline-flex min-h-11 max-w-full items-center justify-center gap-1.5 rounded-2xl bg-[#58CC02] px-4 py-2 text-xs font-black uppercase tracking-wide text-white shadow-[0_4px_0_0_#46A302] transition hover:bg-[#4ec002] active:translate-y-[2px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:mr-0 sm:px-5 sm:text-sm"
                     >
-                        {meta.key === 'inactive' ? 'Lihat akses' : isTrial ? (item.progress > 0 ? 'Lanjut uji coba' : 'Coba Minggu 1') : 'Lanjutkan'}
+                        {courseAction(item)}
                         <PlayArrowIcon sx={{ fontSize: isTrial ? 16 : 18 }} aria-hidden="true" />
                     </Link>
 
+                    {item.trial?.claimed && (item.trial.completed || item.access_state === 'expired') && (
+                        <Link href={item.href} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 px-3 text-sm font-bold dark:border-gray-700">
+                            {item.trial.day_limit ? `Ulangi Hari 1–${item.trial.day_limit}` : 'Buka Minggu 1'}
+                        </Link>
+                    )}
                     {item.live_session && (
                         <Link
                             href={item.live_session.is_live && item.live_session.join_url ? item.live_session.join_url : route('user.live-classes.index')}
@@ -226,7 +265,7 @@ export default function KelasPage({ programs = [], activeLiveToday = null }) {
     );
 
     const trialCourses = useMemo(
-        () => programs.filter((item) => accessMeta(item).key === 'trial'),
+        () => programs.filter((item) => accessMeta(item).key === 'trial' && (!item.trial || item.trial.claimed || item.trial.can_claim)),
         [programs],
     );
 
@@ -245,7 +284,7 @@ export default function KelasPage({ programs = [], activeLiveToday = null }) {
             return [...activeEnrolled].sort((left, right) => clampProgress(right.progress) - clampProgress(left.progress))[0] ?? null;
         }
         if (enrolledCourses.length) return null;
-        return [...trialCourses].sort((left, right) => clampProgress(right.progress) - clampProgress(left.progress))[0] ?? null;
+        return trialCourses.find((item) => !item.trial?.completed && (item.trial?.claimed || item.is_trial_active)) ?? null;
     }, [activeEnrolled, enrolledCourses, trialCourses]);
 
     return (
@@ -264,7 +303,7 @@ export default function KelasPage({ programs = [], activeLiveToday = null }) {
                                 <p className="mt-1.5 hidden text-sm font-medium leading-6 text-gray-600 dark:text-gray-300 sm:block">
                                     {enrolledCourses.length > 0
                                         ? `Lihat program belajar dan pantau progres dari ${enrolledCourses.length} kelas yang kamu ikuti.`
-                                        : 'Lihat program belajar dengan akses uji coba gratis Minggu 1 untuk seluruh program.'}
+                                        : 'Pilih kelas dan lihat materi yang bisa kamu coba gratis.'}
                                 </p>
                             </div>
 
@@ -273,13 +312,13 @@ export default function KelasPage({ programs = [], activeLiveToday = null }) {
                                     <div className="flex min-w-0 basis-full items-center justify-between gap-2.5 rounded-2xl border-2 border-sky-200 bg-sky-50/70 px-3 py-2 shadow-[0_4px_0_0_#bae6fd] dark:border-sky-800/60 dark:bg-sky-950/30 dark:shadow-[0_4px_0_0_rgba(14,165,233,0.2)] sm:basis-auto sm:gap-3 sm:p-3">
                                         <div className="min-w-0 sm:max-w-[200px]">
                                             <p className="line-clamp-2 text-xs font-black leading-snug text-gray-900 [overflow-wrap:anywhere] dark:text-white sm:truncate">{primaryCourse.title}</p>
-                                            <p className="mt-0.5 text-[11px] font-extrabold tabular-nums text-sky-700 dark:text-sky-300">{clampProgress(primaryCourse.progress)}% selesai</p>
+                                            <p className="mt-0.5 text-[11px] font-extrabold tabular-nums text-sky-700 dark:text-sky-300">{progressLabel(primaryCourse)}</p>
                                         </div>
                                         <Link
-                                            href={primaryCourse.href}
+                                            {...courseLink(primaryCourse)}
                                             className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-xl bg-[#58CC02] px-3.5 text-xs font-black uppercase tracking-wide text-white shadow-[0_3px_0_0_#46A302] transition hover:bg-[#4ec002] active:translate-y-[1px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:min-h-10"
                                         >
-                                            Lanjut
+                                            {courseAction(primaryCourse)}
                                             <PlayArrowIcon sx={{ fontSize: 16 }} />
                                         </Link>
                                     </div>
@@ -348,18 +387,21 @@ export default function KelasPage({ programs = [], activeLiveToday = null }) {
                                     <PlayArrowIcon sx={{ fontSize: 22 }} />
                                 </div>
                                 <div>
-                                    <h2 className="text-sm font-black text-gray-950 dark:text-white">Akses Uji Coba Minggu 1 Aktif</h2>
+                                    <h2 className="text-sm font-black text-gray-950 dark:text-white">Uji Coba Gratis</h2>
                                     <p className="mt-1 text-xs font-medium leading-5 text-gray-600 dark:text-gray-300">
-                                        Seluruh materi, latihan flashcard, dan kuis Hari 1–7 (Minggu 1) terbuka penuh untuk dicoba gratis. Selesaikan materi awal atau buka akses penuh kapan saja.
+                                        Cek batas materi gratis di setiap kelas. Kamu bisa mengulang materi yang sudah terbuka kapan saja.
                                     </p>
                                 </div>
                             </div>
-                            <Link
-                                href={route('katalog')}
-                                className="shrink-0 inline-flex min-h-11 items-center justify-center rounded-2xl border-2 border-sky-300 bg-white px-4 text-xs font-extrabold text-sky-800 shadow-[0_3px_0_0_#bae6fd] transition hover:bg-sky-50 active:translate-y-[1px] active:shadow-none dark:border-sky-700 dark:bg-gray-900 dark:text-sky-200"
-                            >
-                                Lihat Paket Berlangganan
-                            </Link>
+                            {trialCourses.some((course) => course.payment_plan) ? (
+                                <Link href={route('katalog')} className="shrink-0 rounded-2xl border-2 border-sky-300 px-4 py-3 text-xs font-extrabold text-sky-800 dark:text-sky-200">
+                                    Lihat Paket Berlangganan
+                                </Link>
+                            ) : (
+                                <Link href={route('profile.edit', { tab: 'accessKey' })} className="shrink-0 rounded-2xl border-2 border-sky-300 px-4 py-3 text-xs font-extrabold text-sky-800 dark:text-sky-200">
+                                    Gunakan Access Key
+                                </Link>
+                            )}
                         </div>
                     )}
 
@@ -389,10 +431,10 @@ export default function KelasPage({ programs = [], activeLiveToday = null }) {
                                 <div>
                                     <h2 id="kelas-trial-title" className="text-base font-black tracking-tight text-gray-950 dark:text-white sm:text-xl">
                                         <span className="sm:hidden">Uji Coba Gratis</span>
-                                        <span className="hidden sm:inline">{enrolledCourses.length > 0 ? 'Program Lainnya (Uji Coba Minggu 1)' : 'Program Pembelajaran (Uji Coba Minggu 1)'}</span>
+                                        <span className="hidden sm:inline">{enrolledCourses.length > 0 ? 'Program Lainnya (Uji Coba Gratis)' : 'Program Pembelajaran (Uji Coba Gratis)'}</span>
                                     </h2>
                                     <p className="hidden text-xs font-medium text-gray-500 dark:text-gray-400 sm:block">
-                                        Pilih program untuk membuka materi Hari 1 s.d. 7 dan evaluasi kuis secara gratis.
+                                        Pilih program untuk melihat materi dan latihan yang tersedia.
                                     </p>
                                 </div>
                                 <span className="rounded-full bg-gray-200/80 px-3 py-0.5 text-xs font-black text-gray-700 dark:bg-gray-800 dark:text-gray-300">{trialCourses.length} kelas</span>
@@ -404,7 +446,7 @@ export default function KelasPage({ programs = [], activeLiveToday = null }) {
                         </section>
                     )}
 
-                    {programs.length === 0 && (
+                    {enrolledCourses.length === 0 && trialCourses.length === 0 && (
                         <section aria-labelledby="kelas-kosong-title">
                             <div className="rounded-3xl border-2 border-dashed border-gray-300 bg-white px-4 py-8 text-center shadow-[0_5px_0_0_#e5e7eb] dark:border-gray-700 dark:bg-gray-900 dark:shadow-[0_5px_0_0_#111827] sm:px-6 sm:py-16">
                                 <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-300 sm:size-14">

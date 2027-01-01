@@ -124,13 +124,13 @@ export default function PublicClassShow({ program, seo = {} }) {
               )}
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button
+                {program.trial_day_limit !== 0 && <Button
                   href={auth?.user ? route('user.modul.program', program.slug) : route('register')}
                   className="min-h-11 !rounded-xl !bg-brand-600 !text-white hover:!bg-brand-500 shadow-sm"
                 >
                   <PlayArrowIcon sx={{ fontSize: 18 }} className="mr-1" />
-                  {auth?.user ? 'Coba Gratis Minggu 1' : 'Daftar & Coba Gratis Minggu 1'}
-                </Button>
+                  {auth?.user ? 'Coba gratis' : 'Daftar & coba gratis'} {program.trial_day_limit ? `Hari 1–${program.trial_day_limit}` : 'Minggu 1'}
+                </Button>}
                 {plans.length > 0 && (
                   <a
                     href="#pilihan-akses"
@@ -194,10 +194,11 @@ export default function PublicClassShow({ program, seo = {} }) {
             ) : (
               <div className="mt-8 border border-dashed border-gray-300 bg-white px-6 py-10 text-center">
                 <h3 className="font-black text-gray-950">Paket kelas sedang disiapkan</h3>
-                <p className="mt-2 text-sm text-gray-600">Daftar untuk melihat preview yang tersedia.</p>
+                {program.trial_day_limit !== 0 && (
                 <Button href={auth?.user ? route('user.modul.program', program.slug) : route('register')} className="mt-5">
-                  {auth?.user ? 'Coba Materi Gratis (Week 1)' : 'Mulai gratis'}
+                  {auth?.user ? 'Coba materi gratis' : 'Mulai gratis'}
                 </Button>
+                )}
               </div>
             )}
           </div>

@@ -32,6 +32,8 @@ class ProgramPembelajaran extends Model
 
     protected $casts = [
         'opening_dialog' => 'array',
+        'trial_day_limit' => 'integer',
+        'trial_enabled_at' => 'datetime',
     ];
 
     protected function thumbnailUrl(): Attribute

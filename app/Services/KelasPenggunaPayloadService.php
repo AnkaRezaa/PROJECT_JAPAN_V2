@@ -65,6 +65,7 @@ class KelasPenggunaPayloadService
             'level' => $program->level?->level_name,
             'type' => $program->level?->level_name ? 'Kelas '.$program->level->level_name : 'Kelas utama',
             'access_state' => $state,
+            'trial' => $this->aksesPremium->trialPayload($user, $program, $state),
             'cohort_phase' => match (true) {
                 $state === 'upcoming' => 'upcoming',
                 ! $hasClassAccess || ! $kloterAktif => null,

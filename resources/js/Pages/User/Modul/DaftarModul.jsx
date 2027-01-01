@@ -412,7 +412,17 @@ function CourseAccessPanel({ program, processing, error, onCheckout }) {
     if (program?.access_state === 'unavailable') {
         return <aside className="rounded-2xl bg-amber-50 p-4 text-sm font-bold text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">Keanggotaan kelas belum aktif. Hubungi admin untuk memeriksa akses.</aside>;
     }
-    if (!selectedPlan) return null;
+    if (!selectedPlan) {
+        if (program?.trial?.completed) return null;
+        return (
+            <aside className="rounded-2xl bg-amber-50 p-4 text-sm font-bold text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                <p>Paket belum tersedia</p>
+                <Link href={route('profile.edit', { tab: 'accessKey' })} className="mt-2 inline-flex min-h-11 items-center underline">
+                    Gunakan Access Key
+                </Link>
+            </aside>
+        );
+    }
 
     const canCheckout = !isMentored || Boolean(selectedKloterId);
 
@@ -455,7 +465,7 @@ function CourseAccessPanel({ program, processing, error, onCheckout }) {
                 {processing ? 'Membuka pembayaran...' : isMentored ? 'Daftar Kelas Mentor' : 'Buka Akses'}
                 <PlayArrowIcon sx={{ fontSize: 18 }} />
             </button>
-            <p className="mt-3 text-xs leading-5 text-gray-500 dark:text-gray-400">Materi Minggu 1 tersedia gratis.</p>
+            <p className="mt-3 text-xs leading-5 text-gray-500 dark:text-gray-400">{program?.trial?.day_limit && (program.trial.can_claim || program.trial.claimed) ? `Hari 1–${program.trial.day_limit} tersedia gratis.` : program?.trial && !program.trial.claimed ? 'Pilih paket untuk mulai belajar.' : 'Materi Minggu 1 tersedia gratis.'}</p>
         </aside>
     );
 }
@@ -2339,6 +2349,18 @@ function DesktopLibraryPanel({ program, open, onToggle, onOpenDokkaiDrawer }) {
     );
 }
 
+function classStatus(program) {
+    if (program?.cohort_phase === 'upcoming') return 'Menunggu kloter';
+    if (program?.cohort_phase === 'alumni') return 'Alumni';
+    if (program?.has_class_access) return 'Kelas aktif';
+    if (program?.access_state !== 'trial') return program?.status;
+    if (program.trial?.completed) return 'Uji coba selesai';
+    if (program.trial?.can_claim) return 'Uji coba tersedia';
+    if (program.trial?.claimed && program.trial.day_limit) return 'Uji coba aktif';
+    if (program.trial && !program.trial.claimed) return 'Pilih paket';
+    return 'Minggu 1 gratis';
+}
+
 export default function DaftarModul({ weeks = [], program = null, back_url = null }) {
     const [confirmedGrammar, setConfirmedGrammar] = useState({});
     const displayWeeks = weeks.length > 0 ? weeks.map((week) => ({
@@ -2654,7 +2676,7 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
                                     <div className="min-w-0">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
-                                                {program?.cohort_phase === 'upcoming' ? 'Menunggu kloter' : program?.cohort_phase === 'alumni' ? 'Alumni' : program?.has_class_access ? 'Kelas aktif' : program?.access_state === 'trial' ? 'Uji coba Minggu 1' : program?.status}
+                                                {classStatus(program)}
                                             </span>
                                             {program?.access_mode_label && <span className="rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-gray-600 dark:bg-gray-900/80 dark:text-gray-300">{program.access_mode_label}</span>}
                                         </div>
@@ -2679,16 +2701,39 @@ export default function DaftarModul({ weeks = [], program = null, back_url = nul
                                             )}
                                         </div>
                                         {program?.other_class_active && (
-                                            <p className="mt-3 text-sm font-semibold text-sky-800 dark:text-sky-200">Paket aktifmu berlaku untuk kelas lain. Kamu bisa mencoba Minggu 1 di sini.</p>
+                                            <p className="mt-3 text-sm font-semibold text-sky-800 dark:text-sky-200">Paket aktifmu berlaku untuk kelas lain.</p>
                                         )}
                                         {program?.access_state === 'expired' && (
                                             <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
                                                 <p className="font-black">Akses kelas berakhir pada {program.access_date_label}.</p>
-                                                <p className="mt-1">{completedDays > 0 ? <>{completedDays} hari belajar selesai. Progres kamu tetap tersimpan. </> : null}Perpanjang akses untuk membuka materi setelah Minggu 1.</p>
+                                                <p className="mt-1">{completedDays > 0 ? <>{completedDays} hari belajar selesai. Progres kamu tetap tersimpan. </> : null}Perpanjang akses untuk melanjutkan belajar.</p>
                                                 <Link className="mt-2 inline-block font-bold underline underline-offset-4" href={route('profile.edit', { tab: 'accessKey' })}>Gunakan Access Key</Link>
                                             </div>
                                         )}
-                                        {program?.access_state === 'trial' && <a href="#roadmap" className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl border border-brand-200 bg-white/75 px-3.5 text-sm font-black text-brand-700 transition hover:bg-brand-50 dark:border-green-900/70 dark:bg-gray-900/75 dark:text-green-200 dark:hover:bg-[#12351f]"><PlayArrowIcon sx={{ fontSize: 18 }} />Coba Minggu 1</a>}
+                                        {program?.trial?.can_claim && (
+                                            <Link href={route('user.trials.claim', program.id)} method="post" as="button" type="button"
+                                                className="mt-4 min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white">
+                                                Coba gratis Hari 1–{program.trial.day_limit}
+                                            </Link>
+                                        )}
+                                        {program?.trial?.claimed && (
+                                            <div className="mt-4 space-y-2 text-sm font-bold">
+                                                <p>{program.trial.completed_days} dari {program.trial.total_days} hari selesai</p>
+                                                {program.trial.completed && (
+                                                    <div className="space-y-2">
+                                                        {!program.payment_plan && <p className="text-amber-800 dark:text-amber-200">Paket belum tersedia</p>}
+                                                        <Link href={program.payment_plan ? route('public.classes.show', program.slug) + '#pilihan-akses' : route('profile.edit', { tab: 'accessKey' })}
+                                                            className="inline-flex min-h-11 items-center rounded-xl bg-emerald-700 px-4 text-white">
+                                                            {program.payment_plan ? 'Lihat Paket Berlangganan' : 'Gunakan Access Key'}
+                                                        </Link>
+                                                    </div>
+                                                )}
+                                                <a href="#roadmap" className="block text-brand-700 underline dark:text-brand-300">
+                                                    {program.trial.completed ? (program.trial.day_limit ? `Ulangi Hari 1–${program.trial.day_limit}` : 'Ulangi Minggu 1') : `Lanjut Hari ${program.trial.next_day}`}
+                                                </a>
+                                            </div>
+                                        )}
+                                        {program?.access_state === 'trial' && !program.trial && <a href="#roadmap" className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl border border-brand-200 bg-white/75 px-3.5 text-sm font-black text-brand-700 hover:bg-brand-50 dark:border-green-900/70 dark:bg-gray-900/75 dark:text-green-200"><PlayArrowIcon sx={{ fontSize: 18 }} />Coba Minggu 1</a>}
                                     </div>
                                 </div>
 

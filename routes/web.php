@@ -208,6 +208,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/activity/feedback-export', [SuperAdminAktivitasController::class, 'exportFeedback'])->name('activity.feedback.export');
         Route::get('/activity/feedback-export-xlsx', [SuperAdminAktivitasController::class, 'exportFeedbackXlsx'])->name('activity.feedback.export-xlsx');
         Route::get('/payments', SuperAdminPembayaranController::class)->name('payments');
+        Route::put('/payments/programs/{program}/trial', [\App\Http\Controllers\UjiCobaKelasController::class, 'update'])->name('payments.trial.update');
         Route::get('/pemasukan', static fn (Request $request) => redirect()->route(
             'superadmin.payments',
             $request->only(['period', 'status', 'payment_method', 'search', 'page']),
@@ -437,6 +438,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Pengguna Routes
     Route::middleware('role:user')->prefix('user')->name('user.')->group(function () {
+        Route::post('/trials/dismiss', [\App\Http\Controllers\UjiCobaKelasController::class, 'dismiss'])->name('trials.dismiss');
+        Route::post('/trials/{program}/claim', [\App\Http\Controllers\UjiCobaKelasController::class, 'claim'])->name('trials.claim');
         Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
         Route::get('/kelas', [HalamanController::class, 'userKelas'])->name('kelas.index');
         Route::get('/kelas/{program:slug}/ulasan', [\App\Http\Controllers\User\UlasanKelasController::class, 'index'])->name('kelas.reviews.index');

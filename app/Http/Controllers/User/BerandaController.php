@@ -94,6 +94,7 @@ class BerandaController extends Controller
 
         return Inertia::render('User/Beranda/Beranda', [
             'user' => $user,
+            'trialOffers' => app(\App\Services\UjiCobaKelasService::class)->offers($user),
             'activePopup' => $activePopup ? [
                 'id' => $activePopup->id,
                 'title' => $activePopup->title,

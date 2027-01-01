@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\HariModul;
 use App\Models\Langganan;
 use App\Models\Modul;
 use App\Models\Pengguna;
+use App\Models\ProgramPembelajaran;
 use Illuminate\Support\Carbon;
 
 class AksesPremiumService
@@ -23,25 +25,75 @@ class AksesPremiumService
 
     public function bolehAksesModul(Pengguna $user, ?Modul $module): bool
     {
-        $bolehAksesDasar = false;
-
-        if ($this->punyaAksesGlobal($user)) {
-            $bolehAksesDasar = true;
-        }
-
-        if (! $bolehAksesDasar && $module?->program_pembelajaran_id && $this->punyaAksesProgram($user, (int) $module->program_pembelajaran_id)) {
-            $bolehAksesDasar = true;
-        }
-
-        if (! $bolehAksesDasar) {
-            $bolehAksesDasar = $this->isModulPreviewGratis($module);
-        }
-
-        if (! $bolehAksesDasar) {
+        $paid = $this->punyaAksesKelas($user, $module?->program_pembelajaran_id);
+        if (! $paid && (! $this->isModulPreviewGratis($module) || $this->previewLimit($user, $module) === 0)) {
             return false;
         }
 
         return $this->bolehAksesJadwalKloter($user, $module);
+    }
+
+    // Null means the whole module is available. Zero means a claim is required or unavailable.
+    public function trialLimit(Pengguna $user, Modul $module): ?int
+    {
+        return $this->punyaAksesKelas($user, $module->program_pembelajaran_id)
+            ? null
+            : $this->previewLimit($user, $module);
+    }
+
+    private function previewLimit(Pengguna $user, Modul $module): ?int
+    {
+        $program = $module->programPembelajaran;
+        if ($program && ! array_key_exists('trial_day_limit', $program->getAttributes())) {
+            $program = ProgramPembelajaran::find($program->id);
+        }
+        if ($program?->trial_day_limit === null) {
+            return null;
+        }
+
+        $claim = $user->trialClaims()->where('program_pembelajaran_id', $program->id)->first();
+
+        return $claim ? $claim->day_limit : 0;
+    }
+
+    public function bolehAksesHari(Pengguna $user, HariModul $day): bool
+    {
+        if (! $day->module || $day->status !== 'published' || ! $this->bolehAksesModul($user, $day->module)) {
+            return false;
+        }
+
+        $limit = $this->trialLimit($user, $day->module);
+
+        return $limit === null || $day->day_number <= $limit;
+    }
+
+    public function trialPayload(Pengguna $user, ProgramPembelajaran $program, string $state): ?array
+    {
+        if ($program->trial_day_limit === null || $state === 'active') {
+            return null;
+        }
+
+        $claim = $user->trialClaims()->where('program_pembelajaran_id', $program->id)->first();
+        $limit = $claim ? $claim->day_limit : $program->trial_day_limit;
+        $week = $program->modules()->where('week_number', 1)->where('status', 'published')->first();
+        $days = $week?->days()
+            ->where('status', 'published')->when($limit !== null, fn ($q) => $q->where('day_number', '<=', $limit))
+            ->orderBy('day_number')->get(['id', 'day_number']) ?? collect();
+        $completed = $user->dayProgress()->whereIn('module_day_id', $days->pluck('id'))->whereNotNull('completed_at')
+            ->pluck('module_day_id');
+        $next = $days->first(fn ($day) => ! $completed->contains($day->id));
+        $canClaim = $state === 'trial' && ! $claim && $limit > 0 && $days->count() === $limit
+            && $days->last()?->day_number === $limit;
+
+        return [
+            'claimed' => (bool) $claim,
+            'can_claim' => $canClaim,
+            'day_limit' => $limit,
+            'total_days' => $days->count(),
+            'completed_days' => $completed->count(),
+            'next_day' => $next?->day_number,
+            'completed' => $claim && $days->isNotEmpty() && ! $next,
+        ];
     }
 
     public function isModulPreviewGratis(?Modul $module): bool
@@ -178,7 +230,8 @@ class AksesPremiumService
                 'expired' => $expired['title'].' berakhir pada '.$expired['date_label'],
                 'unavailable' => $unavailable['title'].' belum bisa diakses. Hubungi admin.',
                 'inactive' => 'Tidak ada kelas aktif.',
-                default => 'Uji coba gratis Minggu 1',
+                default => ProgramPembelajaran::where('status', 'published')->whereNotNull('trial_day_limit')->exists()
+                    ? 'Lihat uji coba di Kelas Saya' : 'Uji coba gratis Minggu 1',
             },
             'classes' => $classes->values()->all(),
             'subscription_status' => $state === 'active' ? 'premium' : 'free',

@@ -46,7 +46,7 @@ class AksesKuisPenggunaService
             if (! $dayAccess['allowed']) {
                 return $this->blocked($dayAccess['reason'], $dayAccess['message'], $module);
             }
-        } elseif ($module->days()->where('status', 'published')->exists()) {
+        } elseif ($this->aksesPremium->trialLimit($user, $module) !== null || $module->days()->where('status', 'published')->exists()) {
             return $this->blocked(
                 'quiz_not_assigned',
                 'Kuis ini belum ditetapkan pada Day materi.',

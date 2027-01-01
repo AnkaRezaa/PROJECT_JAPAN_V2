@@ -442,7 +442,7 @@ class KuisCampuranService
     public function dashboardSummary(Pengguna $user): array
     {
         $allowedQuizzes = Kuis::query()
-            ->with(['module.programPembelajaran:id,title'])
+            ->with(['module.programPembelajaran:id,title,trial_day_limit'])
             ->where('status', 'published')
             ->whereHas('questions')
             ->whereHas('module', fn ($query) => $query->where('status', 'published'))
@@ -479,7 +479,7 @@ class KuisCampuranService
     private function buildDashboardPayload(Pengguna $user, ?int $programId): array
     {
         $allowedQuizzes = Kuis::query()
-            ->with(['module.programPembelajaran:id,title'])
+            ->with(['module.programPembelajaran:id,title,trial_day_limit'])
             ->where('status', 'published')
             ->whereHas('module', fn ($query) => $query->where('status', 'published'))
             ->when($programId, fn ($query) => $query->whereHas(

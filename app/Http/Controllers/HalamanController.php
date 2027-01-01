@@ -625,7 +625,7 @@ class HalamanController extends Controller
                     'accessible_lessons' => $accessibleCount,
                     'progress' => $modules->count() > 0 ? (int) round(($completedCount / $modules->count()) * 100) : 0,
                     'href' => route('user.modul.program', $program->slug),
-                    'is_trial_active' => $classAccess['access_state'] === 'trial' && $isTrialActive,
+                    'is_trial_active' => $classAccess['access_state'] === 'trial' && ($isTrialActive || ($classAccess['trial']['claimed'] ?? false)),
                     'live_session' => $activeLiveSessionsByProgram->get($program->id),
                     ...$classAccess,
                     'resource_summary' => [
@@ -793,6 +793,7 @@ class HalamanController extends Controller
             'thumbnail_url' => $kelasPayload->thumbnailUrl($program->thumbnail_url),
             'level' => $program->level?->level_name,
             'curriculum_track' => $program->curriculumTrack?->name,
+            'trial_day_limit' => $program->trial_day_limit,
             'weeks_count' => $program->modules->count(),
             'preview_modules' => $program->modules->map(fn (Modul $module) => [
                 'id' => $module->id,

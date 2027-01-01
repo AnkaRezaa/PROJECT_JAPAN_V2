@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import TrialOffer from '@/Components/Features/Onboarding/TrialOffer';
 import PromoPopup from '@/Components/Marketing/PromoPopup';
 import { HitodamaIcon, KabutoIcon, ScrollIcon } from '@/Components/UI/JapaneseIcons';
 import theme from '@/Components/theme/themes';
@@ -198,6 +199,7 @@ function DailyGoalCard({ goal = {} }) {
 export default function BerandaUser({
     user = {},
     activePopup = null,
+    trialOffers = [],
     recentProgress = [],
     learningDashboard = { programs: [], resources: [] },
     rewardHistory = [],
@@ -208,6 +210,7 @@ export default function BerandaUser({
     weakspotSummary = { has_weakspot: false, count: 0, url: '' },
     liveAlert = null,
 }) {
+    const [dismissedTrialOffer, setDismissedTrialOffer] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(0);
@@ -919,7 +922,9 @@ export default function BerandaUser({
                     </section>
                 </div>
             </div>
-            <PromoPopup popup={activePopup} />
+            {trialOffers.length > 0 && !dismissedTrialOffer
+                ? <TrialOffer offers={trialOffers} onDismiss={() => setDismissedTrialOffer(true)} />
+                : <PromoPopup popup={activePopup} />}
         </AuthenticatedLayout>
     );
 }
