@@ -129,6 +129,15 @@ function StandaloneExamRunner({ initialAttempt, onExit, startTokenKey }) {
         }))
     )), [attempt.sections]);
 
+    const syncAttempt = async () => {
+        const response = await window.axios.get(route('user.exam-attempts.show', attempt.id)).catch(() => null);
+        const next = response?.data?.attempt;
+        if (next) {
+            revisionRef.current = Number(next.server_revision);
+            setAttempt(next);
+        }
+    };
+
     const recoverResult = async () => {
         setRecovering(true);
         setError('');
@@ -139,7 +148,10 @@ function StandaloneExamRunner({ initialAttempt, onExit, startTokenKey }) {
             window.localStorage.removeItem(localAnswersKey);
             window.localStorage.removeItem(localPartsKey);
         } catch (requestError) {
-            if (requestError.response?.status === 403) {
+            if (requestError.response?.status === 409) {
+                await syncAttempt();
+                setError(requestError.response.data.message);
+            } else if (requestError.response?.status === 403) {
                 setResult({ pending: true });
                 window.localStorage.removeItem(startTokenKey);
                 window.localStorage.removeItem(localAnswersKey);
@@ -169,14 +181,14 @@ function StandaloneExamRunner({ initialAttempt, onExit, startTokenKey }) {
         }
     }, [questions]);
 
-    useEffect(() => () => clearTimeout(debounceTimeoutRef.current), []);
+    useEffect(() => () => clearTimeout(debounceTimeoutRef.current), [attempt.status]);
 
     useEffect(() => {
-        if (result || initialAttempt.status !== 'in_progress') return undefined;
+        if (result || attempt.status !== 'in_progress') return undefined;
         const tick = () => setRemaining(Math.max(0, Math.ceil((displayDeadlineRef.current - Date.now()) / 1000)));
         const timer = window.setInterval(tick, 1000);
         return () => window.clearInterval(timer);
-    }, [result, initialAttempt.status]);
+    }, [result, attempt.status]);
 
     const syncRemaining = (seconds) => {
         const safe = Math.max(0, Number(seconds) || 0);
@@ -233,11 +245,7 @@ function StandaloneExamRunner({ initialAttempt, onExit, startTokenKey }) {
                 return { ok: true, revision: revisionRef.current };
             } catch (requestError) {
                 if (requestError.response?.status === 409) {
-                    const syncRes = await window.axios.get(route('user.exam-attempts.show', attempt.id)).catch(() => null);
-                    if (syncRes?.data?.attempt) {
-                        revisionRef.current = Number(syncRes.data.attempt.server_revision ?? 0);
-                        setAttempt(syncRes.data.attempt);
-                    }
+                    await syncAttempt();
                     setSyncStatus('error');
                 } else {
                     setSyncStatus(window.navigator.onLine ? 'error' : 'offline');
@@ -360,11 +368,7 @@ function StandaloneExamRunner({ initialAttempt, onExit, startTokenKey }) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (requestError) {
             if (requestError.response?.status === 409) {
-                const response = await window.axios.get(route('user.exam-attempts.show', attempt.id)).catch(() => null);
-                if (response?.data?.attempt) {
-                    revisionRef.current = Number(response.data.attempt.server_revision);
-                    setAttempt(response.data.attempt);
-                }
+                await syncAttempt();
             }
             setError(requestError.response?.data?.message || 'Bagian berikutnya belum dapat dibuka. Coba lagi.');
         } finally {
@@ -396,6 +400,7 @@ function StandaloneExamRunner({ initialAttempt, onExit, startTokenKey }) {
             });
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (requestError) {
+            if (requestError.response?.status === 409) await syncAttempt();
             hasSubmittedRef.current = false;
             setError(requestError.response?.data?.message || 'Ujian belum dapat dikirim.');
         } finally {
@@ -405,9 +410,22 @@ function StandaloneExamRunner({ initialAttempt, onExit, startTokenKey }) {
     };
 
     useEffect(() => {
-        if (initialAttempt.status !== 'in_progress' || remaining > 0 || result || busy) return;
+        if (attempt.status !== 'in_progress' || remaining > 0 || result || busy) return;
         submit();
-    }, [remaining, busy, result]);
+    }, [remaining, busy, result, attempt.status]);
+
+    if (attempt.status === 'invalidated') {
+        return (
+            <ExamPortalLayout>
+                <main className="mx-auto max-w-3xl px-4 py-12">
+                    <h1 className="text-xl font-bold">Pengerjaan ujian ini telah dibatalkan oleh admin.</h1>
+                    <button type="button" onClick={onExit} className="mt-4 rounded-lg bg-brand-600 px-4 py-2 font-bold text-white">
+                        Kembali ke kumpulan ujian
+                    </button>
+                </main>
+            </ExamPortalLayout>
+        );
+    }
 
     if (result) {
         return (
@@ -418,7 +436,7 @@ function StandaloneExamRunner({ initialAttempt, onExit, startTokenKey }) {
         );
     }
 
-    if (initialAttempt.status !== 'in_progress') {
+    if (attempt.status !== 'in_progress') {
         return <ExamPortalLayout><main className="mx-auto max-w-3xl px-4 py-12"><h1 className="text-xl font-bold">Memuat hasil ujian</h1>{error && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">{error}</p>}<button type="button" disabled={recovering} onClick={recoverResult} className="mt-4 rounded-lg bg-brand-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60">{recovering ? 'Memuat...' : 'Coba lagi'}</button></main></ExamPortalLayout>;
     }
 

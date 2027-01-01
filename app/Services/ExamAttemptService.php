@@ -218,6 +218,7 @@ class ExamAttemptService
             if (in_array($attempt->status, ['submitted', 'timed_out'], true)) {
                 return $attempt;
             }
+            abort_if($attempt->status === 'invalidated', 409, 'Pengerjaan ujian ini telah dibatalkan oleh admin.');
             abort_if($attempt->status !== 'in_progress', 409, 'Attempt tidak dapat diselesaikan.');
 
             if ($attempt->deadline_at->isPast()) {
@@ -315,6 +316,9 @@ class ExamAttemptService
 
     public function result(ExamAttempt $attempt): array
     {
+        $attempt->refresh();
+        abort_if($attempt->status === 'invalidated', 409, 'Pengerjaan ujian ini telah dibatalkan oleh admin.');
+        abort_if($attempt->status === 'in_progress', 409, 'Ujian masih berlangsung. Hasil tersedia setelah ujian selesai.');
         abort_unless($this->access->resultReleased($attempt), 403, 'Hasil ujian belum dirilis.');
         $attempt->load(['version.exam.level', 'sections.section.questions', 'answers']);
         $showReview = $attempt->version->review_policy !== 'none';
@@ -354,6 +358,7 @@ class ExamAttemptService
 
     private function assertWritable(ExamAttempt $attempt): void
     {
+        abort_if($attempt->status === 'invalidated', 409, 'Pengerjaan ujian ini telah dibatalkan oleh admin.');
         abort_if($attempt->status !== 'in_progress', 409, 'Attempt sudah selesai.');
         abort_if(now()->gte($attempt->deadline_at), 409, 'Waktu ujian telah habis.');
     }

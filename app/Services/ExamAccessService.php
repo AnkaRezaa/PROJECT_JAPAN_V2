@@ -105,6 +105,10 @@ class ExamAccessService
 
     public function resultReleased(ExamAttempt $attempt): bool
     {
+        if (! in_array($attempt->status, ['submitted', 'timed_out'], true)) {
+            return false;
+        }
+
         $attempt->loadMissing('session', 'version.exam');
         return $this->sessionResultsReleased($attempt->session);
     }

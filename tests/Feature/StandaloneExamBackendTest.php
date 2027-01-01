@@ -481,3 +481,40 @@ it('selects ranking sessions by id and lists closed sessions', function () {
     $this->actingAs($user)->get(route('user.exams.ranking', ['session_id' => $closed->id]))->assertInertia(fn (Assert $page) => $page
         ->where('ranking_session_id', $closed->id)->has('ranking_sessions', 2)->has('ranking', 0));
 });
+
+it('withholds results and review during an immediate release exam', function () {
+    $admin = Pengguna::factory()->create(['role' => 'admin']);
+    $student = Pengguna::factory()->create(['role' => 'user']);
+    ['session' => $session] = createPublishedStandaloneExam($admin);
+    $service = app(\App\Services\ExamAttemptService::class);
+    $attempt = $service->start($student, $session, ['submission_token' => (string) Str::uuid()]);
+
+    expect(app(\App\Services\ExamAccessService::class)->resultReleased($attempt))->toBeFalse();
+    expect(fn () => $service->result($attempt))->toThrow(\Symfony\Component\HttpKernel\Exception\HttpException::class, 'Ujian masih berlangsung');
+    $this->actingAs($student)->getJson(route('user.exam-attempts.result', $attempt))
+        ->assertStatus(409)->assertJsonMissingPath('result');
+});
+
+it('preserves the audit score but withdraws an invalidated result from students', function () {
+    $admin = Pengguna::factory()->create(['role' => 'admin']);
+    $student = Pengguna::factory()->create(['role' => 'user']);
+    ['session' => $session, 'question' => $question] = createPublishedStandaloneExam($admin);
+    $service = app(\App\Services\ExamAttemptService::class);
+    $attempt = $service->start($student, $session, ['submission_token' => (string) Str::uuid()]);
+    $service->autosave($attempt, [
+        'client_revision' => 0, 'autosave_token' => (string) Str::uuid(),
+        'answers' => [['question_id' => $question->id, 'answer_text' => $question->correct_answer]],
+    ]);
+    $attempt = $service->submit($attempt);
+    expect($service->result($attempt)['status'])->toBe('passed');
+    $ranking = route('user.exams.ranking', ['session_id' => $session->id]);
+    $this->actingAs($student)->get($ranking)->assertInertia(fn (Assert $page) => $page->has('ranking', 1));
+    $this->actingAs($admin)->postJson(route('admin.exam-attempts.invalidate', $attempt), ['reason' => 'Audit hasil ujian'])
+        ->assertOk()->assertJsonPath('attempt.status', 'invalidated');
+    expect(fn () => $service->result($attempt))->toThrow(\Symfony\Component\HttpKernel\Exception\HttpException::class, 'dibatalkan oleh admin');
+    expect($attempt->estimated_score)->toBe(60)->and($attempt->ranking_eligible)->toBeFalse();
+    $this->actingAs($student)->getJson(route('user.exam-attempts.result', $attempt))
+        ->assertStatus(409)->assertJsonMissingPath('result');
+    $this->get($ranking)->assertInertia(fn (Assert $page) => $page->has('ranking', 0));
+    $this->get(route('user.exams.history'))->assertInertia(fn (Assert $page) => $page->has('history', 0));
+});
