@@ -1,6 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import CloseIcon from '@mui/icons-material/Close';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
@@ -11,355 +10,6 @@ import ExploreIcon from '@mui/icons-material/Explore';
 const SMOOTH_TRANSITION = {
     duration: 0.42,
     ease: [0.22, 1, 0.36, 1],
-};
-
-const USER_PAGE_TOURS = {
-    dashboard: {
-        label: 'Beranda',
-        steps: [
-            {
-                id: 'beranda-continue',
-                title: 'Lanjutkan Belajar',
-                description: 'Klik tombol Lanjutkan di sini untuk langsung kembali ke Hari & Minggu terakhir tanpa perlu mencari manual.',
-                selector: '[data-tour="beranda-continue"]',
-            },
-            {
-                id: 'beranda-mixed',
-                title: 'Kuis Campuran Harian',
-                description: 'Kerjakan 10 soal terpadu (Kosakata, Grammar, Dokkai) dari materi yang sudah terbuka untuk bonus +30 XP.',
-                selector: '[data-tour="beranda-mixed-quiz"]',
-            },
-            {
-                id: 'beranda-weakspot',
-                title: 'Pemulihan Titik Lemah',
-                description: 'Soal yang pernah kamu jawab keliru otomatis dikumpulkan di sini agar mudah dilatih ulang sampai paham.',
-                selector: '[data-tour="beranda-weakspot"]',
-            },
-        ],
-    },
-    kelas: {
-        label: 'Kelas Saya',
-        steps: [
-            {
-                id: 'kelas-enrolled',
-                title: 'Program Aktifmu',
-                description: 'Klik Lanjutkan pada kartu program di sini untuk masuk ke Roadmap belajar mingguan dan harian.',
-                selector: '[data-tour="kelas-enrolled"]',
-            },
-            {
-                id: 'kelas-live',
-                title: 'Jadwal Kelas Live',
-                description: 'Cek jadwal sesi tatap muka bersama mentor dan link ruang live langsung dari tombol ini.',
-                selector: '[data-tour="kelas-live-btn"]',
-            },
-            {
-                id: 'kelas-catalog',
-                title: 'Tambah Kelas Baru',
-                description: 'Buka katalog untuk melihat pilihan program belajar mandiri atau kelas mentor lainnya.',
-                selector: '[data-tour="kelas-catalog-btn"], a[href*="/katalog"]',
-            },
-        ],
-    },
-    roadmap: {
-        label: 'Roadmap',
-        steps: [
-            {
-                id: 'roadmap-day',
-                title: 'Node Hari & Cincin 4 Warna',
-                description: 'Ketuk node Hari untuk membuka menu 文字語彙 (Kanji & Kotoba), Grammar, dan Kuis. Tiap busur warna menyala saat aktivitasnya selesai.',
-                selector: '[data-tour="roadmap-day-active"], [data-tour="roadmap-day-node"]',
-            },
-            {
-                id: 'roadmap-library',
-                title: 'Pustaka & Dokkai',
-                description: 'Buka kamus Kosakata/Kanji modul dan latihan bacaan Dokkai kapan saja dari panel ini.',
-                selector: '[data-tour="roadmap-library"], a[href*="/kosakata"]',
-            },
-        ],
-    },
-    kosakata: {
-        label: 'Pustaka',
-        steps: [
-            {
-                id: 'vocab-overview',
-                title: 'Kamus Kosakata & Kanji',
-                description: 'Gunakan pencarian dan filter tipe (Kanji, Kosakata, Bunpo) untuk mengulang arti, furigana, dan pelafalan.',
-                selector: 'input[type="search"], input[placeholder*="Cari"]',
-            },
-        ],
-    },
-    presentasi: {
-        label: 'Slide',
-        steps: [
-            {
-                id: 'slide-overview',
-                title: 'Materi Slide Interaktif',
-                description: 'Gunakan tombol navigasi atau geser layar untuk berpindah slide, lalu lanjut ke latihan harian.',
-                selector: null,
-            },
-        ],
-    },
-    quiz_lobby: {
-        label: 'Daftar Kuis',
-        steps: [
-            {
-                id: 'quiz-lobby-overview',
-                title: 'Pilih Kuis Evaluasi',
-                description: 'Perhatikan durasi dan target nilai lulus pada kartu kuis sebelum menekan tombol Mulai.',
-                selector: null,
-            },
-        ],
-    },
-    quiz_runner: {
-        label: 'Kuis',
-        steps: [
-            {
-                id: 'quiz-header',
-                title: 'Progres & Audio',
-                description: 'Bilah di atas menunjukkan progres sesi. Tekan ikon speaker di kanan atas untuk menyalakan atau mematikan suara.',
-                selector: '[data-tour="quiz-header"]',
-            },
-            {
-                id: 'quiz-answer',
-                title: 'Jawaban & Pengulangan',
-                description: 'Pilih atau ketik jawabanmu di sini. Soal yang masih salah akan muncul lagi di putaran tambahan.',
-                selector: '[data-tour="quiz-answer-area"]',
-            },
-        ],
-    },
-    mixed_quiz: {
-        label: 'Kuis Campuran',
-        steps: [
-            {
-                id: 'mixed-overview',
-                title: 'Evaluasi 3 Pilar',
-                description: 'Gabungan soal Kanji/Kosakata, Grammar, dan Dokkai dalam satu sesi singkat berhadiah bonus XP.',
-                selector: null,
-            },
-        ],
-    },
-    quick_quiz: {
-        label: 'Latihan Cepat',
-        steps: [
-            {
-                id: 'quick-overview',
-                title: 'Pemanasan Kilat',
-                description: 'Selesaikan beberapa soal singkat untuk menjaga ritme dan streak belajar harianmu.',
-                selector: null,
-            },
-        ],
-    },
-    dokkai_index: {
-        label: 'Dokkai',
-        steps: [
-            {
-                id: 'dokkai-list',
-                title: 'Wacana Bacaan (Dokkai)',
-                description: 'Pilih wacana sesuai level JLPT untuk melatih membaca paragraf lengkap dengan furigana.',
-                selector: null,
-            },
-        ],
-    },
-    dokkai_runner: {
-        label: 'Dokkai',
-        steps: [
-            {
-                id: 'dokkai-run',
-                title: 'Baca & Tandai Kata',
-                description: 'Ketuk kata sulit untuk melihat artinya atau simpan ke daftar review, lalu jawab soal pemahaman.',
-                selector: null,
-            },
-        ],
-    },
-    review: {
-        label: 'Review',
-        steps: [
-            {
-                id: 'review-stats',
-                title: 'Ringkasan Mastery',
-                description: 'Pantau persentase materi yang sudah dikuasai dan akurasi latihanmu dalam 7 atau 30 hari terakhir.',
-                selector: '[data-tour="review-stats"]',
-            },
-            {
-                id: 'review-history',
-                title: 'Riwayat & Filter Latihan',
-                description: 'Saring aktivitas berdasarkan kelas atau jenis latihan untuk melihat materi mana yang perlu diulang.',
-                selector: '[data-tour="review-history"]',
-            },
-        ],
-    },
-    live_classes: {
-        label: 'Kelas Live',
-        steps: [
-            {
-                id: 'live-join',
-                title: 'Masuk dengan Kode Kelas',
-                description: 'Ketik kode dari mentor (mis. ABC-1234) lalu klik Gabung untuk langsung masuk ke ruang live.',
-                selector: '[data-tour="live-join-code"]',
-            },
-            {
-                id: 'live-schedule',
-                title: 'Jadwal & Rekaman Sesi',
-                description: 'Lihat jadwal kelas mendatang, konfirmasi RSVP, atau putar ulang rekaman sesi sebelumnya di sini.',
-                selector: '[data-tour="live-schedule"]',
-            },
-        ],
-    },
-    live_room: {
-        label: 'Ruang Live',
-        steps: [
-            {
-                id: 'live-room-overview',
-                title: 'Kontrol Sesi Live',
-                description: 'Gunakan tombol mic, kamera, angkat tangan, dan chat untuk berinteraksi langsung dengan mentor.',
-                selector: null,
-            },
-        ],
-    },
-    progress: {
-        label: 'Progres',
-        steps: [
-            {
-                id: 'progress-hero',
-                title: 'Ringkasan Perkembangan',
-                description: 'Pantau total XP, streak belajar, dan tombol cepat untuk melanjutkan materi terakhir.',
-                selector: '[data-tour="progress-hero"]',
-            },
-            {
-                id: 'progress-metrics',
-                title: 'Metrik Belajar',
-                description: 'Cek jumlah materi selesai, rata-rata skor kuis, dan konsistensi belajarmu tiap minggu.',
-                selector: '[data-tour="progress-metrics"]',
-            },
-        ],
-    },
-    leaderboard: {
-        label: 'Peringkat',
-        steps: [
-            {
-                id: 'leaderboard-overview',
-                title: 'Papan Peringkat XP',
-                description: 'Kumpulkan XP dari latihan harian, kuis, dan review untuk naik peringkat bersama siswa lain.',
-                selector: null,
-            },
-        ],
-    },
-    news: {
-        label: 'Info',
-        steps: [
-            {
-                id: 'news-overview',
-                title: 'Artikel & Info JLPT',
-                description: 'Baca tips belajar bahasa Jepang, jadwal ujian, dan pembaruan terbaru dari TokuUp.',
-                selector: null,
-            },
-        ],
-    },
-    profile: {
-        label: 'Profil',
-        steps: [
-            {
-                id: 'profile-overview',
-                title: 'Akun & Preferensi',
-                description: 'Ubah data profil, tukar voucher kelas, atau nyalakan ulang panduan interaktif kapan saja di sini.',
-                selector: null,
-            },
-        ],
-    },
-    referral: {
-        label: 'Referral',
-        steps: [
-            {
-                id: 'referral-overview',
-                title: 'Bagikan Kode Referral',
-                description: 'Salin dan bagikan kodemu; teman yang mendaftar otomatis mendapat potongan harga saat checkout.',
-                selector: null,
-            },
-        ],
-    },
-    catalog: {
-        label: 'Katalog',
-        steps: [
-            {
-                id: 'catalog-overview',
-                title: 'Pilih Paket Belajar',
-                description: 'Bandingkan fitur program belajar mandiri maupun kelas mentor sebelum mendaftar.',
-                selector: null,
-            },
-        ],
-    },
-    checkout: {
-        label: 'Checkout',
-        steps: [
-            {
-                id: 'checkout-overview',
-                title: 'Pembayaran Otomatis',
-                description: 'Pilih QRIS, Virtual Account, atau E-Wallet. Akses kelas langsung aktif setelah pembayaran terverifikasi.',
-                selector: null,
-            },
-        ],
-    },
-    exam_index: {
-        label: 'Ujian',
-        steps: [
-            {
-                id: 'exam-home-1',
-                title: 'Portal Simulasi Ujian',
-                description: 'Pantau kesiapan JLPT/SSW dan pilih paket ujian rekomendasi langsung dari halaman ini.',
-                selector: null,
-            },
-            {
-                id: 'exam-home-2',
-                title: 'Kumpulan Ujian',
-                description: 'Jelajahi seluruh paket soal, cek ranking, dan evaluasi riwayat percobaan ujianmu.',
-                selector: 'a[href*="/user/exams/library"]',
-            },
-        ],
-    },
-    exam_library: {
-        label: 'Kumpulan Ujian',
-        steps: [
-            {
-                id: 'exam-lib',
-                title: 'Filter Paket Ujian',
-                description: 'Saring ujian berdasarkan kategori (JLPT / JFT-Basic / SSW) dan level targetmu.',
-                selector: null,
-            },
-        ],
-    },
-    exam_show: {
-        label: 'Detail Ujian',
-        steps: [
-            {
-                id: 'exam-detail',
-                title: 'Cek Aturan Ujian',
-                description: 'Perhatikan jumlah soal, batas waktu, dan kestabilan koneksi sebelum menekan Mulai Ujian.',
-                selector: null,
-            },
-        ],
-    },
-    exam_history: {
-        label: 'Riwayat',
-        steps: [
-            {
-                id: 'exam-hist',
-                title: 'Evaluasi Riwayat',
-                description: 'Tinjau skor ujian terdahulu untuk melihat bagian mana yang perlu ditingkatkan.',
-                selector: null,
-            },
-        ],
-    },
-    exam_ranking: {
-        label: 'Ranking',
-        steps: [
-            {
-                id: 'exam-rank',
-                title: 'Peringkat Simulasi',
-                description: 'Bandingkan skor simulasi ujianmu dengan peserta lain di kategori yang sama.',
-                selector: null,
-            },
-        ],
-    },
 };
 
 const ADMIN_STEPS = [
@@ -383,40 +33,7 @@ const ADMIN_STEPS = [
     },
 ];
 
-function resolveUserPageKey(component = '', path = '') {
-    const cleanPath = (path || '').split(/[?#]/)[0];
-
-    if (component === 'User/Beranda/Beranda' || cleanPath === '/user/dashboard') return 'dashboard';
-    if (component === 'User/Kelas/KelasPage' || cleanPath === '/user/kelas') return 'kelas';
-    if (component === 'User/Kosakata/KosakataPage' || cleanPath.includes('/kosakata')) return 'kosakata';
-    if (component === 'User/Presentasi/PresentasiPage' || cleanPath.includes('/presentasi')) return 'presentasi';
-    if (component === 'User/Modul/DaftarModul' || cleanPath.startsWith('/user/modul')) return 'roadmap';
-    if (component === 'User/Kuis/DaftarKuis' || cleanPath === '/user/quizzes') return 'quiz_lobby';
-    if (component === 'User/Kuis/KerjakanKuis' || cleanPath.startsWith('/user/quizzes/') || component === 'User/Modul/SesiMojiGoi' || cleanPath.includes('/moji-goi/')) return 'quiz_runner';
-    if (component === 'User/Kuis/KuisCampuranRunner' || cleanPath.startsWith('/user/kuis-campuran')) return 'mixed_quiz';
-    if (component === 'User/Kuis/QuickKuis' || cleanPath.startsWith('/user/dashboard-quiz')) return 'quick_quiz';
-    if (component === 'User/Dokkai/Index' || cleanPath === '/user/dokkai') return 'dokkai_index';
-    if (component === 'User/Dokkai/PreviewDemo' || cleanPath.startsWith('/user/dokkai/')) return 'dokkai_runner';
-    if (component === 'User/Review/Index' || cleanPath.startsWith('/user/review')) return 'review';
-    if (component === 'User/RuangKelas/Index' || cleanPath === '/user/live-classes') return 'live_classes';
-    if (component === 'User/Progress/Progress' || cleanPath.startsWith('/user/progress')) return 'progress';
-    if (component === 'User/Peringkat/Leaderboard' || cleanPath.startsWith('/user/leaderboard')) return 'leaderboard';
-    if (component?.startsWith('User/Berita/') || cleanPath.startsWith('/user/news')) return 'news';
-    if (component === 'User/Profil/Profil' || cleanPath === '/profile') return 'profile';
-    if (component === 'User/Referral/Index' || cleanPath.startsWith('/user/referrals')) return 'referral';
-    if (cleanPath === '/katalog' || cleanPath === '/pricing') return 'catalog';
-    if (component === 'User/Checkout/Checkout' || cleanPath.startsWith('/checkout')) return 'checkout';
-    if (component === 'User/Ujian/Portal/Index' || cleanPath === '/user/exams') return 'exam_index';
-    if (component === 'User/Ujian/Portal/Library' || cleanPath.startsWith('/user/exams/library')) return 'exam_library';
-    if (component === 'User/Ujian/Portal/History' || cleanPath.startsWith('/user/exams/history')) return 'exam_history';
-    if (component === 'User/Ujian/Portal/Ranking' || cleanPath.startsWith('/user/exams/ranking')) return 'exam_ranking';
-    if (component === 'User/Ujian/Portal/Show' || /^\/user\/exams\/[^/]+$/.test(cleanPath)) return 'exam_show';
-
-    return null;
-}
-
-const pageStorageKey = (role, userId, pageKey) => `tokuup:tour:v2:${role}:${userId || 'anon'}:${pageKey}`;
-const dismissAllKey = (role, userId) => `tokuup:tour:v2:dismiss-all:${role}:${userId || 'anon'}`;
+const storageKey = (id) => `tokuup:tour:v2:admin:${id}:admin-global`;
 
 const CARD_WIDTH = 340;
 const CARD_EST_HEIGHT = 196;
@@ -530,28 +147,8 @@ function computeAnchoredLayout(highlightRect, sidebarRight) {
     };
 }
 
-export default function GuidedTour({ role: propRole = null, userId: propUserId = null, pageKey: propPageKey = null }) {
-    const page = usePage();
-    const authUser = page.props?.auth?.user;
-    const userId = propUserId ?? authUser?.id ?? null;
-    const role = propRole ?? (authUser?.role === 'admin' || authUser?.role === 'superadmin' ? 'admin' : 'user');
-
-    const resolvedPageKey = useMemo(() => {
-        if (role === 'admin') return 'admin-global';
-        return propPageKey || resolveUserPageKey(page.component, page.url);
-    }, [role, propPageKey, page.component, page.url]);
-
-    const tourConfig = useMemo(() => {
-        if (role === 'admin') {
-            return { label: 'Admin', steps: ADMIN_STEPS };
-        }
-        if (!resolvedPageKey || !USER_PAGE_TOURS[resolvedPageKey]) {
-            return null;
-        }
-        return USER_PAGE_TOURS[resolvedPageKey];
-    }, [role, resolvedPageKey]);
-
-    const rawSteps = tourConfig?.steps || [];
+export default function AdminGuidedTour({ userId }) {
+    const rawSteps = ADMIN_STEPS;
     const [open, setOpen] = useState(false);
     const [activeSteps, setActiveSteps] = useState(rawSteps);
     const [stepIndex, setStepIndex] = useState(0);
@@ -566,17 +163,14 @@ export default function GuidedTour({ role: propRole = null, userId: propUserId =
     }, [rawSteps]);
 
     useEffect(() => {
-        if (typeof window === 'undefined' || !userId || !resolvedPageKey || rawSteps.length === 0) {
+        if (typeof window === 'undefined' || !userId) {
             setOpen(false);
             return undefined;
         }
 
         try {
-            const dismissedAll = window.localStorage.getItem(dismissAllKey(role, userId));
-            const seenPage = window.localStorage.getItem(pageStorageKey(role, userId, resolvedPageKey));
-            if (!dismissedAll && !seenPage) {
+            if (!window.localStorage.getItem(storageKey(userId))) {
                 const timer = window.setTimeout(() => {
-                    if (resolvedPageKey === 'mixed_quiz' && document.querySelector('[role="dialog"][aria-modal="true"]')) return;
                     setActiveSteps(resolveActiveSteps());
                     setStepIndex(0);
                     setOpen(true);
@@ -588,20 +182,12 @@ export default function GuidedTour({ role: propRole = null, userId: propUserId =
             // Ignore storage access errors in restricted browsers.
         }
         return undefined;
-    }, [role, userId, resolvedPageKey, rawSteps.length, resolveActiveSteps]);
+    }, [userId, resolveActiveSteps]);
 
     useEffect(() => {
         if (typeof window === 'undefined') return undefined;
 
         const handleRestart = () => {
-            if (rawSteps.length === 0) return;
-            try {
-                if (userId) {
-                    window.localStorage.removeItem(dismissAllKey(role, userId));
-                }
-            } catch {
-                // Ignore storage errors.
-            }
             setActiveSteps(resolveActiveSteps());
             setStepIndex(0);
             setOpen(true);
@@ -609,7 +195,7 @@ export default function GuidedTour({ role: propRole = null, userId: propUserId =
 
         window.addEventListener('tokuup:restart-tour', handleRestart);
         return () => window.removeEventListener('tokuup:restart-tour', handleRestart);
-    }, [role, userId, rawSteps.length, resolveActiveSteps]);
+    }, [resolveActiveSteps]);
 
     const currentStep = activeSteps[stepIndex] || activeSteps[0];
 
@@ -674,32 +260,29 @@ export default function GuidedTour({ role: propRole = null, userId: propUserId =
         };
     }, [open, currentStep]);
 
-    const finishTour = useCallback((dismissAll = false) => {
+    const finishTour = useCallback(() => {
         setOpen(false);
         setHighlightRect(null);
-        if (typeof window !== 'undefined' && userId && resolvedPageKey) {
+        if (typeof window !== 'undefined' && userId) {
             try {
-                window.localStorage.setItem(pageStorageKey(role, userId, resolvedPageKey), 'done');
-                if (dismissAll) {
-                    window.localStorage.setItem(dismissAllKey(role, userId), 'done');
-                }
+                window.localStorage.setItem(storageKey(userId), 'done');
             } catch {
                 // Ignore storage errors.
             }
         }
-    }, [role, userId, resolvedPageKey]);
+    }, [userId]);
 
     useEffect(() => {
         if (!open || typeof window === 'undefined') return undefined;
 
         const onKeyDown = (event) => {
             if (event.key === 'Escape') {
-                finishTour(false);
+                finishTour();
             } else if (event.key === 'ArrowRight' || event.key === 'Enter') {
                 if (stepIndex < activeSteps.length - 1) {
                     setStepIndex((i) => i + 1);
                 } else {
-                    finishTour(false);
+                    finishTour();
                 }
             } else if (event.key === 'ArrowLeft' && stepIndex > 0) {
                 setStepIndex((i) => i - 1);
@@ -732,7 +315,7 @@ export default function GuidedTour({ role: propRole = null, userId: propUserId =
                 className={`pointer-events-auto fixed inset-0 transition-colors duration-300 ${
                     highlightRect ? 'bg-transparent' : 'bg-slate-950/32'
                 }`}
-                onClick={() => finishTour(false)}
+                onClick={() => finishTour()}
                 aria-hidden="true"
             />
 
@@ -839,7 +422,7 @@ export default function GuidedTour({ role: propRole = null, userId: propUserId =
                             </div>
                             <button
                                 type="button"
-                                onClick={() => finishTour(false)}
+                                onClick={() => finishTour()}
                                 aria-label="Tutup panduan"
                                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:hover:bg-gray-800 dark:hover:text-white"
                             >
@@ -874,15 +457,6 @@ export default function GuidedTour({ role: propRole = null, userId: propUserId =
                                 ))}
                             </div>
                         )}
-                        {role === 'user' && (
-                            <button
-                                type="button"
-                                onClick={() => finishTour(true)}
-                                className="text-[11px] font-semibold text-gray-400 transition hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200"
-                            >
-                                Jangan tampilkan
-                            </button>
-                        )}
                     </div>
 
                     <div className="flex items-center gap-1.5">
@@ -900,7 +474,7 @@ export default function GuidedTour({ role: propRole = null, userId: propUserId =
                             type="button"
                             onClick={() => {
                                 if (isLast) {
-                                    finishTour(false);
+                                    finishTour();
                                 } else {
                                     setStepIndex((i) => i + 1);
                                 }

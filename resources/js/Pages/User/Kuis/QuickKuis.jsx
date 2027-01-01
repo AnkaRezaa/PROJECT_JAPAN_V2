@@ -11,7 +11,7 @@ import KanjiHandwritingCanvas from '@/Components/Features/Handwriting/KanjiHandw
 import JapaneseReading from '@/Components/Features/Learning/JapaneseReading';
 import JapaneseSpeechButton from '@/Components/UI/JapaneseSpeechButton';
 import { questionDisplayText } from '@/lib/questionMarkup';
-import GuidedTour from '@/Components/Features/Onboarding/GuidedTour';
+import { GuideButton } from '@/Components/Features/Onboarding/StudentGuide';
 
 const normalizeType = (type) => {
     if (type === 'fill_blank' || type === 'typing') return 'fill_blank';
@@ -141,6 +141,7 @@ export default function QuickKuis({ quickSession, backUrl, answerUrl, resetUrl }
                     <motion.div className="h-full rounded-full bg-progress-active" animate={{ width: `${progress}%` }} transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.35 }} />
                         </div>
                     </div>
+                    <GuideButton pageKey="quick_quiz" />
                 </div>
             </header>
 
@@ -215,7 +216,6 @@ export default function QuickKuis({ quickSession, backUrl, answerUrl, resetUrl }
                     </motion.aside>
                 )}
             </AnimatePresence>
-            <GuidedTour pageKey="quick_quiz" />
         </div>
     );
 }

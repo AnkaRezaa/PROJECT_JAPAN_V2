@@ -4,7 +4,7 @@ import path from 'path';
 
 const CHROME_PATH = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const USER_DATA_DIR = path.resolve('storage/temp_chrome_profile');
-const SCREENSHOT_DIR = path.resolve('public/docs/screenshots');
+const SCREENSHOT_DIR = path.resolve('resources/admin-manual/screenshots');
 const PORT = 9222;
 const BASE_URL = 'http://127.0.0.1:8000';
 

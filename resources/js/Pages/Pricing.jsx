@@ -14,7 +14,7 @@ import Footer from '@/Components/Layout/GuestFooter';
 import GuestNavbar from '@/Components/Layout/GuestNavbar';
 import FallEffect from '@/Components/theme/FallEffect';
 import SeoHead from '@/Components/SEO/SeoHead';
-import GuidedTour from '@/Components/Features/Onboarding/GuidedTour';
+import { GuideButton } from '@/Components/Features/Onboarding/StudentGuide';
 
 const faqs = [
   {
@@ -250,6 +250,7 @@ export default function Pricing({ programs = [], seo = {} }) {
               <h1 className="mx-auto mt-4 max-w-3xl break-words text-[2rem] font-black leading-tight text-ink-900 sm:text-4xl lg:text-5xl">Pilih Kelas dan Cara Belajar yang Sesuai dengan Kebutuhanmu.</h1>
               <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-ink-600 sm:text-base">Temukan pilihan kelas JLPT N3 di TokuUp. Mulai belajar secara mandiri atau dapatkan pendampingan mentor sesuai dengan kebutuhan dan ritme belajarmu.</p>
 
+              <GuideButton pageKey="catalog" />
               <div className="study-stats mx-auto mt-9 grid min-w-0 max-w-xl grid-cols-3 gap-2.5 sm:gap-4">
                 {[
                   { label: 'Pilihan Kelas', value: `${programs.length} Program`, icon: <SchoolIcon sx={{ fontSize: 18 }} className="text-brand-700" /> },
@@ -374,7 +375,6 @@ export default function Pricing({ programs = [], seo = {} }) {
       </main>
 
       <Footer />
-      <GuidedTour pageKey="catalog" />
     </>
   );
 }

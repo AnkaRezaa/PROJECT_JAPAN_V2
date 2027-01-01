@@ -10,7 +10,7 @@ import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
-import GuidedTour from '@/Components/Features/Onboarding/GuidedTour';
+import { GuideButton } from '@/Components/Features/Onboarding/StudentGuide';
 
 const navigation = [
     { label: 'Beranda Ujian', href: '/user/exams', icon: HomeRoundedIcon, exact: true },
@@ -75,7 +75,7 @@ export default function ExamPortalLayout({ children }) {
                         <span className="hidden h-5 w-px bg-gray-200 sm:block dark:bg-white/15" aria-hidden="true" />
                         <Link href={route('user.exams.index')} className="flex shrink-0 items-center gap-2.5" aria-label="Beranda Ujian TOKU-UP">
                             <img src="/images/logos/tokuup-mark.png" alt="" className="h-8 w-8 object-contain rounded-full transition-all dark:ring-1 dark:ring-white/20 dark:shadow-[0_0_12px_rgba(34,197,94,0.35)] sm:h-9 sm:w-9" />
-                            <BrandWordmark className="h-6 w-auto sm:h-7" />
+                            <BrandWordmark className="hidden h-6 w-auto min-[390px]:block sm:h-7" />
                         </Link>
                     </div>
 
@@ -98,6 +98,7 @@ export default function ExamPortalLayout({ children }) {
                     </nav>
 
                     <div className="ml-auto flex items-center gap-2 lg:ml-0">
+                        <GuideButton />
                         <button
                             type="button"
                             onClick={toggleTheme}
@@ -148,7 +149,6 @@ export default function ExamPortalLayout({ children }) {
             </header>
 
             <main>{children}</main>
-            <GuidedTour role="user" userId={auth?.user?.id} />
         </div>
     );
 }

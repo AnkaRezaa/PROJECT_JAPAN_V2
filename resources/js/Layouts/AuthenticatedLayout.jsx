@@ -7,7 +7,8 @@ import SidebarLink from '@/Components/Navigation/SidebarLink';
 import { useScrollLock } from '@/lib/scrollLock';
 import { playSoundEffect } from '@/Components/UI/SoundEffects';
 import ProductFeedbackButton from '@/Components/Features/Feedback/ProductFeedbackButton';
-import GuidedTour from '@/Components/Features/Onboarding/GuidedTour';
+import AdminGuidedTour from '@/Components/Features/Onboarding/GuidedTour';
+import StudentGuide from '@/Components/Features/Onboarding/StudentGuide';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import PeopleIcon from '@mui/icons-material/People';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
@@ -186,6 +187,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
         ['success', flash.success],
         ['info', flash.info],
     ].find(([, message]) => typeof message === 'string' && message.trim().length > 0);
+    const [guideOpen, setGuideOpen] = useState(false);
     const [profileMenuOpen, setProfileMenuOpen] = useState(false);
     const [mobileAccountOpen, setMobileAccountOpen] = useState(false);
     const [notificationOpen, setNotificationOpen] = useState(false);
@@ -846,21 +848,26 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                     <SettingsOutlinedIcon sx={{ fontSize: 18 }} className="text-gray-700 dark:text-gray-300" />
                     Pengaturan profil
                 </Link>
-                <a
-                    href={isUser ? '/docs/panduan_tokuup.pdf#page=28' : '/docs/panduan_tokuup.pdf#page=4'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus dark:text-gray-300 dark:hover:bg-gray-800"
-                    title={isUser ? 'Buka Buku Panduan Belajar Siswa (PDF)' : 'Buka Buku Panduan Sistem Admin (PDF)'}
-                >
-                    <MenuBookIcon sx={{ fontSize: 18 }} className="text-gray-700 dark:text-gray-300" />
-                    Buku Panduan PDF
-                </a>
+                {isAdmin && (
+                    <a
+                        href={route('admin.manual') + '#page=4'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus dark:text-gray-300 dark:hover:bg-gray-800"
+                        title="Buka buku panduan admin (PDF)"
+                    >
+                        <MenuBookIcon sx={{ fontSize: 18 }} className="text-gray-700 dark:text-gray-300" />
+                        Buku Panduan PDF
+                    </a>
+                )}
                 <button
                     type="button"
+                    aria-haspopup="dialog"
                     onClick={() => {
+                        document.querySelector(`[aria-controls="${id}"]`)?.focus();
                         handleNavigation();
-                        window.dispatchEvent(new CustomEvent('tokuup:restart-tour'));
+                        if (isUser) setGuideOpen(true);
+                        else window.dispatchEvent(new CustomEvent('tokuup:restart-tour'));
                     }}
                     className="flex w-full items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus dark:text-gray-300 dark:hover:bg-gray-800"
                 >
@@ -1243,7 +1250,8 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                 </div>
             )}
 
-            <GuidedTour role={isAdmin ? 'admin' : 'user'} userId={user?.id} />
+            {isAdmin && <AdminGuidedTour userId={user?.id} />}
+            {isUser && guideOpen && <StudentGuide onClose={() => setGuideOpen(false)} />}
 
             <ConfirmActionDialog
                 show={isLogoutDialogOpen}

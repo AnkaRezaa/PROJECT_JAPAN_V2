@@ -86,7 +86,7 @@ export default function BankSoalNavbar({ activeTab = 'grammar', stats = {}, acti
 
             <div className="flex shrink-0 items-center gap-2">
                 <a
-                    href={`/docs/panduan_tokuup.pdf#page=${panduan.page}`}
+                    href={`${route('admin.manual')}#page=${panduan.page}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-emerald-200/90 bg-emerald-50/70 px-3 py-2 text-xs font-bold text-emerald-800 shadow-xs transition hover:bg-emerald-100 hover:text-emerald-950 dark:border-emerald-800/80 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/50"

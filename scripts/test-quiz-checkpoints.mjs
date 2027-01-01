@@ -26,7 +26,6 @@ import Grammar from '@/Components/Features/GrammarQuiz/GrammarQuizRunner';
 import Mixed from '@/Pages/User/Kuis/KuisCampuranRunner';
 import '/resources/css/app.css';
 const scenario = new URLSearchParams(location.search).get('scenario') || 'dokkai';
-if (scenario === 'mixed' && innerWidth !== 360) localStorage.setItem('tokuup:tour:v2:user:4242:mixed_quiz', 'done');
 window.route = (name) => '/fixture/' + name;
 window.__quiz = { requests: [], mode: 'fail', closed: 0, writes: 0 };
 const originalSetItem = Storage.prototype.setItem;
@@ -80,7 +79,7 @@ function Fixture() {
         }} />;
 }
 await createInertiaApp({
-    page: { component:'Fixture', props:{auth:{user:{id:4242}},beta:{}}, url:location.pathname+location.search, version:'fixture' },
+    page: { component:'Fixture', props:{auth:{user:{id:4242,role:'user'}},beta:{}}, url:location.pathname+location.search, version:'fixture' },
     resolve: () => Fixture,
     setup: ({el,App,props}) => createRoot(el).render(<App {...props} />),
 });
@@ -329,14 +328,24 @@ try {
     if (!process.argv.includes('--mobile-only') && !process.argv.includes('--exit-only')) {
     for (const [width, height] of [[360,800], [390,844], [768,1024], [1366,768]]) {
         await open('mixed',{clear:true, mobile:width < 800, width, height});
-        if (width === 360) {
-            await waitFor('document.querySelector("[aria-labelledby=guided-tour-title]")');
-            await evaluate('document.querySelector("[aria-labelledby=guided-tour-title] [aria-hidden=true]").click()');
-            await waitFor('!document.querySelector("[aria-labelledby=guided-tour-title]")');
-        }
+        await delay(500);
+        assert.equal(await evaluate('document.querySelectorAll("[role=dialog]").length'), 0);
+        await clickSelector('button[aria-label="Panduan Interaktif"]');
+        await waitFor('document.querySelector("[data-student-guide] #guide-practice:not([hidden])")');
+        assert.equal(await evaluate('document.querySelectorAll("[data-student-guide] a").length'), 0);
+        await clickSelector('[aria-label="Cari topik panduan"]');
+        await send('Input.insertText', {text: 'nilai ujian'});
+        await clickSelector('button[aria-controls="guide-score"]');
+        await waitFor('document.querySelector("#guide-score:not([hidden])")');
+        await send('Input.dispatchKeyEvent', {type:'keyDown', key:'Escape', code:'Escape', windowsVirtualKeyCode:27});
+        await send('Input.dispatchKeyEvent', {type:'keyUp', key:'Escape', code:'Escape', windowsVirtualKeyCode:27});
+        await waitFor('!document.querySelector("[data-student-guide]")');
+        assert.equal(await evaluate('document.querySelectorAll("[role=dialog]").length'), 0);
+        assert.equal(await evaluate('window.__quiz.requests.length'), 0);
+        results.push('Guide opens on demand, searches and closes without exiting quiz at '+width+'px');
         await clickSelector('button[aria-label="Lapor"]');
         await delay(550);
-        assert.equal(await evaluate('document.querySelectorAll("[aria-labelledby=guided-tour-title]").length'), 0);
+        assert.equal(await evaluate('document.querySelectorAll("[data-student-guide]").length'), 0);
         await screenshot('report-open-'+width);
         await click('Kirim Laporan');
         assert.match(await evaluate('document.body.innerText'), /Pilih kendala/);

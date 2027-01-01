@@ -16,7 +16,7 @@ import SentenceBuilder from '@/Components/Features/Quiz/SentenceBuilder';
 import HighlightedLearningText from '@/Components/Features/Learning/HighlightedLearningText';
 import { UniversalFeedbackWidget } from '@/Components/Features/UniversalFeedback';
 import ConfirmActionDialog, { useConfirmAction } from '@/Components/UI/ConfirmActionDialog';
-import GuidedTour from '@/Components/Features/Onboarding/GuidedTour';
+import { GuideButton } from '@/Components/Features/Onboarding/StudentGuide';
 
 const PILLAR_CONFIG = {
     kosakata: {
@@ -188,6 +188,7 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
 
     useEffect(() => {
         const handleKeyDown = (event) => {
+            if (event.defaultPrevented || event.target.closest?.('[data-student-guide]')) return;
             if (event.key === 'Escape' && !resultData && !showResumeModal) {
                 event.preventDefault();
                 handleRequestExit();
@@ -405,6 +406,7 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
                             <span>{quiz?.is_weakspot ? '+20 XP' : '+30 XP'}</span>
                         </span>
                     </div>
+                    <GuideButton pageKey="mixed_quiz" />
                 </div>
 
                 {/* 10-Pip Segmented Glossy Duolingo Progress Bar */}
@@ -739,7 +741,6 @@ export default function KuisCampuranRunner({ quiz, submitUrl, restartUrl, backUr
                 </footer>
             )}
             <ConfirmActionDialog {...confirmState} onCancel={closeConfirm} />
-            <GuidedTour pageKey="mixed_quiz" />
         </div>
     );
 }

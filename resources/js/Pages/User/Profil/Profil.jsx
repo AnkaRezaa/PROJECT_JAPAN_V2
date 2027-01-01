@@ -23,7 +23,6 @@ import VpnKeyIcon from '@mui/icons-material/VpnKey';
 import VolumeOffIcon from '@mui/icons-material/VolumeOff';
 import VolumeUpIcon from '@mui/icons-material/VolumeUp';
 import TranslateIcon from '@mui/icons-material/Translate';
-import MenuBookIcon from '@mui/icons-material/MenuBook';
 import {
     areSoundEffectsEnabled,
     playSoundEffect,
@@ -183,7 +182,11 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
     const { user } = usePage().props.auth;
     const passwordLoginEnabled = deletionAuth.password_login_enabled !== false;
     const googleReauthenticated = Boolean(deletionAuth.google_reauthenticated);
-    const [activeTab, setActiveTab] = useState(() => deletionAuth.open_dialog ? 'settings' : (new URLSearchParams(window.location.search).get('tab') === 'accessKey' ? 'accessKey' : 'stats'));
+    const [activeTab, setActiveTab] = useState(() => {
+        if (deletionAuth.open_dialog) return 'settings';
+        const tab = new URLSearchParams(window.location.search).get('tab');
+        return ['accessKey', 'billing'].includes(tab) ? tab : 'stats';
+    });
     const [deleteConfirm, setDeleteConfirm] = useState(Boolean(deletionAuth.open_dialog));
     const [themeLabel, setThemeLabel] = useState(resolveThemeLabel);
     const [selectedFont, setSelectedFont] = useState(resolveFontPreset);
@@ -386,6 +389,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                     ].map((item) => (
                                         <button
                                             key={item.id}
+                                            data-tour={`profile-${item.id}`}
                                             onClick={() => setActiveTab(item.id)}
                                             className={`flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-sm font-extrabold transition-all active:translate-y-[1px] active:shadow-none
                                                 ${activeTab === item.id
@@ -398,19 +402,6 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
                                             {item.label}
                                         </button>
                                     ))}
-                                    <div className="my-1 border-t-2 border-gray-100 dark:border-gray-800" />
-                                    <a
-                                        href="/docs/panduan_tokuup.pdf#page=28"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="flex w-full items-center gap-3 rounded-2xl border-2 border-[#58CC02]/40 bg-green-50/75 px-4 py-3 text-sm font-black text-[#46A302] shadow-[0_3px_0_0_#d9f99d] transition hover:bg-green-100/70 active:translate-y-[1px] active:shadow-none dark:border-[#58CC02]/40 dark:bg-green-950/30 dark:text-[#7ce030] dark:shadow-[0_3px_0_0_rgba(88,204,2,0.18)]"
-                                        title="Buka Buku Panduan Belajar Siswa (PDF)"
-                                    >
-                                        <span className="text-[#58CC02] dark:text-[#7ce030]">
-                                            <MenuBookIcon sx={{ fontSize: 20 }} />
-                                        </span>
-                                        Buku Panduan Belajar
-                                    </a>
                                 </nav>
                             </div>
 

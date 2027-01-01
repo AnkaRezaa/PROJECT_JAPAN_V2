@@ -23,7 +23,7 @@ import MojiGoiQuizCard from '@/Components/Features/MojiGoi/MojiGoiQuizCard';
 import ContextualFeedbackPrompt from '@/Components/Features/Feedback/ContextualFeedbackPrompt';
 import { UniversalFeedbackWidget } from '@/Components/Features/UniversalFeedback';
 import ResumeQuizModal from '@/Components/Features/Quiz/ResumeQuizModal';
-import GuidedTour from '@/Components/Features/Onboarding/GuidedTour';
+import { GuideButton } from '@/Components/Features/Onboarding/StudentGuide';
 import useQuizCheckpoint from '@/Hooks/useQuizCheckpoint';
 import { pushAnalyticsEvent } from '@/lib/analytics';
 
@@ -1043,7 +1043,7 @@ export default function SesiMojiGoi({
         <div className="flex min-h-[100dvh] flex-col items-center bg-[#f7f9f8] px-4 pb-8 pt-4 font-sans dark:bg-gray-950">
             {!preview && <Head title={day?.day_number ? `${sessionTitle} — Hari ${day.day_number}` : sessionTitle} />}
             <QuizErrorMessage>{reviewError}</QuizErrorMessage>
-            <header className="mb-5 flex w-full max-w-4xl items-center gap-3" data-tour="quiz-header">
+            <header className="mb-5 flex w-full max-w-4xl items-center gap-1 sm:gap-3" data-tour="quiz-header">
                 <button
                     type="button"
                     onClick={confirmExit}
@@ -1082,6 +1082,7 @@ export default function SesiMojiGoi({
                 <span className="shrink-0 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-black text-gray-800 shadow-2xs dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
                     {headerRoundText}
                 </span>
+                {!preview && <GuideButton pageKey="quiz_runner" />}
                 <QuizSoundToggle enabled={soundEnabled} onToggle={() => setSoundEnabled((v) => !v)} />
             </header>
 
@@ -1234,7 +1235,6 @@ export default function SesiMojiGoi({
                 onRestart={handleRestartFromScratch}
             />
             <ConfirmActionDialog {...confirmState} onCancel={closeConfirm} />
-            {!preview && <GuidedTour pageKey="quiz_runner" />}
         </div>
     );
 }

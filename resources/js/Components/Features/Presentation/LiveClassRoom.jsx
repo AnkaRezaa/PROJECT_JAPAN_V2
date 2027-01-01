@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@inertiajs/react';
+import { GuideButton } from '@/Components/Features/Onboarding/StudentGuide';
 import { Dialog, DialogPanel, DialogTitle, Transition, TransitionChild } from '@headlessui/react';
 import axios from 'axios';
 import { ConnectionState, DisconnectReason, LogLevel, Room, RoomEvent, setLogLevel, Track, VideoQuality } from 'livekit-client';
@@ -1789,6 +1790,7 @@ export default function LiveClassRoom({
         <main className="flex h-dvh min-h-0 flex-col overflow-hidden bg-[#070b14] text-white">
             <header className="relative z-30 flex h-12 shrink-0 items-center gap-2 border-b border-white/10 bg-[#0b111d] px-2.5 sm:h-14 sm:gap-3 sm:px-4">
                 <div className="min-w-0 flex-1"><p className="truncate text-xs font-black sm:text-sm">{resolvedDeck.title}</p><p className="hidden truncate text-[11px] font-bold text-gray-500 sm:block">{resolvedDeck.module?.title || 'Ruang kelas'}</p></div>
+                {role === 'student' && <GuideButton pageKey="live_room" />}
                 <span className="hidden items-center gap-2 text-[11px] font-bold text-gray-400 md:inline-flex">
                     <span className={`h-2 w-2 rounded-full ${connection === 'connected' ? 'bg-emerald-400' : connection === 'slow' ? 'bg-amber-400' : 'animate-pulse bg-blue-400'}`} />
                     {connectionLabels[connection]}

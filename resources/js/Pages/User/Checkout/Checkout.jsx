@@ -19,7 +19,7 @@ import EWalletView from '@/Components/Features/Checkout/EWalletView';
 import ConvenienceStoreView from '@/Components/Features/Checkout/ConvenienceStoreView';
 import PayLaterView from '@/Components/Features/Checkout/PayLaterView';
 import PaymentCountdownTimer from '@/Components/Features/Checkout/PaymentCountdownTimer';
-import GuidedTour from '@/Components/Features/Onboarding/GuidedTour';
+import { GuideButton } from '@/Components/Features/Onboarding/StudentGuide';
 
 
 const statusPresentation = {
@@ -299,6 +299,7 @@ export default function Checkout({ transaction, midtrans }) {
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 sm:text-xs">
               <VerifiedUserIcon sx={{ fontSize: 16 }} className="text-slate-600" />
               <span>Pembayaran Aman Midtrans Core API</span>
+              <GuideButton pageKey="checkout" />
             </div>
           </header>
 
@@ -441,6 +442,7 @@ export default function Checkout({ transaction, midtrans }) {
                   <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 sm:mt-6 sm:pt-4">
                     <button
                       type="button"
+                      data-tour="checkout-status"
                       onClick={() => syncStatus()}
                       disabled={isSyncing || isCanceling}
                       className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 sm:h-11 sm:text-sm"
@@ -615,7 +617,6 @@ export default function Checkout({ transaction, midtrans }) {
         {...confirmState}
         onCancel={closeConfirm}
       />
-      <GuidedTour pageKey="checkout" />
     </>
   );
 }

@@ -340,7 +340,7 @@ export default function ManajemenKelas({ programs = {}, tracks = [], levels = []
 
                             <div className="flex flex-wrap items-center gap-2">
                                 <a
-                                    href="/docs/panduan_tokuup.pdf#page=16"
+                                    href={route('admin.manual') + '#page=16'}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white px-4 text-sm font-bold text-gray-700 shadow-xs transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"

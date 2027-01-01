@@ -4,9 +4,9 @@ import path from 'path';
 
 const CHROME_PATH = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const PORT = 9228;
-const HTML_FILE = path.resolve('public/docs/panduan_template.html');
-const PDF_OUTPUT = path.resolve('public/docs/panduan_tokuup.pdf');
-const SCREENSHOT_DIR = path.resolve('public/docs/screenshots');
+const HTML_FILE = path.resolve('resources/admin-manual/panduan_template.html');
+const PDF_OUTPUT = path.resolve('resources/admin-manual/panduan_tokuup.pdf');
+const SCREENSHOT_DIR = path.resolve('resources/admin-manual/screenshots');
 
 function getBase64Image(filename) {
     const fullPath = path.join(SCREENSHOT_DIR, filename);
