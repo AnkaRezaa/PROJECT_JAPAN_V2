@@ -57,7 +57,9 @@ export default function SidebarLink({
                 ? `flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-transform duration-150 group-hover:scale-105 ${isExpanded ? 'mr-3' : ''} ${userIconTile}`
                 : `flex shrink-0 items-center justify-center transition-transform duration-200 group-hover:scale-105 ${isExpanded ? 'mr-3' : ''}`
             }>
-                {icon}
+                {typeof icon === 'string' ? (
+                    <img src={icon} alt="" width={32} height={32} className="h-8 w-8 object-contain dark:p-0.5" />
+                ) : icon}
             </span>
 
             {isExpanded && (

@@ -172,6 +172,8 @@ const resolveSidebarExpanded = () => {
     return window.localStorage.getItem('toku-up:sidebar-expanded') !== 'false';
 };
 
+const sidebarImages = import.meta.glob('../../Images/sidebar/*.webp', { eager: true, import: 'default', query: '?url' });
+
 export default function AuthenticatedLayout({ children, feedbackInline = false }) {
     const page = usePage();
     const { user } = page.props.auth;
@@ -464,7 +466,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
         {
             href: '/user/dashboard',
             activePaths: ['/user/dashboard'],
-            icon: <DashboardIcon sx={{ fontSize: 20 }} />,
+            icon: sidebarImages['../../Images/sidebar/beranda.webp'] || <DashboardIcon sx={{ fontSize: 20 }} />,
             iconTileClassName: 'bg-[#58CC02]/15 text-[#46A302] dark:bg-[#58CC02]/20 dark:text-[#7ce030]',
             label: 'Beranda',
         },
@@ -472,21 +474,21 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
         {
             href: '/user/kelas',
             activePaths: ['/user/kelas', '/user/modul', '/user/quizzes', '/user/flashcards', '/user/grammar-quizzes', '/user/dokkai'],
-            icon: <SchoolIcon sx={{ fontSize: 20 }} />,
+            icon: sidebarImages['../../Images/sidebar/kelas-saya.webp'] || <SchoolIcon sx={{ fontSize: 20 }} />,
             iconTileClassName: 'bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-300',
             label: 'Kelas Saya',
         },
         {
             href: '/user/live-classes',
             activePaths: ['/user/live-classes'],
-            icon: <VideoCameraFrontIcon sx={{ fontSize: 20 }} />,
+            icon: sidebarImages['../../Images/sidebar/kelas-live.webp'] || <VideoCameraFrontIcon sx={{ fontSize: 20 }} />,
             iconTileClassName: 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300',
             label: 'Kelas Live',
         },
         {
             href: '/katalog',
             activePaths: ['/katalog', '/pricing'],
-            icon: <ExploreIcon sx={{ fontSize: 20 }} />,
+            icon: sidebarImages['../../Images/sidebar/katalog.webp'] || <ExploreIcon sx={{ fontSize: 20 }} />,
             iconTileClassName: 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300',
             label: 'Katalog Program',
             className: 'border-amber-200 bg-amber-50/75 text-amber-800 shadow-[0_3px_0_0_#fde68a] hover:border-amber-300 hover:bg-amber-100/80 hover:text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200 dark:shadow-[0_3px_0_0_rgba(180,83,9,0.25)] dark:hover:bg-amber-900/40',
@@ -494,7 +496,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
         {
             href: '/user/exams',
             activePaths: ['/user/exams'],
-            icon: <FactCheckOutlinedIcon sx={{ fontSize: 20 }} />,
+            icon: sidebarImages['../../Images/sidebar/ujian.webp'] || <FactCheckOutlinedIcon sx={{ fontSize: 20 }} />,
             iconTileClassName: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300',
             label: 'Ujian',
             target: '_blank',
@@ -502,7 +504,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
         {
             href: '/user/review',
             activePaths: ['/user/review'],
-            icon: <ReplayIcon sx={{ fontSize: 20 }} />,
+            icon: sidebarImages['../../Images/sidebar/review.webp'] || <ReplayIcon sx={{ fontSize: 20 }} />,
             iconTileClassName: 'bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-300',
             label: 'Review',
         },
@@ -510,14 +512,14 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
         {
             href: '/user/progress',
             activePaths: ['/user/progress'],
-            icon: <MonitorHeartIcon sx={{ fontSize: 20 }} />,
+            icon: sidebarImages['../../Images/sidebar/progres.webp'] || <MonitorHeartIcon sx={{ fontSize: 20 }} />,
             iconTileClassName: 'bg-teal-100 text-teal-600 dark:bg-teal-950/60 dark:text-teal-300',
             label: 'Progres',
         },
         {
             href: '/user/leaderboard',
             activePaths: ['/user/leaderboard'],
-            icon: <EmojiEventsIcon sx={{ fontSize: 20 }} />,
+            icon: sidebarImages['../../Images/sidebar/peringkat.webp'] || <EmojiEventsIcon sx={{ fontSize: 20 }} />,
             iconTileClassName: 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300',
             label: 'Peringkat',
         },
@@ -1027,7 +1029,9 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                                 isExpanded={navigationExpanded}
                                 variant={isUser ? 'user' : 'default'}
                                 activeTone={isUser ? 'learning' : 'brand'}
-                                iconTileClassName={isUser ? item.iconTileClassName : undefined}
+                                iconTileClassName={isUser && typeof item.icon === 'string'
+                                    ? 'bg-transparent dark:bg-[#fff3da]'
+                                    : isUser ? item.iconTileClassName : undefined}
                                 className={isUser && !isActiveItem(item) ? (item.className || '') : ''}
                                 badge={item.badge}
                                 onNavigate={handleNavigation}
