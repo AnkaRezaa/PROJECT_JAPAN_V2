@@ -122,9 +122,7 @@ class AdminKuisController extends Controller
         $module = $quiz->module()->first(['id', 'program_pembelajaran_id']);
         $dayId = $quiz->module_day_id;
 
-        DB::transaction(function () use ($quiz) {
-            $quiz->delete();
-        });
+        $quiz->deleteIfUnused();
 
         return $module
             ? redirect()->route('admin.modules.index', [

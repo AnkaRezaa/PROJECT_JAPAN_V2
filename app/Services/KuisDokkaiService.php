@@ -37,6 +37,7 @@ class KuisDokkaiService
             return [
                 'quiz' => [
                     'id' => $quiz->id,
+                    ...($isAdmin && ! $user ? ['attempt_count' => $quiz->attempts_count ?? $quiz->attempts()->count()] : []),
                     'title' => 'Wacana Dokkai',
                     'sub_title' => null,
                     'theme_category' => 'Dokkai',
@@ -115,6 +116,7 @@ class KuisDokkaiService
         return [
             'quiz' => [
                 'id' => $quiz->id,
+                ...($isAdmin && ! $user ? ['attempt_count' => $quiz->attempts_count ?? $quiz->attempts()->count()] : []),
                 'title' => $passage->title,
                 'sub_title' => $passage->sub_title,
                 'theme_category' => $passage->theme_category,

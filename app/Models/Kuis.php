@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class Kuis extends Model
 {
@@ -34,6 +36,20 @@ class Kuis extends Model
         'shuffle_options' => 'boolean',
         'max_attempts' => 'integer',
     ];
+
+    public function deleteIfUnused(): void
+    {
+        DB::transaction(function () {
+            $quiz = self::lockForUpdate()->findOrFail($this->id);
+            if ($quiz->attempts()->exists()) {
+                throw ValidationException::withMessages([
+                    'quiz' => 'Kuis memiliki riwayat pengerjaan siswa. Gunakan status draf untuk menyembunyikannya.',
+                ]);
+            }
+
+            $quiz->delete();
+        });
+    }
 
     public function isGrammar(): bool
     {

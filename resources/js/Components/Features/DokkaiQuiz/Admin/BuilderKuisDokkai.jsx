@@ -215,6 +215,7 @@ function normalizeDraft(item, day, defaultLevel = 'N3') {
         status,
         time_limit,
         passing_score,
+        attempt_count: quiz.attempt_count ?? item.attempt_count ?? 0,
         passage: normalizedPassage,
         paragraphs,
         vocabularies,
@@ -824,6 +825,16 @@ export default function BuilderKuisDokkai({ open, module, day, onClose }) {
     };
 
     const handleDelete = () => {
+        if (draft.attempt_count > 0) {
+            openConfirm({
+                variant: 'warning',
+                title: 'Riwayat siswa dilindungi',
+                message: 'Ada ' + draft.attempt_count + ' pengerjaan siswa. ' + (draft.status === 'published' ? 'Ubah status ke draf untuk menyembunyikan wacana.' : 'Wacana sudah disembunyikan sebagai draf.'),
+                confirmLabel: 'Mengerti',
+                onConfirm: closeConfirm,
+            });
+            return;
+        }
         if (!draft.quiz?.id && !draft.id) return;
         const quizId = draft.quiz?.id || draft.id;
 

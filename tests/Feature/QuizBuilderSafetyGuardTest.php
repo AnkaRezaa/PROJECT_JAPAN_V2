@@ -246,3 +246,26 @@ it('prevents hard-deleting dokkai questions that already have attempt answers', 
     expect(DokkaiQuestion::where('id', $dokkaiQ1->id)->exists())->toBeTrue();
     expect(DokkaiAttemptAnswer::where('dokkai_question_id', $dokkaiQ1->id)->exists())->toBeTrue();
 });
+
+it('protects the whole quiz once a student has attempted it', function (string $type, string $route) {
+    $admin = Pengguna::factory()->create([
+        'role' => 'admin', 'admin_scope' => Pengguna::ADMIN_SCOPE_GLOBAL, 'status' => 'active',
+    ]);
+    $this->quiz->update(['type' => $type]);
+    $attempt = $this->quiz->attempts()->create([
+        'user_id' => $this->user->id, 'score' => 100, 'status' => 'completed', 'completed_at' => now(),
+    ]);
+    $this->actingAs($admin)->deleteJson(route($route, $this->quiz))
+        ->assertUnprocessable()->assertJsonValidationErrors('quiz');
+    $this->assertModelExists($this->quiz);
+    $this->assertModelExists($attempt);
+
+    $empty = $this->quiz->replicate();
+    $empty->status = 'draft';
+    $empty->save();
+    $this->deleteJson(route($route, $empty))->assertStatus($type === 'dokkai' ? 200 : 302);
+    $this->assertModelMissing($empty);
+})->with([
+    ['multiple_choice', 'admin.quizzes.destroy'],
+    ['dokkai', 'admin.dokkai-quizzes.destroy'],
+]);

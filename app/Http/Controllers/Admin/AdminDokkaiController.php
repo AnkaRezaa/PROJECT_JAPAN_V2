@@ -28,6 +28,7 @@ class AdminDokkaiController extends Controller
     {
         $query = Kuis::query()
             ->where('type', 'dokkai')
+            ->withCount('attempts')
             ->whereHas('dokkaiPassage')
             ->with([
                 'dokkaiPassage.paragraphs',
@@ -77,6 +78,7 @@ class AdminDokkaiController extends Controller
 
         $quizzes = $moduleDay->quizzes()
             ->where('type', 'dokkai')
+            ->withCount('attempts')
             ->with(['dokkaiPassage.paragraphs', 'dokkaiPassage.vocabularies', 'dokkaiPassage.questions'])
             ->get()
             ->map(fn (Kuis $quiz) => $this->dokkaiService->payload($quiz, true));
@@ -130,7 +132,7 @@ class AdminDokkaiController extends Controller
     public function destroy(Request $request, Kuis $quiz): JsonResponse
     {
         $this->authorizeQuiz($request, $quiz);
-        $quiz->delete();
+        $quiz->deleteIfUnused();
 
         return response()->json(['message' => 'Wacana Dokkai berhasil dihapus.']);
     }

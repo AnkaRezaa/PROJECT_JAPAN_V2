@@ -385,6 +385,17 @@ export default function QuizBuilder({
     };
 
     const deleteQuiz = () => {
+        if (quiz.attempt_count > 0) {
+            openConfirm({
+                variant: 'warning',
+                title: 'Riwayat siswa dilindungi',
+                message: quiz.status === 'published' ? 'Gunakan Ubah ke Draft untuk menyembunyikan kuis.' : 'Kuis sudah disembunyikan sebagai draf.',
+                details: [{ label: 'Jumlah pengerjaan', value: String(quiz.attempt_count) }],
+                confirmLabel: 'Mengerti',
+                onConfirm: closeConfirm,
+            });
+            return;
+        }
         requestUnsavedAction(() => openConfirm({
             variant: 'danger',
             title: 'Hapus Kuis Day?',
@@ -395,6 +406,7 @@ export default function QuizBuilder({
                 { label: 'Soal', value: `${data.questions.length} soal` },
             ],
             onConfirm: () => router.delete(route('admin.quizzes.destroy', quiz.id), {
+                onError: (errors) => setStatusError(errors.quiz || 'Kuis gagal dihapus.'),
                 onFinish: closeConfirm,
             }),
         }), {
