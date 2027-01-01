@@ -494,7 +494,20 @@ export default function ModulesIndex({ modules, levels = [], programs = [], filt
         moduleForm.post(route('admin.modules.store'), options);
     };
 
+    const warnAboutProgress = (label) => openConfirm({
+        variant: 'warning',
+        title: `${label} tidak dapat dihapus`,
+        message: 'Sudah ada progres siswa. Untuk menyembunyikan materi tanpa menghapus progres, ubah statusnya menjadi Draf.',
+        confirmLabel: 'Mengerti',
+        cancelLabel: 'Tutup',
+        onConfirm: closeConfirm,
+    });
+
     const deleteModule = (module) => {
+        if (module.has_progress) {
+            return warnAboutProgress(`Minggu ${module.week_number}`);
+        }
+
         const contentCount = Number(module.flashcard_count || 0)
             + Number(module.quiz_count || 0)
             + Number(module.presentation_count || 0);
@@ -524,6 +537,10 @@ export default function ModulesIndex({ modules, levels = [], programs = [], filt
     };
 
     const deleteDay = (module, day) => {
+        if (day.has_progress) {
+            return warnAboutProgress(`Hari ${day.day_number}`);
+        }
+
         const realCards = (day.flashcard_sets || []).reduce((sum, s) => sum + Number(s.item_count || 0), 0);
         const realQuestions = (day.quizzes || []).reduce((sum, q) => sum + Number(q.item_count || 0), 0);
         const contentCount = Number(day.vocabulary_count || 0)

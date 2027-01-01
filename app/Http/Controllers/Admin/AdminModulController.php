@@ -356,6 +356,7 @@ class AdminModulController extends Controller
                     'handwriting_enabled',
                     'handwriting_mode',
                 ])
+                ->withExists('progress')
                 ->withCount('vocabulary')
                 ->with([
                     'exam' => fn ($query) => $query
@@ -386,6 +387,7 @@ class AdminModulController extends Controller
                 ])
                 ->orderBy('day_number'),
         ])
+            ->withExists('progress')
             ->withCount([
                 'days',
                 'flashcardSets',
@@ -415,6 +417,7 @@ class AdminModulController extends Controller
             'level' => $module->level,
             'program' => $module->programPembelajaran,
             'lesson_count' => 0,
+            'has_progress' => $module->progress_exists || $module->days->contains('progress_exists', true),
             'day_count' => $module->days_count,
             'days_count' => $module->days_count,
             'flashcard_count' => $module->flashcard_sets_count,
@@ -439,6 +442,7 @@ class AdminModulController extends Controller
                 return [
                     'id' => $day->id,
                     'day_number' => $day->day_number,
+                    'has_progress' => $day->progress_exists,
                     'title' => $day->title,
                     'description' => $day->description,
                     'status' => $day->status,
@@ -576,19 +580,27 @@ class AdminModulController extends Controller
     {
         $this->kloterService->abortJikaModulDiLuarCakupan($request->user(), (int) $module->id);
 
-        $flashcardCount = $module->flashcardSets()->count();
-        $quizCount = $module->quizzes()->count();
-
-        if ($flashcardCount > 0 || $quizCount > 0) {
-            return redirect()->back()->with('error', 'Modul tidak dapat dihapus karena masih memiliki konten terkait.');
-        }
-
         try {
-            $module->delete();
+            return DB::transaction(function () use ($module) {
+                $week = Modul::query()->lockForUpdate()->findOrFail($module->id);
 
-            return redirect()->back()->with('success', 'Modul berhasil dihapus');
+                if ($week->progress()->exists() || $week->days()->whereHas('progress')->exists()) {
+                    return back()->with('error', 'Minggu ini tidak dapat dihapus karena sudah ada progres siswa. Ubah status ke Draf untuk menyembunyikannya.');
+                }
+
+                if ($week->days()->exists() || $week->flashcardSets()->exists()
+                    || $week->quizzes()->exists() || $week->presentationDecks()->exists()) {
+                    return back()->with('error', 'Minggu ini tidak dapat dihapus karena masih memiliki Hari atau materi terkait.');
+                }
+
+                $week->delete();
+
+                return back()->with('success', 'Modul berhasil dihapus');
+            });
         } catch (\Throwable $e) {
-            return redirect()->back()->with('error', 'Gagal menghapus modul: data masih berelasi dengan aktivitas atau bank konten.');
+            report($e);
+
+            return back()->with('error', 'Gagal menghapus modul: data masih berelasi dengan aktivitas atau bank konten.');
         }
     }
 

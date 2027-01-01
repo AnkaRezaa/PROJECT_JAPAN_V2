@@ -653,6 +653,90 @@ it('locks a later Day until the previous Day is complete', function () {
         ->and($user->dayProgress()->whereNotNull('completed_at')->count())->toBe(2);
 });
 
+it('protects daily and weekly progress after the flashcard sets are removed', function (int $completedDays) {
+    ['module' => $module, 'dayOne' => $day, 'dayTwo' => $nextDay] = createDayRoadmapFixture();
+    $admin = Pengguna::factory()->create(['role' => 'admin', 'admin_scope' => 'global']);
+    $student = Pengguna::factory()->create(['role' => 'user']);
+    $sets = $module->flashcardSets()->get();
+
+    foreach ($sets->take($completedDays) as $set) {
+        ReviewFlashcard::create([
+            'user_id' => $student->id,
+            'flashcard_id' => $set->flashcards()->firstOrFail()->id,
+            'status' => 'learning',
+            'last_result' => 'correct',
+        ]);
+        $result = app(ProgresRoadmapService::class)->selesaikanDariFlashcard($student, $set);
+        expect($result['day_completed'])->toBeTrue();
+    }
+
+    $this->actingAs($admin);
+    foreach ($sets as $set) {
+        $this->delete(route('admin.flashcards.destroy', $set))->assertRedirect()->assertSessionHas('success');
+    }
+    expect($module->flashcardSets()->exists())->toBeFalse()
+        ->and($module->progress()->exists())->toBe($completedDays === 2);
+
+    $this->delete(route('admin.module-days.destroy', $day))->assertRedirect()
+        ->assertSessionHas('error', fn ($message) => str_contains($message, 'Hari ini tidak dapat dihapus karena sudah ada progres siswa'));
+    $this->delete(route('admin.modules.destroy', $module))->assertRedirect()
+        ->assertSessionHas('error', fn ($message) => str_contains($message, 'Minggu ini tidak dapat dihapus karena sudah ada progres siswa'));
+
+    expect($student->dayProgress()->whereNotNull('completed_at')->count())->toBe($completedDays)
+        ->and($module->progress()->where('user_id', $student->id)->exists())->toBe($completedDays === 2);
+    $this->assertModelExists($day);
+    $this->assertModelExists($nextDay);
+    $this->assertModelExists($module);
+    $this->get(route('admin.modules.index', ['program_id' => $module->program_pembelajaran_id]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('modules.data.0.has_progress', true)
+            ->where('modules.data.0.days.0.has_progress', true)
+            ->where('modules.data.0.days.1.has_progress', $completedDays === 2));
+})->with([1, 2]);
+
+it('protects a week with student progress even when it has no days', function () {
+    $module = createDayRoadmapFixture()['module']->replicate();
+    $module->week_number = 2;
+    $module->save();
+    $admin = Pengguna::factory()->create(['role' => 'admin', 'admin_scope' => 'global']);
+    $progress = $module->progress()->create([
+        'user_id' => Pengguna::factory()->create()->id,
+        'score' => 85,
+        'completed_at' => now(),
+    ]);
+
+    $this->actingAs($admin)->delete(route('admin.modules.destroy', $module))
+        ->assertRedirect()->assertSessionHas('error', fn ($message) => str_contains($message, 'progres siswa'));
+    $this->assertModelExists($module);
+    $this->assertModelExists($progress);
+});
+
+it('requires removing empty days before deleting a week even without progress', function () {
+    $module = createDayRoadmapFixture()['module'];
+    $module->flashcardSets()->delete();
+    $admin = Pengguna::factory()->create(['role' => 'admin', 'admin_scope' => 'global']);
+
+    $this->actingAs($admin)->delete(route('admin.modules.destroy', $module))
+        ->assertRedirect()->assertSessionHas('error', fn ($message) => str_contains($message, 'masih memiliki Hari'));
+    expect($module->days()->count())->toBe(2);
+});
+
+it('allows deleting an unused day with empty placeholders and then its empty week', function () {
+    $module = createDayRoadmapFixture()['module']->replicate();
+    $module->week_number = 2;
+    $module->save();
+    $admin = Pengguna::factory()->create(['role' => 'admin', 'admin_scope' => 'global']);
+    $this->actingAs($admin)->post(route('admin.module-days.store', $module), [
+        'day_number' => 1, 'title' => 'Unused day', 'status' => 'draft',
+    ])->assertRedirect()->assertSessionHasNoErrors();
+    $day = $module->days()->firstOrFail();
+
+    $this->delete(route('admin.module-days.destroy', $day))->assertRedirect()->assertSessionHas('success');
+    $this->assertModelMissing($day);
+    $this->delete(route('admin.modules.destroy', $module))->assertRedirect()->assertSessionHas('success');
+    $this->assertModelMissing($module);
+});
+
 it('only completes a Day from its checkpoint quiz', function () {
     $fixture = createDayRoadmapFixture();
     $user = Pengguna::factory()->create(['role' => 'user']);

@@ -74,26 +74,32 @@ class AdminHariModulController extends Controller
     {
         $this->kloterService->abortJikaModulDiLuarCakupan($request->user(), (int) $moduleDay->module_id);
 
-        $hasRealFlashcards = $moduleDay->flashcardSets()->whereHas('flashcards')->exists();
-        $hasRealQuizzes = $moduleDay->quizzes()->where(fn ($q) => $q->whereHas('questions')->orWhereHas('attempts'))->exists();
-        $hasPresentations = $moduleDay->presentationDecks()->exists();
-        $hasVocabulary = $moduleDay->vocabulary()->exists();
-
-        if ($hasRealFlashcards || $hasRealQuizzes || $hasPresentations || $hasVocabulary) {
-            return redirect()->back()->with('error', 'Day tidak dapat dihapus karena masih mempunyai materi (kartu, soal kuis, atau presentasi).');
-        }
-
         try {
-            DB::transaction(function () use ($moduleDay) {
-                $moduleDay->update(['checkpoint_quiz_id' => null]);
-                $moduleDay->flashcardSets()->delete();
-                $moduleDay->quizzes()->delete();
-                $moduleDay->delete();
-            });
+            return DB::transaction(function () use ($moduleDay) {
+                $day = HariModul::query()->lockForUpdate()->findOrFail($moduleDay->id);
 
-            return redirect()->back()->with('success', 'Day berhasil dihapus.');
+                if ($day->progress()->exists()) {
+                    return back()->with('error', 'Hari ini tidak dapat dihapus karena sudah ada progres siswa. Ubah status ke Draf untuk menyembunyikannya.');
+                }
+
+                if ($day->flashcardSets()->whereHas('flashcards')->exists()
+                    || $day->quizzes()->where(fn ($q) => $q->whereHas('questions')->orWhereHas('attempts'))->exists()
+                    || $day->presentationDecks()->exists()
+                    || $day->vocabulary()->exists()) {
+                    return back()->with('error', 'Hari ini tidak dapat dihapus karena masih memiliki materi atau riwayat kuis.');
+                }
+
+                $day->update(['checkpoint_quiz_id' => null]);
+                $day->flashcardSets()->delete();
+                $day->quizzes()->delete();
+                $day->delete();
+
+                return back()->with('success', 'Day berhasil dihapus.');
+            });
         } catch (\Throwable $e) {
-            return redirect()->back()->with('error', 'Gagal menghapus Day: ' . $e->getMessage());
+            report($e);
+
+            return back()->with('error', 'Gagal menghapus Hari. Muat ulang halaman dan coba lagi.');
         }
     }
 
