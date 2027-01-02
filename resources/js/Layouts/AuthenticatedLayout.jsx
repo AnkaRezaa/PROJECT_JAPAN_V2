@@ -1239,13 +1239,20 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                 </main>
                 {feedbackInline && <div className="flex justify-end px-4 pb-6 sm:px-6 lg:px-8"><ProductFeedbackButton floating={false} /></div>}
                 {isUser && (
-                    <footer className="border-t-2 border-gray-200 bg-white px-4 py-2 text-xs font-semibold text-gray-600 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300">
-                        <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-1 text-center sm:flex-row sm:justify-between sm:gap-4 sm:text-left">
-                            <span>© {new Date().getFullYear()} TOKU-UP</span>
-                            <Link href={route('about')} className="inline-flex min-h-11 items-center px-2 font-semibold text-gray-600 transition-colors hover:text-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 dark:text-gray-300 dark:hover:text-brand-400 dark:focus-visible:ring-offset-gray-950">
-                                Tentang TOKU-UP
-                            </Link>
-                        </div>
+                    <footer className="bg-[#f7f9f8] px-4 pb-8 pt-3 text-center dark:bg-gray-950">
+                        <nav aria-label="Informasi TokuUp" className="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-6">
+                            {[
+                                ['about', 'Tentang'],
+                                ['terms', 'Ketentuan'],
+                                ['privacy-policy', 'Privasi'],
+                            ].map(([name, label]) => (
+                                <Link key={name} href={route(name)}
+                                    className="inline-flex min-h-11 items-center rounded-lg px-1 text-xs font-extrabold uppercase tracking-wide text-slate-600 transition-colors hover:text-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600 dark:text-slate-400 dark:hover:text-green-300">
+                                    {label}
+                                </Link>
+                            ))}
+                        </nav>
+                        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">&copy; {new Date().getFullYear()} TOKU-UP</p>
                     </footer>
                 )}
             </div>
