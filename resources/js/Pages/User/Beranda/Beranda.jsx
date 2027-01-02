@@ -138,22 +138,14 @@ function DailyGoalCard({ goal = {} }) {
 
     return (
         <aside className="min-w-0 rounded-3xl border-2 border-amber-200 bg-white p-4 shadow-[0_6px_0_0_#fde68a] dark:border-amber-800/60 dark:bg-gray-900 dark:shadow-[0_6px_0_0_rgba(180,83,9,0.28)] lg:p-6">
-            <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-amber-200 bg-amber-100 text-amber-600 dark:border-amber-700/60 dark:bg-amber-950/60 dark:text-amber-300">
-                        <HitodamaIcon className="h-5 w-5" />
-                    </span>
-                    <div>
-                        <p className="text-[11px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-300">Target Hari Ini</p>
-                        <h3 className="text-base font-black tracking-tight text-gray-900 dark:text-white lg:text-lg">Capai {xpTarget} XP</h3>
-                    </div>
-                </div>
-                <CheckCircleIcon className={goal.completed ? 'text-[#58CC02]' : 'text-amber-400/80'} />
+            <div className="flex items-center justify-between gap-3">
+                <h2 className="font-sans text-lg font-extrabold leading-snug text-gray-900 dark:text-white lg:text-xl">Target hari ini</h2>
+                {goal.completed && <CheckCircleIcon className="text-green-600 dark:text-green-400" />}
             </div>
             <div className="mt-4 space-y-3">
                 <div>
                     <div className="mb-2 flex items-center justify-between text-xs font-extrabold text-gray-600 dark:text-gray-300">
-                        <span>XP Terkumpul</span>
+                        <span>XP terkumpul</span>
                         <span className="font-black text-gray-900 dark:text-white">{xpEarned} <span className="font-bold text-gray-400">/ {xpTarget} XP</span></span>
                     </div>
                     <div role="progressbar" aria-label="Target XP" aria-valuenow={xpProgress} className="h-4 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
@@ -168,10 +160,10 @@ function DailyGoalCard({ goal = {} }) {
                 <div className="flex items-center justify-between gap-2 rounded-2xl border-2 border-gray-200 bg-gray-50 px-3.5 py-2.5 text-xs font-extrabold text-gray-700 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-200">
                     <span className="flex items-center gap-2">
                         <QuizIcon sx={{ fontSize: 17 }} className="text-amber-500" />
-                        Sesi Latihan
+                        Sesi latihan
                     </span>
-                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wide ${goal.sessions_done ? 'bg-[#58CC02]/15 text-[#46A302] dark:bg-[#58CC02]/20 dark:text-[#7ce030]' : 'bg-gray-200 text-gray-600 dark:bg-gray-800 dark:text-gray-300'}`}>
-                        {sessionsCompleted >= 1 ? 'Selesai' : '0/1 Sesi'}
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${goal.sessions_done ? 'bg-[#58CC02]/15 text-[#46A302] dark:bg-[#58CC02]/20 dark:text-[#7ce030]' : 'bg-gray-200 text-gray-600 dark:bg-gray-800 dark:text-gray-300'}`}>
+                        {sessionsCompleted >= 1 ? 'Selesai' : '0/1 sesi'}
                     </span>
                 </div>
             </div>
@@ -436,19 +428,10 @@ export default function BerandaUser({
                             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                 <section data-tour="beranda-mixed-quiz" className="relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border-2 border-[#58CC02]/45 bg-white p-4 shadow-[0_6px_0_0_#d9f99d] dark:border-[#58CC02]/40 dark:bg-gray-900 dark:shadow-[0_6px_0_0_rgba(88,204,2,0.18)] lg:p-6">
                                     <div className="relative z-10">
-                                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-100 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-                                                混合 Campuran
-                                            </span>
-                                            <span className="rounded-full bg-[#58CC02]/15 px-2.5 py-0.5 text-xs font-black text-[#46A302] dark:bg-[#58CC02]/20 dark:text-[#7ce030]">
-                                                Hingga {dashboardMixedQuiz?.xp_reward || 30} XP
-                                            </span>
-                                        </div>
-                                        <h2 className="text-lg font-black tracking-tight text-gray-900 dark:text-white lg:text-xl">
-                                            Kuis Campuran Harian
-                                        </h2>
+                                        <h2 className="font-sans text-lg font-extrabold leading-snug text-gray-900 dark:text-white lg:text-xl">Kuis campuran harian</h2>
                                         <p className="mt-2 text-sm font-medium leading-relaxed text-gray-600 dark:text-gray-300">
                                             Maksimal {dashboardMixedQuiz?.target_count || 10} soal dari materi yang sudah terbuka.
+                                            {canQuiz && <> Raih hingga <strong className="text-green-700 dark:text-green-300">{dashboardMixedQuiz?.xp_reward || 30} XP</strong>.</>}
                                         </p>
                                         <div className="mb-5 mt-3.5 flex flex-wrap items-center gap-1.5 text-xs font-black">
                                             <span className="rounded-xl border border-pink-200 bg-pink-50 px-2.5 py-1 text-pink-700 dark:border-pink-800/60 dark:bg-pink-950/50 dark:text-pink-300">
@@ -475,7 +458,7 @@ export default function BerandaUser({
                                                     {quizPrograms.map(program => <option key={program.id} value={program.id}>{program.title}</option>)}
                                                 </select>
                                             )}
-                                            <button type="button" onClick={handleStartMixedQuiz} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#58CC02] px-5 py-3 text-sm font-black uppercase tracking-wide text-white shadow-[0_5px_0_0_#46A302] transition hover:bg-[#4ec002] active:translate-y-[2px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                                            <button type="button" onClick={handleStartMixedQuiz} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#15803d] px-5 py-3 text-sm font-extrabold text-white shadow-[0_5px_0_0_#10542e] transition hover:bg-[#126434] active:translate-y-[2px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
                                                 Mulai kuis campuran <ArrowRightAltIcon aria-hidden="true" fontSize="small" />
                                             </button>
                                         </div>
@@ -489,43 +472,22 @@ export default function BerandaUser({
                                         ? 'border-amber-300 bg-amber-50/75 text-gray-900 shadow-[0_6px_0_0_#fcd34d] dark:border-amber-700/60 dark:bg-amber-950/25 dark:text-white dark:shadow-[0_6px_0_0_rgba(180,83,9,0.28)]'
                                         : 'border-gray-200 bg-white text-gray-900 shadow-[0_6px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:text-white dark:shadow-[0_6px_0_0_#111827]'
                                 }`}>
-                                    <div className="relative z-10">
-                                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                                            <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider ${
-                                                canReview
-                                                    ? 'border border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-700 dark:bg-amber-900/50 dark:text-amber-300'
-                                                    : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
-                                            }`}>
-                                                Pemulihan Materi
-                                            </span>
-                                            <span className={`rounded-full px-2.5 py-0.5 text-xs font-black ${
-                                                canReview
-                                                    ? 'bg-amber-400 text-amber-950'
-                                                    : 'bg-[#58CC02]/15 text-[#46A302] dark:bg-[#58CC02]/20 dark:text-[#7ce030]'
-                                            }`}>
-                                                {canReview ? '+20 XP jika lulus' : (canQuiz ? 'Materi bersih' : 'Belum tersedia')}
-                                            </span>
+                                    <h2 className="font-sans text-lg font-extrabold leading-snug text-gray-900 dark:text-white lg:text-xl">Ulasan soal</h2>
+                                    <div className="mt-2 flex flex-1 flex-col">
+                                        <p className="text-sm font-medium leading-relaxed text-gray-600 dark:text-gray-300">
+                                            {canReview
+                                                ? <>Ulangi <strong>{weakspotSummary.count} soal</strong> yang pernah kamu jawab salah. Dapatkan 20 XP jika lulus.</>
+                                                : canQuiz ? 'Belum ada soal yang perlu diulang.' : 'Soal yang kamu jawab salah akan muncul di sini setelah kuis.'}
+                                        </p>
+                                        <div className="relative my-3 flex flex-1 items-center justify-center">
+                                            <span aria-hidden="true" className="absolute h-16 w-32 rounded-[50%] bg-emerald-50 dark:bg-emerald-400/10" />
+                                            <img src="/images/study/toku-detective.webp" alt="" width="112" height="112" className="relative h-24 w-24 object-contain lg:h-28 lg:w-28" />
                                         </div>
-                                        <h2 className="text-lg font-black tracking-tight lg:text-xl">
-                                            Pemulihan Titik Lemah
-                                        </h2>
                                     </div>
                                     {canReview ? (
-                                        <>
-                                            <p className="mt-2 text-sm font-medium leading-relaxed text-amber-950/80 dark:text-amber-100">Latih kembali soal yang pernah kamu jawab salah.</p>
-                                            <div className="mb-5 mt-3 flex text-xs font-bold">
-                                                <span className="flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white/80 px-2.5 py-1 text-amber-800 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200">
-                                                    <span className="h-2 w-2 rounded-full bg-amber-500" />
-                                                    <span>{weakspotSummary.count} soal untuk diulang</span>
-                                                </span>
-                                            </div>
-                                            <Link href={weakspotSummary.url} className="mt-auto inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-amber-400 px-4 py-3 text-sm font-black uppercase tracking-wide text-amber-950 shadow-[0_5px_0_0_#d97706] transition hover:bg-amber-300 active:translate-y-[2px] active:shadow-none">Ulangi soal <ArrowRightAltIcon fontSize="small" /></Link>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <p className="mb-4 mt-3 text-sm font-medium leading-relaxed text-gray-600 dark:text-gray-300">{canQuiz ? 'Belum ada soal yang perlu diulang dari kuis yang terbuka.' : 'Setelah mengerjakan kuis, kamu bisa melatih kembali soal yang salah di sini.'}</p>
-                                            {recentActivities.length > 0 && <Link href="/user/review" className="tu-button tu-secondary mt-auto shadow-[0_4px_0_0_#e5e7eb] dark:shadow-[0_4px_0_0_#111827]">Riwayat soal <ArrowRightAltIcon fontSize="small" /></Link>}
-                                        </>
+                                        <Link href={weakspotSummary.url} className="mt-auto inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-amber-400 px-4 py-3 text-sm font-extrabold text-amber-950 shadow-[0_5px_0_0_#d97706] transition hover:bg-amber-300 active:translate-y-[2px] active:shadow-none">Ulangi soal <ArrowRightAltIcon fontSize="small" /></Link>
+                                    ) : recentActivities.length > 0 && (
+                                         <Link href="/user/review" className="tu-button tu-secondary mt-auto shadow-[0_4px_0_0_#e5e7eb] dark:shadow-[0_4px_0_0_#111827]">Riwayat soal <ArrowRightAltIcon fontSize="small" /></Link>
                                     )}
                                 </section>
                             </div>
