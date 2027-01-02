@@ -52,6 +52,7 @@ const normalizeLeagueTiers = (leagues = []) => {
         .map((league, index) => ({
             name: league.name || 'Liga',
             min: Number(league.min_xp ?? league.min ?? 0),
+            logo_url: league.logo_url,
             icon: league.icon || 'bronze_kabuto',
             ...(LEAGUE_STYLES[index] || LEAGUE_STYLES[LEAGUE_STYLES.length - 1]),
         }))
@@ -452,7 +453,7 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
 
                                             <div className="mb-8 flex items-center gap-6">
                                                 <div className={`flex h-20 w-20 items-center justify-center rounded-3xl border-2 border-white/40 bg-gradient-to-br ${league.frame} text-white shadow-lg`}>
-                                                    <LeagueIcon iconKey={league.icon} className="h-10 w-10 drop-shadow" />
+                                                    <LeagueIcon iconKey={league.icon} logoUrl={league.logo_url} className="h-16 w-16 drop-shadow" />
                                                 </div>
                                                 <div className="flex-1">
                                                     <p className="mb-1 text-xs font-black uppercase tracking-widest text-gray-400 dark:text-gray-500">Liga Saat Ini</p>

@@ -32,7 +32,7 @@ class SuperAdminGamifikasiController extends SuperAdminDasarController
             ->each(function (Pengguna $user) use ($leagues, &$leagueCounts) {
                 $league = $leagues
                     ->filter(fn (array $item) => (int) $user->xp >= (int) $item['min_xp'])
-                    ->last();
+                    ->last() ?? $leagues->first();
 
                 if ($league) {
                     $leagueCounts[$league['name']]++;
@@ -109,10 +109,13 @@ class SuperAdminGamifikasiController extends SuperAdminDasarController
             'streak.milestones.*.days' => ['required', 'integer', 'min:1', 'max:3650'],
             'streak.milestones.*.xp' => ['required', 'integer', 'min:0', 'max:100000'],
             'leagues' => ['required', 'array', 'min:1', 'max:10'],
-            'leagues.*.name' => ['required', 'string', 'max:50'],
-            'leagues.*.min_xp' => ['required', 'integer', 'min:0', 'max:10000000'],
+            'leagues.*.name' => ['required', 'distinct:ignore_case', 'string', 'max:50'],
+            'leagues.*.min_xp' => ['required', 'distinct', 'integer', 'min:0', 'max:10000000'],
             'leagues.*.icon' => ['nullable', 'string', 'max:50'],
             'leagues.*.logo_url' => ['nullable', 'string', 'max:500'],
+        ], [
+            'leagues.*.name.distinct' => 'Nama setiap liga harus berbeda.',
+            'leagues.*.min_xp.distinct' => 'Batas XP setiap liga harus berbeda.',
         ]);
 
         $validated['streak']['milestones'] = collect($validated['streak']['milestones'])
@@ -132,7 +135,6 @@ class SuperAdminGamifikasiController extends SuperAdminDasarController
                 'icon' => trim((string) ($league['icon'] ?? '')) ?: 'bronze_kabuto',
                 'logo_url' => trim((string) ($league['logo_url'] ?? '')) ?: null,
             ])
-            ->unique('min_xp')
             ->sortBy('min_xp')
             ->values()
             ->all();

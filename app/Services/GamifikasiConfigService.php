@@ -60,7 +60,16 @@ class GamifikasiConfigService
             ->mapWithKeys(fn (PengaturanGamifikasi $setting) => [$setting->key => $setting->value ?? []])
             ->all();
 
-        return array_replace_recursive(self::DEFAULTS, $stored);
+        return $this->withDefaults($stored);
+    }
+
+    private function withDefaults(array $settings): array
+    {
+        // Leagues are an ordered list, not a map of independently optional settings.
+        $merged = array_replace_recursive(self::DEFAULTS, $settings);
+        $merged['leagues'] = ($settings['leagues'] ?? []) ?: self::DEFAULTS['leagues'];
+
+        return $merged;
     }
 
     public function quizXp(?string $type = null): array
@@ -137,7 +146,7 @@ class GamifikasiConfigService
 
     public function update(array $settings): array
     {
-        $merged = array_replace_recursive(self::DEFAULTS, $settings);
+        $merged = $this->withDefaults($settings);
 
         foreach ($merged as $key => $value) {
             PengaturanGamifikasi::query()->updateOrCreate(

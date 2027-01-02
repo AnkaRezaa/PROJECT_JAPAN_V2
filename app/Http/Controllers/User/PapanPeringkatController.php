@@ -18,8 +18,9 @@ class PapanPeringkatController extends Controller
     {
         return Inertia::render('User/Peringkat/Leaderboard', $leaderboard->payload(
             $request->user(),
-            $request->query('period'),
+            $request->string('period')->toString(),
             $gamifikasiConfig->leagues(),
+            $request->string('league')->toString(),
         ));
     }
 }

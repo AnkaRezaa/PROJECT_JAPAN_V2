@@ -616,7 +616,7 @@ export default function Gamification({
 
                         {Object.keys(errors).length > 0 && (
                             <div className="mt-4 rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm font-bold text-brand-700 dark:border-brand-900/40 dark:bg-brand-950/30 dark:text-brand-200">
-                                Periksa lagi input konfigurasi gamifikasi.
+                                {Object.values(errors)[0] || 'Periksa lagi input konfigurasi gamifikasi.'}
                             </div>
                         )}
                     </Card>
@@ -680,13 +680,9 @@ export default function Gamification({
 
                         <div className="mt-5 space-y-3">
                             {data.leagues.map((league, index) => (
-                                <div key={`${league.name}-${index}`} className="grid grid-cols-[60px_1fr_130px_1fr_110px_auto] items-end gap-3 rounded-2xl border border-gray-100 p-3 dark:border-gray-800">
-                                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-rose-700 text-white shadow-lg shadow-brand-500/20 overflow-hidden">
-                                        {league.logo_url ? (
-                                            <img src={league.logo_url} alt={league.name} className="h-full w-full object-cover" />
-                                        ) : (
-                                            <LeagueIcon iconKey={league.icon} className="h-6 w-6" />
-                                        )}
+                                <div key={index} className="grid grid-cols-[60px_1fr_130px_1fr_110px_auto] items-end gap-3 rounded-2xl border border-gray-100 p-3 dark:border-gray-800">
+                                    <div className="flex h-11 w-11 items-center justify-center">
+                                        <LeagueIcon iconKey={league.icon} logoUrl={league.logo_url} className="h-11 w-11" />
                                     </div>
                                     <label className="block">
                                         <span className="text-[11px] font-black uppercase tracking-[0.16em] text-gray-400">Nama Liga</span>
@@ -709,7 +705,7 @@ export default function Gamification({
                                         </select>
                                     </label>
                                     <label className="block">
-                                        <span className="text-[11px] font-black uppercase tracking-[0.16em] text-gray-400">Logo PNG (URL/Path)</span>
+                                        <span className="text-[11px] font-black uppercase tracking-[0.16em] text-gray-400">Logo kustom (opsional)</span>
                                         <input
                                             placeholder="/images/... atau URL"
                                             value={league.logo_url || ''}
@@ -847,11 +843,7 @@ export default function Gamification({
                                         .sort((a, b) => Number(a.min_xp || 0) - Number(b.min_xp || 0))
                                         .map((league, index) => (
                                             <span key={`${league.name}-${index}-summary`} className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-black text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                                                {league.logo_url ? (
-                                                    <img src={league.logo_url} alt={league.name} className="h-3.5 w-3.5 rounded object-cover" />
-                                                ) : (
-                                                    <LeagueIcon iconKey={league.icon} className="h-3.5 w-3.5" />
-                                                )}
+                                                <LeagueIcon iconKey={league.icon} logoUrl={league.logo_url} className="h-7 w-7" />
                                                 {league.name}: {Number(league.min_xp || 0).toLocaleString()} XP
                                             </span>
                                         ))}

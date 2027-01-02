@@ -86,7 +86,7 @@ test('leaderboard snapshot is reused for at most one minute before it is refresh
     expect($first['players'][0]['xp'])->toBe(200)
         ->and($cached['players'][0]['xp'])->toBe(200);
 
-    Cache::forget('leaderboard:all:snapshot');
+    $this->travel(61)->seconds();
 
     expect($service->payload($viewer, 'all', $leagues)['players'][0]['xp'])->toBe(500);
 });
@@ -106,4 +106,31 @@ test('progress summary keeps xp numeric and activity xp unformatted', function (
     expect($summary['stats']['xp'])->toBe(1234)
         ->and($summary['recentActivity'][0]['xp'])->toBe(15)
         ->and($summary)->toHaveKey('next_learning');
+});
+
+test('league filtering precedes top fifty and scopes position and counts', function () {
+    $tiers = [['name' => 'Bronze', 'min_xp' => 0], ['name' => 'Silver', 'min_xp' => 500]];
+    Pengguna::factory()->count(51)->create(['role' => 'user', 'xp' => 500]);
+    $viewer = Pengguna::factory()->create(['role' => 'user', 'xp' => 499]);
+    $service = app(LeaderboardService::class);
+    $global = $service->payload($viewer, 'all', $tiers);
+    expect($global['players'])->toHaveCount(50)
+        ->and($global['my_position']['rank'])->toBe(52)
+        ->and($global['league_counts'])->toBe([1, 51]);
+    foreach (['all', 'week'] as $period) {
+        $local = $service->payload($viewer, $period, $tiers, 'Bronze');
+        expect($local['players'])->toHaveCount(1)
+            ->and($local['my_position']['rank'])->toBe(1)
+            ->and($local['my_position']['xp_to_next_rank'])->toBeNull()
+            ->and($service->payload($viewer, $period, $tiers, 'Silver')['my_position'])->toBeNull();
+    }
+    $tiers[1]['min_xp'] = 499;
+    expect($service->payload($viewer, 'all', $tiers, 'Silver')['league_counts'])->toBe([0, 52]);
+});
+
+test('removed leagues stay removed after saving and reloading settings', function () {
+    $config = app(\App\Services\GamifikasiConfigService::class);
+    $tiers = array_slice($config->leagues(), 0, 3);
+    $config->update(['leagues' => $tiers]);
+    expect($config->leagues())->toEqual($tiers);
 });

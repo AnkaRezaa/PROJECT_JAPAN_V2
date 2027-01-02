@@ -1,16 +1,10 @@
 import React from 'react';
-import ShieldIcon from '@mui/icons-material/Shield';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
-import DiamondIcon from '@mui/icons-material/Diamond';
-import HistoryEduIcon from '@mui/icons-material/HistoryEdu';
-
 export const LEAGUE_ICON_OPTIONS = [
-    { key: 'bronze_kabuto', label: 'Bronze Kabuto', Icon: ShieldIcon },
-    { key: 'silver_shuriken', label: 'Silver Shuriken', Icon: AutoAwesomeIcon },
-    { key: 'gold_sakura', label: 'Gold Sakura', Icon: EmojiEventsIcon },
-    { key: 'diamond_torii', label: 'Diamond Torii', Icon: DiamondIcon },
-    { key: 'amethyst_scroll', label: 'Amethyst Scroll', Icon: HistoryEduIcon },
+    { key: 'bronze_kabuto', label: 'Bronze' },
+    { key: 'silver_shuriken', label: 'Silver' },
+    { key: 'gold_sakura', label: 'Gold' },
+    { key: 'diamond_torii', label: 'Diamond' },
+    { key: 'amethyst_scroll', label: 'Amethyst' },
 ];
 
 const LEGACY_ICON_MAP = {
@@ -24,18 +18,14 @@ export function resolveLeagueIconKey(iconKey) {
     return LEGACY_ICON_MAP[iconKey] || iconKey || 'bronze_kabuto';
 }
 
-export default function LeagueIcon({ iconKey, className = 'h-5 w-5', iconClassName = 'h-5 w-5', showFrame = false }) {
-    const resolvedKey = resolveLeagueIconKey(iconKey);
-    const option = LEAGUE_ICON_OPTIONS.find((item) => item.key === resolvedKey) || LEAGUE_ICON_OPTIONS[0];
-    const Icon = option.Icon;
+export default function LeagueIcon({ iconKey, logoUrl, className = 'h-6 w-6' }) {
+    const key = resolveLeagueIconKey(iconKey);
+    const option = LEAGUE_ICON_OPTIONS.find(item => item.key === key) || LEAGUE_ICON_OPTIONS[0];
+    const fallback = '/images/leagues/' + option.label.toLowerCase() + '.webp';
+    const [failed, setFailed] = React.useState(null);
+    const src = logoUrl && failed !== logoUrl ? logoUrl : fallback;
 
-    if (!showFrame) {
-        return <Icon className={className} />;
-    }
-
-    return (
-        <span className={className}>
-            <Icon className={iconClassName} />
-        </span>
-    );
+    return <img src={src} alt="" referrerPolicy="no-referrer"
+        className={className + ' shrink-0 object-contain'}
+        onError={src !== fallback ? () => setFailed(logoUrl) : undefined} />;
 }

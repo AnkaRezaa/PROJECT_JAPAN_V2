@@ -77,18 +77,11 @@ export default function Leaderboard({
     leagues = [],
     period = 'week',
     my_position: myPosition = null,
+    active_league: activeLeague = null,
+    league_counts: counts = [],
 }) {
-    const [activeLeague, setActiveLeague] = useState('all');
-    const visiblePlayers = players
-        .filter((player) => activeLeague === 'all' || player.league?.name === activeLeague)
-        .map((player, index) => ({
-            ...player,
-            displayRank: index + 1,
-        }));
-    const leagueCounts = leagues.map((league) => ({
-        ...league,
-        count: players.filter((player) => player.league?.name === league.name).length,
-    }));
+    const visiblePlayers = players.map(player => ({ ...player, displayRank: player.rank }));
+    const leagueCounts = leagues.map((league, i) => ({ ...league, count: counts[i] ?? 0 }));
     const top3 = visiblePlayers.filter(p => p.displayRank <= 3).sort((a, b) => a.displayRank - b.displayRank);
 
     const podiumOrder = top3.length >= 3 ? [top3[1], top3[0], top3[2]] : top3;
@@ -110,8 +103,8 @@ export default function Leaderboard({
     const nextLeague = currentLeagueIndex >= 0 ? sortedLeagues[currentLeagueIndex + 1] : null;
     const xpToNextLeague = nextLeague && mePlayer ? Math.max(0, Number(nextLeague.min_xp || 0) - Number(mePlayer.total_xp ?? mePlayer.xp ?? 0)) : null;
 
-    const changePeriod = (nextPeriod) => {
-        router.get(route('user.leaderboard'), { period: nextPeriod }, {
+    const changePeriod = (nextPeriod, league = activeLeague) => {
+        router.get(route('user.leaderboard'), { period: nextPeriod, league: league ?? undefined }, {
             preserveScroll: true,
             preserveState: false,
             replace: true,
@@ -142,9 +135,9 @@ export default function Leaderboard({
                         <div className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
                             <button
                                 type="button"
-                                onClick={() => setActiveLeague('all')}
+                                onClick={() => changePeriod(period, null)}
                                 className={`min-h-11 shrink-0 rounded-2xl border-2 px-4 py-2 text-xs font-black transition active:translate-y-[1px] active:shadow-none ${
-                                    activeLeague === 'all'
+                                    activeLeague === null
                                         ? 'border-gray-900 bg-gray-900 text-white shadow-[0_3px_0_0_#374151] dark:border-white dark:bg-white dark:text-gray-950 dark:shadow-[0_3px_0_0_#9ca3af]'
                                         : 'border-gray-200 bg-white text-gray-700 shadow-[0_3px_0_0_#e5e7eb] hover:border-amber-300 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:shadow-[0_3px_0_0_#111827]'
                                 }`}
@@ -155,14 +148,14 @@ export default function Leaderboard({
                                 <button
                                     key={league.name}
                                     type="button"
-                                    onClick={() => setActiveLeague(league.name)}
+                                    onClick={() => changePeriod(period, league.name)}
                                     className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border-2 px-4 py-2 text-xs font-black transition active:translate-y-[1px] active:shadow-none ${
                                         activeLeague === league.name
                                             ? 'border-amber-500 bg-amber-400 text-amber-950 shadow-[0_4px_0_0_#d97706]'
                                             : 'border-gray-200 bg-white text-gray-700 shadow-[0_3px_0_0_#e5e7eb] hover:border-amber-300 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200 dark:shadow-[0_3px_0_0_#111827]'
                                     }`}
                                 >
-                                    <LeagueIcon iconKey={league.icon} className="h-4 w-4" />
+                                    <LeagueIcon iconKey={league.icon} logoUrl={league.logo_url} className="h-9 w-9" />
                                     {league.name}
                                     <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${activeLeague === league.name ? 'bg-amber-950/15 text-amber-950' : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'}`}>{league.count}</span>
                                 </button>
@@ -178,7 +171,7 @@ export default function Leaderboard({
                         <MascotGuide
                             tone="amber"
                             title="Liga Mingguan"
-                            message="Tingkatkan peringkat dengan mengumpulkan XP secara konsisten. Selesaikan misi modul mingguan untuk mengejar posisi teratas."
+                            message="Liga mengikuti total XP. Peringkat mingguan dihitung dari XP yang diperoleh sejak Senin, pukul 00.00 WIB."
                         />
                     </div>
                     {/* Period tabs */}
@@ -293,7 +286,7 @@ export default function Leaderboard({
                             </div>
                             <p className="text-sm font-black text-gray-900 dark:text-white">Belum ada peserta di liga ini</p>
                             <p className="mt-1 text-xs font-medium text-gray-500 dark:text-gray-400">
-                                Peringkat akan terisi setelah pengguna menyelesaikan kuis atau flashcard.
+                                Keanggotaan liga mengikuti total XP siswa.
                             </p>
                         </div>
                     )}
@@ -301,7 +294,7 @@ export default function Leaderboard({
                     <div className="overflow-hidden rounded-3xl border-2 border-gray-200 bg-white shadow-[0_6px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#111827]">
                         <div className="flex items-center gap-2 border-b-2 border-gray-100 px-4 py-3.5 dark:border-gray-800">
                             <StarsIcon className="text-amber-500 dark:text-amber-400" style={{ fontSize: 19 }} />
-                            <span className="text-sm font-black text-gray-800 dark:text-gray-200">Peringkat Lengkap</span>
+                            <span className="text-sm font-black text-gray-800 dark:text-gray-200">50 peringkat teratas</span>
                         </div>
 
                         {/* Sticky "isMe" row if in rest */}
@@ -370,7 +363,7 @@ export default function Leaderboard({
                                                 <p className="truncate text-xs font-semibold text-gray-500 dark:text-gray-400">{player.level}</p>
                                                 {player.league && (
                                                     <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-black text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                                                        <LeagueIcon iconKey={player.league.icon} className="h-3 w-3" />
+                                                        <LeagueIcon iconKey={player.league.icon} logoUrl={player.league.logo_url} className="h-7 w-7" />
                                                         {player.league.name}
                                                     </span>
                                                 )}
@@ -430,37 +423,39 @@ export default function Leaderboard({
                                     </div>
                                     {mePlayer.league && (
                                         <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-gray-200 bg-gray-100 px-3 py-1.5 text-xs font-black text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                                            <LeagueIcon iconKey={mePlayer.league.icon} className="h-4 w-4" />
+                                            <LeagueIcon iconKey={mePlayer.league.icon} logoUrl={mePlayer.league.logo_url} className="h-12 w-12" />
                                             {mePlayer.league.name}
                                         </div>
                                     )}
                                 </div>
                             ) : (
-                                <p className="mt-4 rounded-2xl border-2 border-dashed border-gray-200 p-4 text-sm font-bold text-gray-500 dark:border-gray-800 dark:text-gray-400">Data posisi kamu belum tersedia di leaderboard.</p>
+                                <p className="mt-4 rounded-2xl border-2 border-dashed border-gray-200 p-4 text-sm font-bold text-gray-500 dark:border-gray-800 dark:text-gray-400">{activeLeague ? 'Kamu tidak berada di liga ini. Pilih Semua Liga untuk melihat posisimu.' : 'Posisimu belum tersedia.'}</p>
                             )}
                         </div>
 
-                        <div className="rounded-3xl border-2 border-gray-200 bg-white p-5 shadow-[0_6px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#111827]">
-                            <p className="text-[11px] font-black uppercase tracking-widest text-[#46A302] dark:text-[#7ce030]">Target Berikutnya</p>
-                            <div className="mt-4 space-y-3">
-                                <div className="rounded-2xl border-2 border-gray-100 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-950/60">
-                                    <p className="text-sm font-black text-gray-900 dark:text-white">Kejar Peringkat</p>
-                                    <p className="mt-1 text-xs font-semibold text-gray-600 dark:text-gray-400">
-                                        {myPosition?.next_rank_name
-                                            ? `${xpToCatchUp.toLocaleString()} XP lagi untuk mengejar ${myPosition.next_rank_name}.`
-                                            : playerAboveMe
-                                            ? `${xpToCatchUp.toLocaleString()} XP lagi untuk mengejar ${playerAboveMe.name}.`
-                                            : 'Kamu sudah di posisi teratas pada filter ini.'}
-                                    </p>
-                                </div>
-                                <div className="rounded-2xl border-2 border-gray-100 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-950/60">
-                                    <p className="text-sm font-black text-gray-900 dark:text-white">Liga Berikutnya</p>
-                                    <p className="mt-1 text-xs font-semibold text-gray-600 dark:text-gray-400">
-                                        {nextLeague && xpToNextLeague !== null ? `${xpToNextLeague.toLocaleString()} XP menuju ${nextLeague.name}.` : 'Kamu berada di liga tertinggi atau liga belum tersedia.'}
-                                    </p>
+                        {mePlayer && (
+                            <div className="rounded-3xl border-2 border-gray-200 bg-white p-5 shadow-[0_6px_0_0_#e5e7eb] dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_6px_0_0_#111827]">
+                                <p className="text-[11px] font-black uppercase tracking-widest text-[#46A302] dark:text-[#7ce030]">Target Berikutnya</p>
+                                <div className="mt-4 space-y-3">
+                                    <div className="rounded-2xl border-2 border-gray-100 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-950/60">
+                                        <p className="text-sm font-black text-gray-900 dark:text-white">Kejar Peringkat</p>
+                                        <p className="mt-1 text-xs font-semibold text-gray-600 dark:text-gray-400">
+                                            {myPosition?.next_rank_name
+                                                ? `${xpToCatchUp.toLocaleString()} XP lagi untuk mengejar ${myPosition.next_rank_name}.`
+                                                : playerAboveMe
+                                                ? `${xpToCatchUp.toLocaleString()} XP lagi untuk mengejar ${playerAboveMe.name}.`
+                                                : 'Kamu sudah di posisi teratas pada filter ini.'}
+                                        </p>
+                                    </div>
+                                    <div className="rounded-2xl border-2 border-gray-100 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-950/60">
+                                        <p className="text-sm font-black text-gray-900 dark:text-white">Liga Berikutnya</p>
+                                        <p className="mt-1 text-xs font-semibold text-gray-600 dark:text-gray-400">
+                                            {nextLeague && xpToNextLeague !== null ? `${xpToNextLeague.toLocaleString()} XP menuju ${nextLeague.name}.` : 'Kamu berada di liga tertinggi atau liga belum tersedia.'}
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        )}
                     </aside>
                 </div>
             </div>
