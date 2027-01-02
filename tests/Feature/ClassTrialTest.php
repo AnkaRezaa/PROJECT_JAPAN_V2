@@ -163,12 +163,17 @@ it('shows only claimed trial days on Beranda and never recommends the locked day
     $this->actingAs($this->student)->get(route('user.dashboard'))
         ->assertInertia(fn (Assert $page) => $page
             ->has('learningDashboard.programs', 0)
+            ->where('learningDashboard.previews.0.slug', $this->program->slug)
+            ->where('learningDashboard.previews.0.weeks', 1)
             ->where('learningDashboard.primary_id', null));
 
     $this->post($this->claim)->assertRedirect($this->roadmap);
     $this->get(route('user.dashboard'))->assertInertia(fn (Assert $page) => $page
         ->where('learningDashboard.primary_id', $this->program->id)
         ->where('learningDashboard.programs.0.is_trial', true)
+        ->has('learningDashboard.previews', 0)
+        ->has('learningDashboard.programs.0.roadmap_steps', 5)
+        ->where('learningDashboard.programs.0.roadmap_steps.4.done', false)
         ->where('learningDashboard.programs.0.finished', false)
         ->where('learningDashboard.next_module.current_day.number', 1));
 
@@ -179,5 +184,6 @@ it('shows only claimed trial days on Beranda and never recommends the locked day
         ->where('learningDashboard.programs.0.finished', true)
         ->where('learningDashboard.programs.0.has_package', false)
         ->where('learningDashboard.programs.0.progress', 100)
+        ->where('learningDashboard.programs.0.roadmap_steps.4.done', true)
         ->where('learningDashboard.next_module.current_day', null));
 });

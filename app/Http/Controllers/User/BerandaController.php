@@ -140,7 +140,7 @@ class BerandaController extends Controller
                 ->orWhereHas('quizzes.attempts', fn ($q) => $q->where('user_id', $user->id)->where('status', 'completed')))
             ->pluck('program_pembelajaran_id');
 
-        $programs = ProgramPembelajaran::query()
+        $catalog = ProgramPembelajaran::query()
             ->with([
                 'level:id,level_name',
                 'modules' => fn ($query) => $query
@@ -154,7 +154,9 @@ class BerandaController extends Controller
             ->where('status', 'published')
             ->orderBy('sort_order')
             ->orderBy('id')
-            ->get()
+            ->get();
+
+        $programs = $catalog
             ->filter(function (ProgramPembelajaran $program) use ($user, $aksesPremium, $classes, $claims, $previews) {
                 if ($aksesPremium->punyaAksesKelas($user, $program->id)) {
                     return true;
@@ -237,6 +239,16 @@ class BerandaController extends Controller
                 'level' => $program->level?->level_name,
                 'thumbnail_url' => $this->thumbnailProgramUrl($program->thumbnail_url),
                 'total_modules' => $program->modules->count(),
+                'roadmap_steps' => $isTrial && $days->isNotEmpty()
+                    ? $days->map(fn ($day) => [
+                        'number' => $day->day_number,
+                        'done' => $completedDayIds->contains($day->id),
+                    ])->values()
+                    : ($isTrial ? $modules : $program->modules)->map(fn ($module) => [
+                        'number' => $module->week_number,
+                        'done' => $completedModuleIds->contains($module->id),
+                    ])->values(),
+                'step_unit' => $isTrial && $days->isNotEmpty() ? 'Hari' : 'Minggu',
                 'completed_modules' => $completedCount,
                 'progress' => $isTrial && $days->isNotEmpty()
                     ? (int) round(100 * $days->whereIn('id', $completedDayIds)->count() / $days->count())
@@ -275,6 +287,15 @@ class BerandaController extends Controller
 
         return [
             'programs' => $activePrograms,
+            'previews' => $activePrograms->isNotEmpty() ? [] : $catalog
+                ->filter(fn ($program) => $program->modules->isNotEmpty())
+                ->take(3)->map(fn ($program) => [
+                    'slug' => $program->slug,
+                    'title' => $program->title,
+                    'level' => $program->level?->level_name,
+                    'weeks' => $program->modules->count(),
+                    'thumbnail_url' => $this->thumbnailProgramUrl($program->thumbnail_url),
+                ])->values(),
             'primary_id' => $primaryProgram['id'] ?? null,
             'next_module' => $primaryModule ? [
                 ...$primaryModule,
