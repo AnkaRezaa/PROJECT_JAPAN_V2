@@ -6,7 +6,7 @@
     --stroke: #d9e6dc;
     --surface: #fff;
     --soft: #edf6ef;
-    --shade: 0 18px 54px -26px rgb(15 58 37 / 16%);
+    --shade: 0 6px 0 #e5e7eb;
     background: #faf9f6;
 }
 
@@ -18,7 +18,7 @@
     --stroke: #32453f;
     --surface: #14211e;
     --soft: #233a30;
-    --shade: none;
+    --shade: 0 6px 0 #111827;
     background: #0b1414;
 }
 
@@ -27,14 +27,14 @@
     padding: clamp(1rem, 1.65vw, 1.5rem);
     color: var(--ink);
     background: var(--surface);
-    border: 1px solid var(--stroke);
-    border-radius: 1.375rem;
+    border: 2px solid var(--stroke);
+    border-radius: 1.5rem;
     box-shadow: var(--shade);
 }
 
 .tu-beranda .tu-heading {
     font-size: clamp(1.125rem, 1.45vw, 1.25rem);
-    font-weight: 700;
+    font-weight: 900;
     line-height: 1.3;
     letter-spacing: -.025em;
     text-wrap: balance;
@@ -107,20 +107,23 @@
 
 .tu-beranda .tu-stats > div + div { border-left: 1px solid var(--stroke); }
 .tu-beranda .tu-track {
-    height: .625rem;
+    height: .875rem;
     border-radius: 1rem;
     background: var(--soft);
     overflow: hidden;
 }
 
-.tu-beranda .tu-fill { height: 100%; border-radius: inherit; background: #199253; }
+.tu-beranda .tu-fill { height: 100%; border-radius: inherit; background: #58cc02; }
 .tu-beranda .tu-rows > * + * { border-top: 1px solid var(--stroke); }
 .tu-beranda .tu-course {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding: 1rem 0;
+    gap: .75rem;
+    padding: .875rem;
+    border: 2px solid var(--stroke);
+    border-radius: 1rem;
+    box-shadow: 0 4px 0 var(--stroke);
 }
-.tu-beranda .tu-course:last-child { padding-bottom: 0; }
+.tu-beranda a.tu-course:hover { border-color: #58cc02; }
 
 .tu-beranda .tu-shortcuts .tu-button { flex: 1 1 9rem; padding-inline: .625rem; }
