@@ -126,9 +126,6 @@ export default function Index({
                         {/* Kolom Kiri: Hero & Aksi Cepat */}
                         <section data-tour="live-schedule" className="space-y-6 lg:col-span-7">
                             <div>
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-100 px-3 py-1 text-[11px] font-black uppercase tracking-widest text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
-                                    ライブ Live Studio
-                                </span>
                                 <h2 className="mt-2.5 text-xl font-black tracking-tight text-gray-950 dark:text-white sm:text-2xl">
                                     Ruang Bimbingan Live
                                 </h2>
