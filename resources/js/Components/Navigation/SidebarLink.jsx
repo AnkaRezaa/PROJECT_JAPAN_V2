@@ -10,6 +10,7 @@ export default function SidebarLink({
     isExpanded = false,
     className = '',
     iconTileClassName = '',
+    iconSize = 34,
     onNavigate,
     accent,
     activeTone = 'brand',
@@ -56,8 +57,8 @@ export default function SidebarLink({
                 : `flex shrink-0 items-center justify-center transition-transform duration-200 group-hover:scale-105 ${isExpanded ? 'mr-3' : ''}`
             }>
                 {typeof icon === 'string' ? (
-                    <img src={icon} alt="" width={40} height={40} className={isUserVariant
-                        ? 'size-[34px] object-contain dark:brightness-125 dark:drop-shadow-[0_0_1px_rgba(255,255,255,0.55)]'
+                    <img src={icon} alt="" width={isUserVariant ? iconSize : 40} height={isUserVariant ? iconSize : 40} className={isUserVariant
+                        ? 'object-contain dark:brightness-125 dark:drop-shadow-[0_0_1px_rgba(255,255,255,0.55)]'
                         : 'h-10 w-10 object-contain dark:p-0.5'} />
                 ) : icon}
             </span>

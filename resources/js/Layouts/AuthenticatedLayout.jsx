@@ -467,6 +467,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             href: '/user/dashboard',
             activePaths: ['/user/dashboard'],
             icon: sidebarImages['../../Images/sidebar/beranda.webp'] || <DashboardIcon sx={{ fontSize: 20 }} />,
+            iconSize: 38,
             accent: '#0bb584',
             iconTileClassName: 'bg-[#58CC02]/15 text-[#46A302] dark:bg-[#58CC02]/20 dark:text-[#7ce030]',
             label: 'Beranda',
@@ -476,6 +477,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             href: '/user/kelas',
             activePaths: ['/user/kelas', '/user/modul', '/user/quizzes', '/user/flashcards', '/user/grammar-quizzes', '/user/dokkai'],
             icon: sidebarImages['../../Images/sidebar/kelas-saya.webp'] || <SchoolIcon sx={{ fontSize: 20 }} />,
+            iconSize: 38,
             accent: '#339461',
             iconTileClassName: 'bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-300',
             label: 'Kelas Saya',
@@ -484,6 +486,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             href: '/user/live-classes',
             activePaths: ['/user/live-classes'],
             icon: sidebarImages['../../Images/sidebar/kelas-live.webp'] || <VideoCameraFrontIcon sx={{ fontSize: 20 }} />,
+            iconSize: 32,
             accent: '#ff5148',
             iconTileClassName: 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300',
             label: 'Kelas Live',
@@ -509,6 +512,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             href: '/user/review',
             activePaths: ['/user/review'],
             icon: sidebarImages['../../Images/sidebar/review.webp'] || <ReplayIcon sx={{ fontSize: 20 }} />,
+            iconSize: 32,
             accent: '#00aaa4',
             iconTileClassName: 'bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-300',
             label: 'Review',
@@ -526,6 +530,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             href: '/user/leaderboard',
             activePaths: ['/user/leaderboard'],
             icon: sidebarImages['../../Images/sidebar/peringkat.webp'] || <EmojiEventsIcon sx={{ fontSize: 20 }} />,
+            iconSize: 38,
             accent: '#efa900',
             iconTileClassName: 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300',
             label: 'Peringkat',
@@ -1037,6 +1042,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                                 isExpanded={navigationExpanded}
                                 variant={isUser ? 'user' : 'default'}
                                 activeTone={isUser ? 'learning' : 'brand'}
+                                iconSize={item.iconSize}
                                 iconTileClassName={isUser && typeof item.icon === 'string'
                                     ? 'bg-transparent'
                                     : isUser ? item.iconTileClassName : undefined}
