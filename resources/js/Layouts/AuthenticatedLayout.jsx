@@ -1038,7 +1038,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                                 variant={isUser ? 'user' : 'default'}
                                 activeTone={isUser ? 'learning' : 'brand'}
                                 iconTileClassName={isUser && typeof item.icon === 'string'
-                                    ? 'bg-transparent dark:bg-[#fff3da]'
+                                    ? 'bg-transparent'
                                     : isUser ? item.iconTileClassName : undefined}
                                 className={isUser && !isActiveItem(item) ? (item.className || '') : ''}
                                 badge={item.badge}
@@ -1074,7 +1074,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                                 alt=""
                                 width={40}
                                 height={40}
-                                className="h-10 w-10 shrink-0 rounded-xl object-contain dark:bg-[#fff3da] dark:p-0.5"
+                                className="h-10 w-10 shrink-0 rounded-xl object-contain dark:p-0.5"
                             />
                         ) : isUser ? (
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
