@@ -491,7 +491,6 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             icon: sidebarImages['../../Images/sidebar/katalog.webp'] || <ExploreIcon sx={{ fontSize: 20 }} />,
             iconTileClassName: 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300',
             label: 'Katalog Program',
-            className: 'border-amber-200 bg-amber-50/75 text-amber-800 shadow-[0_3px_0_0_#fde68a] hover:border-amber-300 hover:bg-amber-100/80 hover:text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200 dark:shadow-[0_3px_0_0_rgba(180,83,9,0.25)] dark:hover:bg-amber-900/40',
         },
         {
             href: '/user/exams',
@@ -968,7 +967,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             {/* ====== SIDEBAR VERTIKAL ====== */}
             <aside ref={sidebarRef} id="main-sidebar" role={isUser && mobileOpen ? 'dialog' : undefined} aria-modal={isUser && mobileOpen ? true : undefined} aria-label="Navigasi utama" className={`fixed inset-y-0 left-0 z-[80] flex w-[calc(100vw-3rem)] max-w-[20rem] flex-col transition-[transform,width] duration-300 ease-in-out ${
                 isUser
-                    ? 'border-r-2 border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950'
+                    ? 'border-r-2 border-[#e3ebe2] bg-[#fffef9] dark:border-gray-800 dark:bg-gray-950'
                     : 'border-r border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-gray-900'
             } ${isExpanded ? 'lg:w-[224px]' : 'lg:w-[80px]'} ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
                 
@@ -1015,7 +1014,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                     {activeMenu.map((item) => (
                         item.type === 'heading' ? (
                             navigationExpanded ? (
-                                <p key={item.label} className={isUser ? 'px-2.5 pb-1 pt-3 text-[11px] font-black uppercase tracking-widest text-gray-400 dark:text-gray-500' : 'px-3 pb-1 pt-3 text-xs font-medium text-gray-500 dark:text-gray-400'}>{item.label}</p>
+                                <p key={item.label} className={isUser ? 'px-2.5 pb-1 pt-3 text-[11px] font-black uppercase tracking-widest text-[#64786b] dark:text-[#a9beaf]' : 'px-3 pb-1 pt-3 text-xs font-medium text-gray-500 dark:text-gray-400'}>{item.label}</p>
                             ) : isUser ? (
                                 <div key={item.label} role="separator" aria-label={item.label} className="mx-3 my-1.5 border-t-2 border-gray-100 dark:border-gray-800" />
                             ) : null
@@ -1055,7 +1054,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                         aria-controls="sidebar-notification-menu"
                         aria-expanded={notificationOpen}
                         className={isUser
-                            ? `relative mb-1 flex min-h-[46px] w-full items-center rounded-2xl border-2 border-transparent text-gray-600 transition-all hover:border-gray-200 hover:bg-gray-100/80 hover:text-gray-900 active:translate-y-[1px] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:border-gray-800 dark:hover:bg-gray-900 dark:hover:text-white ${navigationExpanded ? 'justify-start px-2.5' : 'justify-center px-1.5'}`
+                            ? `relative mb-1 flex min-h-[46px] w-full items-center rounded-2xl border-2 border-transparent text-[#40544a] transition-all hover:border-[#ede3cd] hover:bg-[#fff7e6] hover:text-[#20452f] active:translate-y-[1px] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:border-gray-800 dark:hover:bg-gray-900 dark:hover:text-white ${navigationExpanded ? 'justify-start px-2.5' : 'justify-center px-1.5'}`
                             : `relative mb-2 flex min-h-11 w-full items-center rounded-xl text-[#55616D] transition-colors hover:bg-gray-200 hover:text-[#2D3742] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white ${navigationExpanded ? 'justify-start px-3' : 'justify-center'}`
                         }
                     >
@@ -1063,9 +1062,9 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                             <img
                                 src={sidebarImages['../../Images/sidebar/notifikasi.webp']}
                                 alt=""
-                                width={32}
-                                height={32}
-                                className="h-8 w-8 shrink-0 rounded-xl object-contain dark:bg-[#fff3da] dark:p-0.5"
+                                width={36}
+                                height={36}
+                                className="h-9 w-9 shrink-0 rounded-xl object-contain dark:bg-[#fff3da] dark:p-0.5"
                             />
                         ) : isUser ? (
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
