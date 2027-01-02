@@ -439,7 +439,7 @@ class KuisCampuranService
         });
     }
 
-    public function dashboardSummary(Pengguna $user): array
+    public function dashboardSummary(Pengguna $user, ?Collection $readyPrograms = null): array
     {
         $allowedQuizzes = Kuis::query()
             ->with(['module.programPembelajaran:id,title,trial_day_limit'])
@@ -461,8 +461,19 @@ class KuisCampuranService
             ->values()
             ->all();
 
+        // Match the regular question types supported by the review runner.
+        $reviewQuizIds = $allowedQuizzes
+            ->filter(fn (Kuis $quiz) => $readyPrograms === null || $readyPrograms->contains($quiz->module->program_pembelajaran_id))
+            ->where('type', '!=', 'dokkai')->pluck('id');
+        $reviewCount = $reviewQuizIds->isEmpty() ? 0 : ReviewSoal::query()
+            ->where('user_id', $user->id)
+            ->whereHas('question', fn ($q) => $q->whereIn('quiz_id', $reviewQuizIds))
+            ->where(fn ($q) => $q->where('wrong_count', '>', 0)->orWhereIn('last_result', ['incorrect', 'wrong']))
+            ->distinct()->count('question_id');
+
         return [
             'available' => $allowedQuizzes->isNotEmpty(),
+            'review_count' => $reviewCount,
             'program_count' => count($programs),
             'programs' => $programs,
             'start_url' => route('user.kuis-campuran.dashboard'),

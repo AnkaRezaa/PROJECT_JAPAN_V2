@@ -157,3 +157,27 @@ it('keeps claims separate for each class and does not offer a new trial on expir
         ->where('program.access_state', 'expired')->where('program.trial.can_claim', false)
         ->where('program.trial.day_limit', 5)->where('weeks.0.days.5.trial_locked', true));
 });
+
+it('shows only claimed trial days on Beranda and never recommends the locked day', function () {
+    app(UjiCobaKelasService::class)->configure($this->program, 5);
+    $this->actingAs($this->student)->get(route('user.dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('learningDashboard.programs', 0)
+            ->where('learningDashboard.primary_id', null));
+
+    $this->post($this->claim)->assertRedirect($this->roadmap);
+    $this->get(route('user.dashboard'))->assertInertia(fn (Assert $page) => $page
+        ->where('learningDashboard.primary_id', $this->program->id)
+        ->where('learningDashboard.programs.0.is_trial', true)
+        ->where('learningDashboard.programs.0.finished', false)
+        ->where('learningDashboard.next_module.current_day.number', 1));
+
+    foreach ($this->week->days()->where('day_number', '<=', 5)->get() as $day) {
+        $this->student->dayProgress()->create(['module_day_id' => $day->id, 'completed_at' => now()]);
+    }
+    $this->get(route('user.dashboard'))->assertInertia(fn (Assert $page) => $page
+        ->where('learningDashboard.programs.0.finished', true)
+        ->where('learningDashboard.programs.0.has_package', false)
+        ->where('learningDashboard.programs.0.progress', 100)
+        ->where('learningDashboard.next_module.current_day', null));
+});

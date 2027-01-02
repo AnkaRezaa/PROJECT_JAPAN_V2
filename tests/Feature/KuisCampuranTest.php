@@ -632,3 +632,28 @@ test('Dokkai requires a valid token and keeps XP policy when a genuinely new att
     expect(PengerjaanKuis::where('quiz_id', $f['dokkaiQuiz']->id)->count())->toBe(2);
     expect(LogReward::where('user_id', $f['user']->id)->count())->toBe(1);
 });
+
+it('only counts accessible review questions from started classes on Beranda', function () {
+    $f = kuisCampuranFixture();
+    $quiz = $f['vocabQuiz'];
+    // Keep the preview in progress after finishing day one.
+    $f['module']->days()->create(['day_number' => 2, 'title' => 'Hari 2', 'status' => 'published']);
+    $f['user']->dayProgress()->create(['module_day_id' => $f['day']->id, 'completed_at' => now()]);
+    ReviewSoal::create([
+        'user_id' => $f['user']->id,
+        'question_id' => $quiz->questions()->firstOrFail()->id,
+        'quiz_id' => $quiz->id,
+        'module_id' => $f['module']->id,
+        'wrong_count' => 1,
+        'last_result' => 'wrong',
+        'status' => 'learning',
+    ]);
+
+    $this->actingAs($f['user'])->get(route('user.dashboard'))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('dashboardMixedQuiz.review_count')
+            ->where('weakspotSummary.count', 1));
+    $quiz->update(['status' => 'draft']);
+    $this->get(route('user.dashboard'))->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('weakspotSummary.count', 0));
+});

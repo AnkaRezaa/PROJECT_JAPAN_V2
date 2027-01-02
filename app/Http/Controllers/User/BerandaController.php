@@ -19,7 +19,6 @@ use App\Models\Pengguna;
 use App\Models\PenukaranKodeAkses;
 use App\Models\ProgramPembelajaran;
 use App\Models\ProgresHariModul;
-use App\Models\ReviewSoal;
 use App\Models\SesiKelasLive;
 use App\Services\AksesKuisPenggunaService;
 use App\Services\AksesLanggananService;
@@ -29,7 +28,6 @@ use App\Services\KuisCampuranService;
 use App\Services\NotifikasiPenggunaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -92,6 +90,14 @@ class BerandaController extends Controller
             ->latest()
             ->first();
 
+        $learning = $this->learningDashboardPayload($user, $aksesPremium, $aksesKuis, $kloterBelajar);
+        $ready = collect($learning['programs'])
+            ->filter(fn ($program) => $program['next_module'] && ! ($program['is_trial'] && $program['finished']))
+            ->pluck('id');
+        $mixed = $kuisCampuranService->dashboardSummary($user, $ready);
+        $reviewCount = $mixed['review_count'];
+        unset($mixed['review_count']);
+
         return Inertia::render('User/Beranda/Beranda', [
             'user' => $user,
             'trialOffers' => app(\App\Services\UjiCobaKelasService::class)->offers($user),
@@ -106,19 +112,34 @@ class BerandaController extends Controller
                 'cta_url' => $activePopup->cta_url,
             ] : null,
             'recentProgress' => $user->progress()->with('module')->latest()->take(5)->get(),
-            'learningDashboard' => $this->learningDashboardPayload($user, $aksesPremium, $aksesKuis, $kloterBelajar),
+            'learningDashboard' => $learning,
             'rewardHistory' => LogReward::where('user_id', $user->id)->latest()->take(10)->get(),
             'news' => $news,
-            'dashboardMixedQuiz' => $kuisCampuranService->dashboardSummary($user),
+            'dashboardMixedQuiz' => $mixed,
             'lastCompletedQuiz' => $this->lastCompletedQuizPayload($user->id),
             'dailyGoal' => $this->dailyGoalPayload($user->id),
-            'weakspotSummary' => $this->weakspotSummaryPayload($user->id),
+            'weakspotSummary' => [
+                'has_weakspot' => $reviewCount > 0,
+                'count' => $reviewCount,
+                'url' => route('user.weakspot.show', ['from' => 'beranda']),
+            ],
             'liveAlert' => $this->liveAlertPayload($user),
         ]);
     }
 
     private function learningDashboardPayload($user, AksesPremiumService $aksesPremium, AksesKuisPenggunaService $aksesKuis, KloterBelajarService $kloterBelajar): array
     {
+        $classes = $aksesPremium->riwayatAksesKelas($user);
+        $claims = $user->trialClaims()->pluck('program_pembelajaran_id');
+        // Legacy open previews count as started only after real learning activity.
+        $started = fn ($query) => $query->where('user_id', $user->id)->whereNotNull('completed_at');
+        $previews = Modul::query()
+            ->where('status', 'published')->where('week_number', 1)
+            ->where(fn ($query) => $query->whereHas('progress', $started)
+                ->orWhereHas('days.progress', $started)
+                ->orWhereHas('quizzes.attempts', fn ($q) => $q->where('user_id', $user->id)->where('status', 'completed')))
+            ->pluck('program_pembelajaran_id');
+
         $programs = ProgramPembelajaran::query()
             ->with([
                 'level:id,level_name',
@@ -126,7 +147,7 @@ class BerandaController extends Controller
                     ->where('status', 'published')
                     ->with(['days' => fn ($dayQuery) => $dayQuery
                         ->where('status', 'published')
-                        ->select(['id', 'module_id', 'day_number', 'title'])])
+                        ->orderBy('day_number')->select(['id', 'module_id', 'day_number', 'title'])])
                     ->orderBy('week_number')
                     ->orderBy('id'),
             ])
@@ -134,7 +155,14 @@ class BerandaController extends Controller
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
-            ->filter(fn (ProgramPembelajaran $program) => $aksesPremium->punyaAksesKelas($user, $program->id))
+            ->filter(function (ProgramPembelajaran $program) use ($user, $aksesPremium, $classes, $claims, $previews) {
+                if ($aksesPremium->punyaAksesKelas($user, $program->id)) {
+                    return true;
+                }
+
+                return $aksesPremium->aksesUntukProgram($classes, $program->id)['state'] === 'trial'
+                    && ($claims->contains($program->id) || ($program->trial_day_limit === null && $previews->contains($program->id)));
+            })
             ->values();
 
         $activeAccessByProgram = $user->subscriptions()
@@ -168,11 +196,15 @@ class BerandaController extends Controller
                 ->pluck('module_day_id')
                 ->unique();
 
-        $activePrograms = $programs->map(function (ProgramPembelajaran $program) use ($user, $aksesPremium, $kloterBelajar, $activeAccessByProgram, $completedModuleIds, $completedDayIds) {
+        $activePrograms = $programs->map(function (ProgramPembelajaran $program) use ($user, $aksesPremium, $kloterBelajar, $activeAccessByProgram, $completedModuleIds, $completedDayIds, $classes) {
             $kloter = $kloterBelajar->kloterAktifUser($user, $program->id);
             $activeAccess = $activeAccessByProgram->get($program->id);
-            $waitingForKloter = $activeAccess?->scope_type === AksesLanggananService::SCOPE_KLOTER
-                && ! $kloter;
+            $access = $aksesPremium->aksesUntukProgram($classes, $program->id);
+            $isTrial = ! $aksesPremium->punyaAksesKelas($user, $program->id);
+            $trial = $isTrial ? $aksesPremium->trialPayload($user, $program, 'trial') : null;
+            $waitingForKloter = $kloterBelajar->mingguAktif($kloter) === 0
+                || (! $kloter && $activeAccess?->scope_type === AksesLanggananService::SCOPE_KLOTER
+                    && ! ($access['is_lifetime'] ?? false) && ! $aksesPremium->punyaAksesPenuh($user));
             $modules = $waitingForKloter
                 ? collect()
                 : $program->modules
@@ -180,11 +212,25 @@ class BerandaController extends Controller
                     ->values();
             $nextModule = $modules->first(fn (Modul $module) => ! $completedModuleIds->contains($module->id))
                 ?? $modules->first();
-            $nextDay = $nextModule?->days->first(fn ($day) => ! $completedDayIds->contains($day->id))
-                ?? $nextModule?->days->first();
+            $days = $nextModule?->days ?? collect();
+            if (isset($trial['day_limit'])) {
+                $days = $days->where('day_number', '<=', $trial['day_limit']);
+            }
+            $nextDay = $days->first(fn ($day) => ! $completedDayIds->contains($day->id));
             $completedCount = $program->modules->filter(fn (Modul $module) => $completedModuleIds->contains($module->id))->count();
 
+            $finished = $isTrial
+                ? ($trial['completed'] ?? ($days->isNotEmpty() ? ! $nextDay : $completedCount > 0))
+                : $completedCount > 0 && $completedCount === $program->modules->count();
+
             return [
+                'is_trial' => $isTrial,
+                'is_lifetime' => $access['is_lifetime'] ?? false,
+                'finished' => $finished,
+                'has_package' => $isTrial && $finished && $program->paymentPlans()
+                    ->where('is_active', true)->where('price', '>', 0)
+                    ->whereIn('scope_type', [AksesLanggananService::SCOPE_PROGRAM, AksesLanggananService::SCOPE_KLOTER])
+                    ->exists(),
                 'id' => $program->id,
                 'title' => $program->title,
                 'slug' => $program->slug,
@@ -192,7 +238,9 @@ class BerandaController extends Controller
                 'thumbnail_url' => $this->thumbnailProgramUrl($program->thumbnail_url),
                 'total_modules' => $program->modules->count(),
                 'completed_modules' => $completedCount,
-                'progress' => $program->modules->isEmpty() ? 0 : (int) round(($completedCount / $program->modules->count()) * 100),
+                'progress' => $isTrial && $days->isNotEmpty()
+                    ? (int) round(100 * $days->whereIn('id', $completedDayIds)->count() / $days->count())
+                    : (int) round(100 * $completedCount / max(1, $isTrial ? $modules->count() : $program->modules->count())),
                 'waiting_for_kloter' => $waitingForKloter,
                 'kloter_name' => $kloter?->nama,
                 'roadmap_url' => route('user.modul.program', $program->slug),
@@ -209,12 +257,15 @@ class BerandaController extends Controller
             ];
         });
 
-        $primaryProgram = $activePrograms->first(fn (array $program) => $program['next_module'] !== null)
+        $ready = $activePrograms->filter(fn (array $program) => $program['next_module'] !== null);
+        $primaryProgram = $ready->first(fn ($program) => ! $program['finished'] && ! $program['is_trial'])
+            ?? $ready->first(fn ($program) => ! $program['finished'])
+            ?? $ready->first()
             ?? $activePrograms->first();
 
         $primaryModule = $primaryProgram['next_module'] ?? null;
 
-        $resources = $primaryModule
+        $resources = $primaryModule && ! $primaryProgram['is_trial'] && ! $primaryProgram['finished']
             ? $this->moduleResourcePayload($user, $primaryProgram, $primaryModule['id'], $aksesKuis)
             : [];
         $nextAction = collect(['flashcard', 'kuis', 'presentasi', 'kosakata'])
@@ -224,6 +275,7 @@ class BerandaController extends Controller
 
         return [
             'programs' => $activePrograms,
+            'primary_id' => $primaryProgram['id'] ?? null,
             'next_module' => $primaryModule ? [
                 ...$primaryModule,
                 'program_title' => $primaryProgram['title'],
@@ -264,26 +316,6 @@ class BerandaController extends Controller
             'completed' => $xpEarned >= $xpTarget && $completedSessions >= 1,
             'quiz_url' => $mixedQuizUrl,
         ];
-    }
-
-    private function weakspotSummaryPayload(int $userId): array
-    {
-        return Cache::remember("user-weakspot-summary:{$userId}", 45, function () use ($userId) {
-            $failedCount = ReviewSoal::query()
-                ->where('user_id', $userId)
-                ->where(function ($q) {
-                    $q->where('wrong_count', '>', 0)
-                        ->orWhere('last_result', 'incorrect')
-                        ->orWhere('last_result', 'wrong');
-                })
-                ->count();
-
-            return [
-                'has_weakspot' => $failedCount > 0,
-                'count' => $failedCount,
-                'url' => route('user.weakspot.show', ['from' => 'beranda']),
-            ];
-        });
     }
 
     private function thumbnailProgramUrl(?string $thumbnailUrl): ?string

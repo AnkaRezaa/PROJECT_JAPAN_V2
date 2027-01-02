@@ -30,6 +30,11 @@ it('separates an expired class from an active subscription to a draft mentor cla
             ->where('programs.0.access_date_label', '26 Desember 2026')
             ->where('programs.0.is_trial_active', false)
             ->where('programs.0.completed_lessons', 1));
+    $this->get(route('user.dashboard'))->assertInertia(fn (Assert $page) => $page
+        ->where('auth.user.access_status.state', 'expired')
+        ->has('learningDashboard.programs', 0)
+        ->has('recentProgress', 1));
+
     $this->get(route('user.modul.program', $program->slug))->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('program.access_state', 'expired')
@@ -133,4 +138,21 @@ it('displays published programs as trial on user kelas page for unsubscribed use
             ->component('User/Kelas/KelasPage')
             ->has('programs')
             ->where('programs', fn ($items) => collect($items)->contains(fn ($item) => $item['id'] === $program->id && $item['has_class_access'] === false)));
+});
+
+it('distinguishes a future cohort from permanent material access after membership ends', function () {
+    $this->seed(DemoDataSeeder::class);
+    $grant = Langganan::where('scope_type', 'kloter')->sole();
+    $member = $grant->anggotaKloter()->firstOrFail();
+    $member->kloterBelajar->update(['tanggal_mulai' => today()->addWeek(), 'tanggal_selesai' => today()->addMonths(2)]);
+    $this->actingAs($grant->user)->get(route('user.dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('learningDashboard.programs.0.waiting_for_kloter', true)
+            ->where('learningDashboard.next_module', null));
+
+    $member->update(['status' => 'removed']);
+    $grant->update(['is_lifetime' => true, 'end_date' => null]);
+    $this->get(route('user.dashboard'))->assertInertia(fn (Assert $page) => $page
+        ->where('learningDashboard.programs.0.is_lifetime', true)
+        ->where('learningDashboard.programs.0.waiting_for_kloter', false));
 });

@@ -1216,7 +1216,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                         : 'border-b border-gray-200/80 bg-white/85 shadow-sm backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950/80'
                 }`}>
                     <div className="min-w-0">
-                        <BrandWordmark className="h-4 w-auto max-w-[7.5rem] object-contain object-left   " />
+                        {(!isUser || !isExpanded) && <BrandWordmark className="h-4 w-auto max-w-[7.5rem] object-contain object-left   " />}
                         <p className={`truncate text-sm ${isUser ? 'font-extrabold text-gray-800 dark:text-gray-100' : 'font-semibold text-slate-600 dark:text-slate-300'}`}>
                             {workspaceTitle}
                         </p>
