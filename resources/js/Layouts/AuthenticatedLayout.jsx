@@ -1059,7 +1059,15 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                             : `relative mb-2 flex min-h-11 w-full items-center rounded-xl text-[#55616D] transition-colors hover:bg-gray-200 hover:text-[#2D3742] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white ${navigationExpanded ? 'justify-start px-3' : 'justify-center'}`
                         }
                     >
-                        {isUser ? (
+                        {isUser && sidebarImages['../../Images/sidebar/notifikasi.webp'] ? (
+                            <img
+                                src={sidebarImages['../../Images/sidebar/notifikasi.webp']}
+                                alt=""
+                                width={32}
+                                height={32}
+                                className="h-8 w-8 shrink-0 rounded-xl object-contain dark:bg-[#fff3da] dark:p-0.5"
+                            />
+                        ) : isUser ? (
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
                                 <NotificationsOutlinedIcon sx={{ fontSize: 20 }} />
                             </span>
