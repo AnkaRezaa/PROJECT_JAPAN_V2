@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
+import loadingMascot from '../../../Images/toku-loading.webp';
 
 const SHOW_DELAY_MS = 150;
 const MIN_VISIBLE_MS = 350;
 const EXIT_FADE_MS = 200;
 
 export default function PageTransitionLoader() {
+    const [imageFailed, setImageFailed] = useState(false);
     const [state, setState] = useState('idle');
     const stateRef = useRef('idle');
     const activeRequestsRef = useRef(0);
@@ -20,6 +22,12 @@ export default function PageTransitionLoader() {
     };
 
     useEffect(() => {
+        const preload = new Image();
+        preload.fetchPriority = 'low';
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            preload.src = loadingMascot;
+        }
+
         const cleanupTimers = () => {
             if (showTimerRef.current) clearTimeout(showTimerRef.current);
             if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
@@ -107,17 +115,20 @@ export default function PageTransitionLoader() {
                 isExiting ? 'opacity-0' : 'opacity-100'
             }`}
         >
-            <div className="relative flex items-center justify-center">
-                <div className="h-20 w-20 rounded-full border-2 border-emerald-500/20 border-t-emerald-600 animate-spin" />
-                <div className="absolute inset-0 m-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/60 dark:bg-slate-900/60 shadow-sm shadow-emerald-500/10">
-                    <img
-                        src="/images/logos/tokuup-mark.png"
-                        alt="TOKU-UP"
-                        className="h-9 w-9 object-contain drop-shadow-sm animate-pulse"
-                    />
-                </div>
-            </div>
-            <div className="mt-5 flex flex-col items-center gap-1 text-center">
+            <picture>
+                {!imageFailed && (
+                    <source media="(prefers-reduced-motion: no-preference)" srcSet={loadingMascot} />
+                )}
+                <img
+                    src="/images/logos/tokuup-mark.png"
+                    alt=""
+                    width={184}
+                    height={184}
+                    onError={() => setImageFailed(true)}
+                    className="size-[min(46vw,184px,45vh)] object-contain motion-reduce:size-16"
+                />
+            </picture>
+            <div className="mt-2 flex flex-col items-center gap-1 text-center">
                 <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-emerald-800 dark:text-emerald-400">
                     TOKU-UP
                 </span>
