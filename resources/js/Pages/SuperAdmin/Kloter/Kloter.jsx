@@ -71,7 +71,7 @@ export default function Kloter({
         const keyword = assignSearch.trim().toLowerCase();
 
         return assignableUsers
-            .filter((user) => !keyword || (user.email || '').toLowerCase().includes(keyword))
+            .filter((user) => !keyword || (user.label || user.email || '').toLowerCase().includes(keyword))
             .slice(0, 20);
     }, [assignSearch, assignableUsers]);
     const selectedAssignableUser = assignableUsers.find((user) => String(user.id) === String(assignForm.data.user_id));
@@ -226,7 +226,7 @@ export default function Kloter({
                             <input
                                 value={filterForm.data.search}
                                 onChange={(event) => filterForm.setData('search', event.target.value)}
-                                placeholder="Cari kloter atau kode"
+                                placeholder="Cari kloter, kode atau TokuUp ID"
                                 className="h-11 min-w-0 rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
                             />
                             <select value={filterForm.data.status} onChange={(event) => filterForm.setData('status', event.target.value)} className="h-11 rounded-xl border border-gray-200 bg-white px-4 text-sm font-bold dark:border-gray-700 dark:bg-gray-900">
@@ -394,7 +394,7 @@ export default function Kloter({
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div className="min-w-0">
                                                         <p className="truncate text-sm font-black text-gray-900 dark:text-white">{item.user_name}</p>
-                                                        <p className="truncate text-xs text-gray-500 dark:text-gray-400">{item.user_email}</p>
+                                                        <p className="truncate text-xs text-gray-500 dark:text-gray-400">{item.user_email}{item.toku_id && <span className="block select-all font-mono text-xs text-gray-600 dark:text-gray-300">{item.toku_id}</span>}</p>
                                                     </div>
                                                     <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-black text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300">{item.status}</span>
                                                 </div>
@@ -445,7 +445,7 @@ export default function Kloter({
                                                     <tr key={item.id} className="border-t border-gray-100 dark:border-gray-800">
                                                         <td className="px-4 py-4">
                                                             <p className="font-black text-gray-900 dark:text-white">{item.user_name}</p>
-                                                            <p className="text-xs text-gray-400">{item.user_email}</p>
+                                                            <p className="text-xs text-gray-400">{item.user_email}{item.toku_id && <span className="block select-all font-mono text-xs text-gray-600 dark:text-gray-300">{item.toku_id}</span>}</p>
                                                         </td>
                                                         <td className="px-4 py-4 font-semibold text-gray-600 dark:text-gray-300">{item.joined_at || '-'}</td>
                                                         <td className="px-4 py-4 font-semibold text-gray-600 dark:text-gray-300">{item.subscription_until || '-'}</td>
@@ -760,7 +760,7 @@ export default function Kloter({
                             label="Pilih User"
                             required
                             error={assignForm.errors.user_id}
-                            tooltip="Cari akun siswa terdaftar berdasarkan alamat email."
+                            tooltip="Cari akun siswa terdaftar berdasarkan nama, email atau TokuUp ID."
                             help="Hanya menampilkan user aktif yang belum terdaftar di kloter ini."
                         >
                             <div className="relative">
@@ -773,7 +773,7 @@ export default function Kloter({
                                     }`}
                                 >
                                     <span className={selectedAssignableUser ? 'font-bold text-gray-900 dark:text-white' : 'text-gray-400'}>
-                                        {selectedAssignableUser?.email ? `${selectedAssignableUser.email} (${selectedAssignableUser.username})` : 'Pilih user berdasarkan email'}
+                                        {selectedAssignableUser?.email ? selectedAssignableUser.label : 'Pilih siswa'}
                                     </span>
                                     <span className="text-xs font-black text-gray-400">{assignDropdownOpen ? 'Tutup' : 'Cari'}</span>
                                 </button>
@@ -784,7 +784,7 @@ export default function Kloter({
                                             <input
                                                 value={assignSearch}
                                                 onChange={(event) => setAssignSearch(event.target.value)}
-                                                placeholder="Ketik email siswa..."
+                                                placeholder="Cari nama, email atau TokuUp ID..."
                                                 autoFocus
                                                 className="h-10 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 text-sm font-semibold text-gray-900 outline-none focus:border-sky-300 focus:bg-white dark:border-gray-700 dark:bg-gray-950 dark:text-white"
                                             />
@@ -806,7 +806,7 @@ export default function Kloter({
                                                     className={`w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-sky-900/20 dark:hover:text-sky-200 ${String(assignForm.data.user_id) === String(user.id) ? 'bg-sky-50 text-sky-700 dark:bg-sky-900/20 dark:text-sky-200' : 'text-gray-700 dark:text-gray-200'}`}
                                                 >
                                                     <span className="block truncate text-sm font-bold text-gray-900 dark:text-white">{user.email}</span>
-                                                    <span className="block truncate text-xs text-gray-400">{user.username}</span>
+                                                    <span className="block truncate text-xs text-gray-400">{user.username} {user.toku_id}</span>
                                                 </button>
                                             ))}
                                         </div>

@@ -36,7 +36,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => fn () => [
                 'user' => $request->user() ? array_merge(
                     $request->user()->only([
-                        'id', 'username', 'email', 'role', 'admin_scope',
+                        'id', 'toku_id', 'username', 'email', 'role', 'admin_scope',
                         'xp', 'level', 'streak_count', 'subscription_status', 'avatar',
                         'show_romaji', 'show_indonesian_translation',
                     ]),

@@ -842,6 +842,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                             )}
                         </span>
                         <span className="mt-0.5 block truncate text-xs font-medium text-gray-700 dark:text-gray-300">{user?.email}</span>
+                        {user?.toku_id && <span className="mt-1 block select-all font-mono text-xs text-gray-600 dark:text-gray-300">{user.toku_id}</span>}
                         {isUser && accessStatus.label && (
                             <span className="mt-1 block text-xs font-semibold leading-4 text-gray-700 [overflow-wrap:anywhere] dark:text-gray-300">
                                 {!isPremiumUser && <strong className="block">{accessStatus.label}</strong>}

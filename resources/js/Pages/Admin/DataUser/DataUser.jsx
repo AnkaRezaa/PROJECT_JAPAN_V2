@@ -206,7 +206,7 @@ export default function Users({
                     <form onSubmit={submitSearch} className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(220px,320px)_auto]">
                         <input
                             type="search"
-                            placeholder="Cari nama atau email siswa"
+                            placeholder="Cari nama, email atau TokuUp ID"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             className="h-11 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-900 outline-none focus:border-focus focus:ring-2 focus:ring-focus/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
@@ -338,7 +338,7 @@ export default function Users({
                                                 <p className="text-sm font-black text-gray-900 dark:text-white">{enrollment.user.username}</p>
                                                 <span className="rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-black uppercase text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">Sudah dibayar</span>
                                             </div>
-                                            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{enrollment.user.email}</p>
+                                            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{enrollment.user.email}{enrollment.user.toku_id && <span className="block select-all font-mono text-xs text-gray-600 dark:text-gray-300">{enrollment.user.toku_id}</span>}</p>
                                             <p className="mt-2 text-sm font-bold text-gray-700 dark:text-gray-200">{enrollment.kloter.program_name} · {enrollment.kloter.name}</p>
                                             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
                                                 <span>{enrollment.transaction_code} · {enrollment.amount_formatted}</span>
@@ -395,7 +395,7 @@ export default function Users({
                                     <h3 className="text-sm font-black text-gray-900 dark:text-white">Tambahkan Siswa Secara Manual</h3>
                                     <p className="mt-1 text-xs leading-5 text-gray-500 dark:text-gray-400">Khusus access key, pembayaran manual, migrasi, atau koreksi administratif. Siswa langsung aktif dan tidak masuk tab Persetujuan.</p>
                                 </div>
-                                <SearchableSelect value={assignForm.data.user_id} onChange={(userId) => assignForm.setData('user_id', userId)} disabled={selectedKloter.status !== 'active'} placeholder="Cari siswa dengan akses aktif" searchPlaceholder="Cari nama atau email siswa..." options={candidateStudents.map((student) => ({ value: student.id, label: student.label }))} />
+                                <SearchableSelect value={assignForm.data.user_id} onChange={(userId) => assignForm.setData('user_id', userId)} disabled={selectedKloter.status !== 'active'} placeholder="Cari siswa dengan akses aktif" searchPlaceholder="Cari nama, email atau TokuUp ID..." options={candidateStudents.map((student) => ({ value: student.id, label: student.label }))} />
                                 {assignForm.errors.user_id && <p className="text-xs font-bold text-red-500">{assignForm.errors.user_id}</p>}
                                 <button disabled={assignForm.processing || !assignForm.data.user_id || selectedKloter.status !== 'active'} className="h-10 rounded-xl bg-gray-900 px-4 text-xs font-black text-white disabled:opacity-50 dark:bg-white dark:text-gray-900">{assignForm.processing ? 'Menambahkan...' : 'Tambahkan Manual'}</button>
                             </form>
@@ -436,7 +436,7 @@ function StudentIdentity({ user }) {
             <Avatar name={user.username} size="sm" />
             <div className="min-w-0">
                 <p className="truncate text-sm font-black text-gray-900 dark:text-white">{user.username}</p>
-                <p className="truncate text-xs text-gray-500 dark:text-gray-400">{user.email}</p>
+                <p className="truncate text-xs text-gray-500 dark:text-gray-400">{user.email}{user.toku_id && <span className="block select-all font-mono text-xs text-gray-600 dark:text-gray-300">{user.toku_id}</span>}</p>
                 <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">Aktivitas terakhir: {user.last_activity === 'Belum aktif' ? 'Belum tercatat' : user.last_activity}</p>
             </div>
         </div>

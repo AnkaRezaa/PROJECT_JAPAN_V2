@@ -181,6 +181,15 @@ const resolveThemeLabel = () => {
 
 export default function Profile({ recentTransactions = [], achievements = [], gamificationSettings = {}, deletionAuth = {}, referralsEnabled = false }) {
     const { user } = usePage().props.auth;
+    const [copyStatus, setCopyStatus] = useState('');
+    const copyTokuId = async () => {
+        try {
+            await navigator.clipboard.writeText(user.toku_id);
+            setCopyStatus('Tersalin');
+        } catch {
+            setCopyStatus('Pilih ID untuk menyalin manual');
+        }
+    };
     const passwordLoginEnabled = deletionAuth.password_login_enabled !== false;
     const googleReauthenticated = Boolean(deletionAuth.google_reauthenticated);
     const [activeTab, setActiveTab] = useState(() => {
@@ -372,6 +381,17 @@ export default function Profile({ recentTransactions = [], achievements = [], ga
 
                                 <h1 className="text-2xl font-black tracking-tight text-gray-950 dark:text-white">{user.username}</h1>
                                 <p className="mt-1 text-sm font-semibold text-gray-500 dark:text-gray-400">{user.email}</p>
+                                {user.toku_id && (
+                                    <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm">
+                                        <span className="text-gray-500 dark:text-gray-400">TokuUp ID</span>
+                                        <strong className="select-all font-mono text-gray-900 dark:text-white">{user.toku_id}</strong>
+                                        <button type="button" onClick={copyTokuId} aria-label="Salin TokuUp ID"
+                                            className="rounded-lg px-2 py-1 font-bold text-green-700 hover:bg-green-50 dark:text-green-300 dark:hover:bg-green-950">
+                                            Salin
+                                        </button>
+                                        <span role="status" className="text-xs text-gray-600 dark:text-gray-300">{copyStatus}</span>
+                                    </div>
+                                )}
                                 {!isPrem && <p className="mt-3 text-sm font-black text-gray-800 dark:text-gray-200">{accessStatus.label}</p>}
                                 <p className="mt-1 text-xs font-semibold text-gray-600 dark:text-gray-300">{accessStatus.detail}</p>
                                 {accessStatus.classes?.length > 0 && (

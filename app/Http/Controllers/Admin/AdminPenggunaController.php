@@ -48,7 +48,8 @@ class AdminPenggunaController extends Controller
             ->when($search, function (Builder $query) use ($search) {
                 $query->where(function (Builder $query) use ($search) {
                     $query->where('username', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('toku_id', 'like', "%{$search}%");
                 });
             })
             ->withCount([
@@ -171,6 +172,7 @@ class AdminPenggunaController extends Controller
             'studentActivitySeries' => $studentActivitySeries,
             'student' => [
                 'id' => $user->id,
+                'toku_id' => $user->toku_id,
                 'username' => $user->username,
                 'email' => $user->email,
                 'avatar' => $user->avatar,
@@ -487,10 +489,10 @@ class AdminPenggunaController extends Controller
                     ->where('program_pembelajaran_id', $kloter->program_pembelajaran_id)))
             ->orderBy('username')
             ->limit(100)
-            ->get(['id', 'username', 'email'])
+            ->get(['id', 'toku_id', 'username', 'email'])
             ->map(fn (Pengguna $student) => [
                 'id' => $student->id,
-                'label' => "{$student->username} ({$student->email})",
+                'label' => "{$student->username} ({$student->email}) - {$student->toku_id}",
             ]);
     }
 
@@ -501,7 +503,7 @@ class AdminPenggunaController extends Controller
     ): Collection {
         return AnggotaKloter::query()
             ->with([
-                'user:id,username,email',
+                'user:id,toku_id,username,email',
                 'transaction:id,transaction_code,amount,status,processed_at',
                 'kloterBelajar.programPembelajaran:id,title',
                 'kloterBelajar.admin:id,username,email',
@@ -516,6 +518,7 @@ class AdminPenggunaController extends Controller
                 'id' => $membership->id,
                 'user' => [
                     'id' => $membership->user?->id,
+                    'toku_id' => $membership->user?->toku_id,
                     'username' => $membership->user?->username,
                     'email' => $membership->user?->email,
                 ],
@@ -584,6 +587,7 @@ class AdminPenggunaController extends Controller
 
         return [
             'id' => $student->id,
+            'toku_id' => $student->toku_id,
             'username' => $student->username,
             'email' => $student->email,
             'status' => $student->status,

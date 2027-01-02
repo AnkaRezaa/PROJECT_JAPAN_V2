@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Notifications\EmailVerificationNotification;
 use App\Services\EmailDeliveryService;
+use App\Services\TokuId;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\PenggunaFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
@@ -20,6 +21,19 @@ class Pengguna extends Authenticatable implements MustVerifyEmailContract
     public const ADMIN_SCOPE_KLOTER = 'kloter';
 
     protected $table = 'users';
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $user) {
+            $user->toku_id = TokuId::generate();
+        });
+
+        static::updating(function (self $user) {
+            if ($user->isDirty('toku_id')) {
+                throw new \LogicException('TokuUp ID tidak dapat diubah.');
+            }
+        });
+    }
 
     /** @use HasFactory<PenggunaFactory> */
     use HasFactory, Notifiable;

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Services\TokuId;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -18,6 +19,7 @@ class DatabaseSeeder extends Seeder
             $this->call([
                 DemoDataSeeder::class,
             ]);
+            TokuId::backfill();
         }
 
         $this->call([

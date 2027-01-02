@@ -36,6 +36,7 @@ class SuperAdminKloterController extends SuperAdminDasarController
                     $inner->where('nama', 'like', "%{$search}%")
                         ->orWhere('kode', 'like', "%{$search}%")
                         ->orWhereHas('programPembelajaran', fn ($programQuery) => $programQuery->where('title', 'like', "%{$search}%"))
+                        ->orWhereHas('anggota.user', fn ($user) => $user->where('toku_id', 'like', "%{$search}%"))
                         ->orWhereHas('admin', fn ($adminQuery) => $adminQuery
                             ->where('username', 'like', "%{$search}%")
                             ->orWhere('email', 'like', "%{$search}%"));
@@ -53,7 +54,7 @@ class SuperAdminKloterController extends SuperAdminDasarController
             ->with([
                 'programPembelajaran:id,title',
                 'admin:id,username,email',
-                'anggota.user:id,username,email',
+                'anggota.user:id,toku_id,username,email',
                 'anggota.subscription:id,end_date,status,is_lifetime',
                 'accessKeys' => fn ($query) => $query->latest()->take(8),
             ])
@@ -111,8 +112,8 @@ class SuperAdminKloterController extends SuperAdminDasarController
             'users' => Pengguna::where('role', 'user')
                 ->where('status', 'active')
                 ->orderBy('email')
-                ->get(['id', 'username', 'email'])
-                ->map(fn (Pengguna $user) => ['id' => $user->id, 'label' => "{$user->email} ({$user->username})", 'email' => $user->email, 'username' => $user->username]),
+                ->get(['id', 'toku_id', 'username', 'email'])
+                ->map(fn (Pengguna $user) => ['id' => $user->id, 'toku_id' => $user->toku_id, 'label' => "{$user->email} ({$user->username}) - {$user->toku_id}", 'email' => $user->email, 'username' => $user->username]),
             'filters' => $filters,
         ]);
     }
@@ -407,6 +408,7 @@ class SuperAdminKloterController extends SuperAdminDasarController
                 ->map(fn (AnggotaKloter $anggota) => [
                     'id' => $anggota->id,
                     'user_id' => $anggota->user_id,
+                    'toku_id' => $anggota->user?->toku_id,
                     'user_name' => $anggota->user?->username,
                     'user_email' => $anggota->user?->email,
                     'status' => $anggota->status,

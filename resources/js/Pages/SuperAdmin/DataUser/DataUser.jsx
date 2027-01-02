@@ -76,6 +76,7 @@ export default function DataUser({
             details: [
                 { label: 'Student', value: user.name },
                 { label: 'Email', value: user.email },
+                { label: 'TokuUp ID', value: user.toku_id },
             ],
             confirmLabel: 'Ya, Reset Password',
             cancelLabel: 'Batal',
@@ -148,7 +149,7 @@ export default function DataUser({
                         <input
                             value={filterForm.data.search}
                             onChange={(e) => filterForm.setData('search', e.target.value)}
-                            placeholder="Cari username atau email..."
+                            placeholder="Cari username, email atau TokuUp ID..."
                             className="h-11 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 text-sm text-gray-900 dark:text-white"
                         />
                         <select value={filterForm.data.status} onChange={(e) => filterForm.setData('status', e.target.value)} className="h-11 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 text-sm font-bold text-gray-900 dark:text-white">
@@ -201,7 +202,7 @@ export default function DataUser({
                                             <tr key={item.id} className="border-t border-gray-100 dark:border-gray-800">
                                                 <td className="px-6 py-4">
                                                     <div className="font-bold text-gray-900 dark:text-white">{item.name}</div>
-                                                    <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">{item.email}</div>
+                                                    <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">{item.email}{item.toku_id && <span className="block select-all font-mono text-xs text-gray-600 dark:text-gray-300">{item.toku_id}</span>}</div>
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div>

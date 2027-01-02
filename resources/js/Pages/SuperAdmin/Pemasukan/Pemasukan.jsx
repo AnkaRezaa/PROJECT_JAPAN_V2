@@ -350,7 +350,7 @@ export default function Pemasukan({
                             <input
                                 value={filterForm.data.search}
                                 onChange={(e) => filterForm.setData('search', e.target.value)}
-                                placeholder="Cari transaksi atau user..."
+                                placeholder="Cari transaksi, siswa atau TokuUp ID..."
                                 className="h-11 min-w-0 rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
                             />
                             <select value={filterForm.data.status} onChange={(e) => filterForm.setData('status', e.target.value)} className="h-11 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 text-sm font-bold text-gray-900 dark:text-white">
@@ -402,7 +402,7 @@ export default function Pemasukan({
                                             </td>
                                             <td className="px-4 py-4">
                                                 <div className="font-bold text-gray-900 dark:text-white">{item.user_name}</div>
-                                                <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">{item.user_email}</div>
+                                                <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">{item.user_email}{item.toku_id && <span className="block select-all font-mono text-xs text-gray-600 dark:text-gray-300">{item.toku_id}</span>}</div>
                                             </td>
                                             <td className="px-4 py-4">
                                                 <div className="font-bold text-gray-700 dark:text-gray-200">{item.plan_name}</div>
@@ -701,7 +701,7 @@ export default function Pemasukan({
                                     transactionForm.clearErrors('user_id');
                                 }}
                                 placeholder="Pilih siswa"
-                                searchPlaceholder="Cari nama atau email siswa..."
+                                searchPlaceholder="Cari nama, email atau TokuUp ID..."
                                 options={users.map((user) => ({ value: user.id, label: user.label }))}
                             />
                         </FormField>

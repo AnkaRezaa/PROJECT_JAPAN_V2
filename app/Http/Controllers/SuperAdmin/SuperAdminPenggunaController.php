@@ -41,7 +41,8 @@ class SuperAdminPenggunaController extends SuperAdminDasarController
             ->when($filters['search'], function ($query, $search) {
                 $query->where(function ($inner) use ($search) {
                     $inner->where('username', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('toku_id', 'like', "%{$search}%");
                 });
             })
             ->when(
@@ -64,6 +65,7 @@ class SuperAdminPenggunaController extends SuperAdminDasarController
             ],
             'users' => $students->through(fn (Pengguna $user) => [
                 'id' => $user->id,
+                'toku_id' => $user->toku_id,
                 'name' => $user->username,
                 'email' => $user->email,
                 'raw_status' => $user->status,
@@ -155,6 +157,7 @@ class SuperAdminPenggunaController extends SuperAdminDasarController
                     'referrer' => Pengguna::whereKey($user->referred_by_user_id)->value('username'),
                 ],
                 'id' => $user->id,
+                'toku_id' => $user->toku_id,
                 'username' => $user->username,
                 'email' => $user->email,
                 'avatar' => $user->avatar,

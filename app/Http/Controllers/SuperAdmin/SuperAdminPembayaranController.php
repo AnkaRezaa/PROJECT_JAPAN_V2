@@ -41,7 +41,7 @@ class SuperAdminPembayaranController extends SuperAdminDasarController
             ->keyBy('day');
 
         $transactions = Transaksi::with([
-            'user:id,username,email',
+            'user:id,toku_id,username,email',
             'paymentPlan:id,name',
             'programPembelajaran:id,title',
             'kloterBelajar:id,nama',
@@ -52,7 +52,8 @@ class SuperAdminPembayaranController extends SuperAdminDasarController
                     $inner->where('transaction_code', 'like', "%{$search}%")
                         ->orWhereHas('user', fn ($userQuery) => $userQuery
                             ->where('username', 'like', "%{$search}%")
-                            ->orWhere('email', 'like', "%{$search}%"));
+                            ->orWhere('email', 'like', "%{$search}%")
+                            ->orWhere('toku_id', 'like', "%{$search}%"));
                 });
             })
             ->when($filters['status'] !== 'all', fn ($query) => $query->where('status', $filters['status']))
@@ -103,6 +104,7 @@ class SuperAdminPembayaranController extends SuperAdminDasarController
             'transactions' => $transactions->through(fn (Transaksi $transaction) => [
                 'id' => $transaction->id,
                 'transaction_code' => $transaction->transaction_code,
+                'toku_id' => $transaction->user?->toku_id,
                 'user_name' => $transaction->user?->username ?? '-',
                 'user_email' => $transaction->user?->email ?? '-',
                 'payment_plan_id' => $transaction->payment_plan_id,
@@ -142,9 +144,9 @@ class SuperAdminPembayaranController extends SuperAdminDasarController
                     'is_active' => $plan->is_active,
                     'is_legacy' => ($plan->scope_type ?? AksesLanggananService::SCOPE_GLOBAL) === AksesLanggananService::SCOPE_GLOBAL,
                 ]),
-            'users' => Pengguna::where('role', 'user')->orderBy('username')->get(['id', 'username', 'email'])->map(fn (Pengguna $user) => [
+            'users' => Pengguna::where('role', 'user')->orderBy('username')->get(['id', 'toku_id', 'username', 'email'])->map(fn (Pengguna $user) => [
                 'id' => $user->id,
-                'label' => "{$user->username} ({$user->email})",
+                'label' => "{$user->username} ({$user->email}) - {$user->toku_id}",
             ]),
             'programs' => ProgramPembelajaran::query()
                 ->where('status', 'published')
