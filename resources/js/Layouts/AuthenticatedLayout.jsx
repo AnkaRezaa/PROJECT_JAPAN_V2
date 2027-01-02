@@ -1074,7 +1074,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                                 alt=""
                                 width={40}
                                 height={40}
-                                className="h-10 w-10 shrink-0 rounded-xl object-contain dark:p-0.5"
+                                className="h-10 w-10 shrink-0 object-contain p-[3px]"
                             />
                         ) : isUser ? (
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
