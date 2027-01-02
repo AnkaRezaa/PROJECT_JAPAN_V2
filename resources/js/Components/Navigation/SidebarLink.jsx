@@ -11,6 +11,7 @@ export default function SidebarLink({
     className = '',
     iconTileClassName = '',
     onNavigate,
+    accent,
     activeTone = 'brand',
     target,
     rel,
@@ -24,11 +25,8 @@ export default function SidebarLink({
         ? 'border border-[var(--toku-brand-border)] bg-[var(--toku-primary-soft)] text-brand-800 dark:border-green-800 dark:bg-[#12351f] dark:text-green-100 dark:hover:border-green-700 dark:hover:bg-[#173f25]'
         : 'border border-[var(--toku-brand-border)] bg-[var(--toku-primary-soft)] text-[#2D3742] dark:border-green-800 dark:bg-[#12351f] dark:text-green-100 dark:hover:border-green-700 dark:hover:bg-[#173f25]';
 
-    const userItemClasses = active
-        ? 'border-[#78b68b] bg-[#e7f6e9] text-[#16482e] shadow-[0_3px_0_0_#c5e3cb] dark:border-[#76bd8e] dark:bg-[#173e2c] dark:text-green-100 dark:shadow-none'
-        : 'border-transparent text-[#40544a] hover:border-[#ede3cd] hover:bg-[#fff7e6] hover:text-[#20452f] dark:text-gray-300 dark:hover:border-gray-800 dark:hover:bg-gray-900 dark:hover:text-white';
-
     const commonProps = {
+        style: isUserVariant ? { '--menu-accent': accent } : undefined,
         href,
         'aria-current': active ? 'page' : undefined,
         'aria-label': !isExpanded || opensNewTab ? accessibleLabel : undefined,
@@ -37,7 +35,7 @@ export default function SidebarLink({
         className: isUserVariant
             ? `group relative mb-1.5 flex min-h-[48px] w-full items-center rounded-2xl border-2 py-1.5 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus active:translate-y-[1px] active:shadow-none ${
                 isExpanded ? 'flex-row justify-start px-2.5' : 'justify-center px-1'
-            } ${userItemClasses} ${className}`
+            } student-menu-item ${className}`
             : `group relative mb-1 flex min-h-[44px] w-full items-center rounded-xl border border-transparent py-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus ${
                 isExpanded ? 'flex-row justify-start px-3' : 'justify-center px-2'
             } ${

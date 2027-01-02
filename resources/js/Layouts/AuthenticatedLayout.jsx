@@ -467,6 +467,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             href: '/user/dashboard',
             activePaths: ['/user/dashboard'],
             icon: sidebarImages['../../Images/sidebar/beranda.webp'] || <DashboardIcon sx={{ fontSize: 20 }} />,
+            accent: '#0bb584',
             iconTileClassName: 'bg-[#58CC02]/15 text-[#46A302] dark:bg-[#58CC02]/20 dark:text-[#7ce030]',
             label: 'Beranda',
         },
@@ -475,6 +476,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             href: '/user/kelas',
             activePaths: ['/user/kelas', '/user/modul', '/user/quizzes', '/user/flashcards', '/user/grammar-quizzes', '/user/dokkai'],
             icon: sidebarImages['../../Images/sidebar/kelas-saya.webp'] || <SchoolIcon sx={{ fontSize: 20 }} />,
+            accent: '#339461',
             iconTileClassName: 'bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-300',
             label: 'Kelas Saya',
         },
@@ -482,6 +484,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             href: '/user/live-classes',
             activePaths: ['/user/live-classes'],
             icon: sidebarImages['../../Images/sidebar/kelas-live.webp'] || <VideoCameraFrontIcon sx={{ fontSize: 20 }} />,
+            accent: '#ff5148',
             iconTileClassName: 'bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300',
             label: 'Kelas Live',
         },
@@ -489,6 +492,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             href: '/katalog',
             activePaths: ['/katalog', '/pricing'],
             icon: sidebarImages['../../Images/sidebar/katalog.webp'] || <ExploreIcon sx={{ fontSize: 20 }} />,
+            accent: '#ff9026',
             iconTileClassName: 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300',
             label: 'Katalog Program',
         },
@@ -496,6 +500,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             href: '/user/exams',
             activePaths: ['/user/exams'],
             icon: sidebarImages['../../Images/sidebar/ujian.webp'] || <FactCheckOutlinedIcon sx={{ fontSize: 20 }} />,
+            accent: '#9867ee',
             iconTileClassName: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300',
             label: 'Ujian',
             target: '_blank',
@@ -504,6 +509,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             href: '/user/review',
             activePaths: ['/user/review'],
             icon: sidebarImages['../../Images/sidebar/review.webp'] || <ReplayIcon sx={{ fontSize: 20 }} />,
+            accent: '#00aaa4',
             iconTileClassName: 'bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-300',
             label: 'Review',
         },
@@ -512,6 +518,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             href: '/user/progress',
             activePaths: ['/user/progress'],
             icon: sidebarImages['../../Images/sidebar/progres.webp'] || <MonitorHeartIcon sx={{ fontSize: 20 }} />,
+            accent: '#0a9fdf',
             iconTileClassName: 'bg-teal-100 text-teal-600 dark:bg-teal-950/60 dark:text-teal-300',
             label: 'Progres',
         },
@@ -519,6 +526,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
             href: '/user/leaderboard',
             activePaths: ['/user/leaderboard'],
             icon: sidebarImages['../../Images/sidebar/peringkat.webp'] || <EmojiEventsIcon sx={{ fontSize: 20 }} />,
+            accent: '#efa900',
             iconTileClassName: 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300',
             label: 'Peringkat',
         },
@@ -999,7 +1007,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                         title={isExpanded ? 'Ciutkan sidebar' : 'Perluas sidebar'}
                         className={`absolute ${
                             isUser
-                                ? '-right-5 top-[10px] h-11 w-11 border-2 border-gray-200 bg-white text-gray-600 shadow-[0_2px_0_0_#e5e7eb] hover:border-sky-300 hover:text-sky-600 active:translate-y-[1px] active:shadow-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:shadow-[0_2px_0_0_#111827] dark:hover:border-sky-500/50 dark:hover:text-sky-300'
+                                ? '-right-5 top-[10px] h-11 w-11 border-2 border-gray-200 bg-white text-gray-600 shadow-[0_2px_0_0_#e5e7eb] hover:border-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950 hover:text-emerald-600 active:translate-y-[1px] active:shadow-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:shadow-[0_2px_0_0_#111827] dark:hover:border-emerald-500/50 dark:hover:text-emerald-300'
                                 : '-right-3 top-[18px] h-7 w-7 border border-[var(--toku-border)] bg-white text-[#55616D] shadow-sm hover:border-[var(--toku-brand-border)] hover:text-brand-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-brand-500/50 dark:hover:text-brand-300'
                         } hidden items-center justify-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:flex`}
                     >
@@ -1024,6 +1032,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                                 href={item.href} 
                                 icon={item.icon} 
                                 active={isActiveItem(item)}
+                                accent={item.accent}
                                 target={item.target}
                                 isExpanded={navigationExpanded}
                                 variant={isUser ? 'user' : 'default'}
@@ -1052,9 +1061,10 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                         }}
                         aria-label={unreadCount > 0 ? `${notificationContext.label}, ${unreadCount} belum dibaca` : notificationContext.label}
                         aria-controls="sidebar-notification-menu"
+                        style={isUser ? { '--menu-accent': '#efa900' } : undefined}
                         aria-expanded={notificationOpen}
                         className={isUser
-                            ? `relative mb-1 flex min-h-[46px] w-full items-center rounded-2xl border-2 border-transparent text-[#40544a] transition-all hover:border-[#ede3cd] hover:bg-[#fff7e6] hover:text-[#20452f] active:translate-y-[1px] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:border-gray-800 dark:hover:bg-gray-900 dark:hover:text-white ${navigationExpanded ? 'justify-start px-2.5' : 'justify-center px-1'}`
+                            ? `relative mb-1 flex min-h-[46px] w-full items-center rounded-2xl border-2 student-menu-item transition-all active:translate-y-[1px] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${navigationExpanded ? 'justify-start px-2.5' : 'justify-center px-1'}`
                             : `relative mb-2 flex min-h-11 w-full items-center rounded-xl text-[#55616D] transition-colors hover:bg-gray-200 hover:text-[#2D3742] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white ${navigationExpanded ? 'justify-start px-3' : 'justify-center'}`
                         }
                     >
@@ -1158,12 +1168,12 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                         className={`relative flex ${isUser ? 'min-h-[48px]' : 'min-h-[42px]'} w-full items-center overflow-hidden rounded-2xl ring-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                             isUser
                                 ? navigationExpanded
-                                    ? 'gap-2.5 border-2 border-gray-200 bg-white px-2.5 py-1.5 shadow-[0_3px_0_0_#e5e7eb] hover:border-sky-300 active:translate-y-[1px] active:shadow-none dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_3px_0_0_#111827]'
+                                    ? 'gap-2.5 border-2 border-gray-200 bg-white px-2.5 py-1.5 shadow-[0_3px_0_0_#e5e7eb] hover:border-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950 active:translate-y-[1px] active:shadow-none dark:border-gray-800 dark:bg-gray-900 dark:shadow-[0_3px_0_0_#111827]'
                                     : 'justify-center'
                                 : navigationExpanded
                                     ? 'gap-2.5 border border-gray-200 bg-white px-2 py-1 shadow-sm dark:border-gray-700 dark:bg-gray-800'
                                     : 'justify-center'
-                        } ${profileMenuOpen ? 'ring-sky-300 ring-offset-2 dark:ring-sky-700 dark:ring-offset-gray-950' : 'ring-transparent'}`}
+                        } ${profileMenuOpen ? (isUser ? 'ring-emerald-300 ring-offset-2 dark:ring-emerald-700 dark:ring-offset-gray-950' : 'ring-sky-300 ring-offset-2 dark:ring-sky-700 dark:ring-offset-gray-950') : 'ring-transparent'}`}
                     >
                         <div className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full font-black text-white shadow-sm transition-all ${
                             isUser ? 'bg-[#58CC02]' : 'bg-brand-600'

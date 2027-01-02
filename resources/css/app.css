@@ -3,6 +3,34 @@
 @tailwind utilities;
 
 @layer components {
+    .student-menu-item {
+        --menu-accent: #0bb584;
+        --menu-surface: #fffef9;
+        --menu-ink: #192e27;
+        @apply border-transparent text-[#40544a] dark:text-gray-300;
+    }
+
+    .dark .student-menu-item {
+        --menu-surface: #111827;
+        --menu-ink: #fff;
+    }
+
+    .student-menu-item:is(:hover, :focus-visible) {
+        background-color: color-mix(in srgb, var(--menu-accent) 10%, var(--menu-surface));
+        border-color: color-mix(in srgb, var(--menu-accent) 32%, var(--menu-surface));
+        color: color-mix(in srgb, var(--menu-accent) 22%, var(--menu-ink));
+    }
+
+    .student-menu-item:is([aria-current="page"], [aria-expanded="true"]) {
+        background-color: color-mix(in srgb, var(--menu-accent) 18%, var(--menu-surface));
+        border-color: color-mix(in srgb, var(--menu-accent) 75%, var(--menu-surface));
+        color: color-mix(in srgb, var(--menu-accent) 28%, var(--menu-ink));
+    }
+
+    .student-menu-item[aria-current="page"]:not(:active) {
+        box-shadow: 0 3px 0 color-mix(in srgb, var(--menu-accent) 36%, var(--menu-surface));
+    }
+
     .public-news-body {
         @apply min-w-0 text-base leading-8 text-gray-700 dark:text-gray-200;
         overflow-wrap: anywhere;
