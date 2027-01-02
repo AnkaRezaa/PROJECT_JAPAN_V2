@@ -36,7 +36,7 @@ export default function SidebarLink({
         onClick: onNavigate,
         className: isUserVariant
             ? `group relative mb-1.5 flex min-h-[48px] w-full items-center rounded-2xl border-2 py-1.5 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus active:translate-y-[1px] active:shadow-none ${
-                isExpanded ? 'flex-row justify-start px-2.5' : 'justify-center px-1.5'
+                isExpanded ? 'flex-row justify-start px-2.5' : 'justify-center px-1'
             } ${userItemClasses} ${className}`
             : `group relative mb-1 flex min-h-[44px] w-full items-center rounded-xl border border-transparent py-2 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus ${
                 isExpanded ? 'flex-row justify-start px-3' : 'justify-center px-2'
@@ -54,11 +54,11 @@ export default function SidebarLink({
     const content = (
         <>
             <span className={isUserVariant
-                ? `flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-150 group-hover:scale-105 ${isExpanded ? 'mr-2.5' : ''} ${userIconTile}`
+                ? `flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-150 group-hover:scale-105 ${isExpanded ? 'mr-2.5' : ''} ${userIconTile}`
                 : `flex shrink-0 items-center justify-center transition-transform duration-200 group-hover:scale-105 ${isExpanded ? 'mr-3' : ''}`
             }>
                 {typeof icon === 'string' ? (
-                    <img src={icon} alt="" width={36} height={36} className="h-9 w-9 object-contain dark:p-0.5" />
+                    <img src={icon} alt="" width={40} height={40} className="h-10 w-10 object-contain dark:p-0.5" />
                 ) : icon}
             </span>
 

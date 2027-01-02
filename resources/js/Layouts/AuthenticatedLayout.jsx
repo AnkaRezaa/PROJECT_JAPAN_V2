@@ -1054,7 +1054,7 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                         aria-controls="sidebar-notification-menu"
                         aria-expanded={notificationOpen}
                         className={isUser
-                            ? `relative mb-1 flex min-h-[46px] w-full items-center rounded-2xl border-2 border-transparent text-[#40544a] transition-all hover:border-[#ede3cd] hover:bg-[#fff7e6] hover:text-[#20452f] active:translate-y-[1px] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:border-gray-800 dark:hover:bg-gray-900 dark:hover:text-white ${navigationExpanded ? 'justify-start px-2.5' : 'justify-center px-1.5'}`
+                            ? `relative mb-1 flex min-h-[46px] w-full items-center rounded-2xl border-2 border-transparent text-[#40544a] transition-all hover:border-[#ede3cd] hover:bg-[#fff7e6] hover:text-[#20452f] active:translate-y-[1px] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:border-gray-800 dark:hover:bg-gray-900 dark:hover:text-white ${navigationExpanded ? 'justify-start px-2.5' : 'justify-center px-1'}`
                             : `relative mb-2 flex min-h-11 w-full items-center rounded-xl text-[#55616D] transition-colors hover:bg-gray-200 hover:text-[#2D3742] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white ${navigationExpanded ? 'justify-start px-3' : 'justify-center'}`
                         }
                     >
@@ -1062,9 +1062,9 @@ export default function AuthenticatedLayout({ children, feedbackInline = false }
                             <img
                                 src={sidebarImages['../../Images/sidebar/notifikasi.webp']}
                                 alt=""
-                                width={36}
-                                height={36}
-                                className="h-9 w-9 shrink-0 rounded-xl object-contain dark:bg-[#fff3da] dark:p-0.5"
+                                width={40}
+                                height={40}
+                                className="h-10 w-10 shrink-0 rounded-xl object-contain dark:bg-[#fff3da] dark:p-0.5"
                             />
                         ) : isUser ? (
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300">
